@@ -7,6 +7,7 @@ import 'package:mind_forensics/app/localization/app_strings.dart';
 import 'package:mind_forensics/app/theme/mind_tokens.dart';
 import 'package:mind_forensics/core/safety/support_button.dart';
 import 'package:mind_forensics/core/security/secure_key_manager.dart';
+import 'package:mind_forensics/core/widgets/mind_button.dart';
 import 'package:mind_forensics/features/auth/controllers/auth_controller.dart';
 import 'package:mind_forensics/features/auth/presentation/auth_screen.dart';
 import 'package:mind_forensics/features/clinic_sync/controllers/clinic_sync_providers.dart';
@@ -125,7 +126,7 @@ void main() {
         await tester.pumpAndSettle();
 
         await tester.enterText(find.byType(TextField).last, 'bad-qr');
-        await tester.tap(find.widgetWithText(FilledButton, en.logInBtn));
+        await tester.tap(find.widgetWithText(MindButton, en.logInBtn).last);
         await tester.pumpAndSettle();
 
         expect(find.byKey(const ValueKey('auth-error-banner')), findsOneWidget);

@@ -43,8 +43,8 @@ void main() {
       expect(light.onMood, const Color(0xFF111114));
       expect(light.safety, const Color(0xFFBE123C));
       expect(light.safetySoft, const Color(0xFFFFF1F2));
-      expect(light.glow, 0.20);
-      expect(light.orbGlowFactor, 1.0);
+      expect(light.glow, 0.06);
+      expect(light.orbGlowFactor, 0.92);
       expect(light.shadows.length, 2);
       expect(light.navGlass, const Color.fromRGBO(250, 249, 246, 0.92));
       expect(light.scrim, const Color.fromRGBO(9, 9, 11, 0.45));
@@ -64,7 +64,7 @@ void main() {
       expect(dark.onMood, const Color(0xFF111114));
       expect(dark.safety, const Color(0xFFFB7185));
       expect(dark.safetySoft, const Color(0xFF2C1219));
-      expect(dark.glow, 0.14);
+      expect(dark.glow, 0.05);
       expect(dark.orbGlowFactor, 0.72);
       expect(dark.shadows, isEmpty);
       expect(dark.navGlass, const Color.fromRGBO(17, 17, 20, 0.92));
@@ -98,16 +98,16 @@ void main() {
       );
     });
 
-    test('shared shapes & spacing match Spec 01 specification', () {
+    test('shared shapes & spacing match native iOS MindTokens specification', () {
       for (final t in const [MindTokens.light, MindTokens.dark]) {
-        expect(t.cardRadius, 24.0);
-        expect(t.tileRadius, 22.0);
-        expect(t.rowRadius, 20.0);
-        expect(t.buttonRadius, 20.0);
+        expect(t.cardRadius, 20.0);
+        expect(t.tileRadius, 16.0);
+        expect(t.rowRadius, 16.0);
+        expect(t.buttonRadius, 14.0);
         expect(t.chipRadius, 99.0);
-        expect(t.inputRadius, 16.0);
-        expect(t.iconButtonRadius, 16.0);
-        expect(t.sheetRadius, 28.0);
+        expect(t.inputRadius, 12.0);
+        expect(t.iconButtonRadius, 12.0);
+        expect(t.sheetRadius, 24.0);
         expect(t.screenPadding, 16.0);
         expect(t.blockGap, 16.0);
       }

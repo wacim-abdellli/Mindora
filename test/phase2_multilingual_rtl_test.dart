@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -305,14 +306,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Previous month button keeps canonical chevron_left_rounded (auto-mirrored once by Flutter)
+      // Previous month button keeps canonical chevron_back (auto-mirrored once by Flutter)
       final prevBtn = tester.widget<IconButton>(
         find.ancestor(
           of: find.byTooltip(const AppStrings('ar').previousMonthTooltip),
           matching: find.byType(IconButton),
         ),
       );
-      expect((prevBtn.icon as Icon).icon, Icons.chevron_left_rounded);
+      expect((prevBtn.icon as Icon).icon, CupertinoIcons.chevron_back);
 
       final nextBtn = tester.widget<IconButton>(
         find.ancestor(
@@ -320,7 +321,7 @@ void main() {
           matching: find.byType(IconButton),
         ),
       );
-      expect((nextBtn.icon as Icon).icon, Icons.chevron_right_rounded);
+      expect((nextBtn.icon as Icon).icon, CupertinoIcons.chevron_forward);
 
       // HomeWeeklyRhythmCard chronological 7-day strip uses explicit LTR plot direction
       final rhythmRow = find.descendant(

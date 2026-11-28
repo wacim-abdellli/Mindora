@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -329,7 +330,7 @@ void main() {
         expect(find.text(en.talkHistoryTooltip), findsOneWidget);
 
         // Tap back button in AppBar to return to dialogue
-        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+        await tester.tap(find.byIcon(CupertinoIcons.back));
         await tester.pumpAndSettle();
 
         expect(find.text(en.talkComposerHint), findsOneWidget);

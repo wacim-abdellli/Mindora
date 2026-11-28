@@ -4,6 +4,7 @@ import 'package:mind_forensics/app/theme/lab_theme.dart';
 import 'package:mind_forensics/core/widgets/bouncing_widget.dart';
 import 'package:mind_forensics/core/widgets/mind_button.dart';
 import 'package:mind_forensics/core/widgets/mind_segmented.dart';
+import 'package:mind_forensics/core/widgets/mind_spinner.dart';
 import 'package:mind_forensics/features/investigation/presentation/widgets/vagal_breathing_visualizer.dart';
 
 void main() {
@@ -60,8 +61,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(tapCount, 1);
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      await tester.tap(find.byType(CircularProgressIndicator));
+      expect(find.byType(MindSpinner), findsOneWidget);
+      await tester.tap(find.byType(MindSpinner));
       await tester.pump();
       expect(tapCount, 1);
     });

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mind_forensics/app/localization/app_strings.dart';
 import 'package:mind_forensics/app/theme/mind_tokens.dart';
 import 'package:mind_forensics/core/security/secure_key_manager.dart';
+import 'package:mind_forensics/core/widgets/mind_button.dart';
 import 'package:mind_forensics/core/widgets/mind_switch.dart';
 import 'package:mind_forensics/features/auth/controllers/auth_controller.dart';
 import 'package:mind_forensics/features/auth/domain/auth_state.dart';
@@ -189,7 +190,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text(en.logOutConfirmTitle), findsOneWidget);
-        await tester.tap(find.widgetWithText(FilledButton, en.logOutBtn));
+        await tester.tap(find.widgetWithText(MindButton, en.logOutBtn));
         await tester.pumpAndSettle();
 
         expect(
