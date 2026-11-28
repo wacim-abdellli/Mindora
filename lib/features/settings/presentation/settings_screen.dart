@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,7 @@ import '../../../app/localization/app_strings.dart';
 import '../../../app/localization/locale_controller.dart';
 import '../../../app/router/app_router.dart';
 import '../../../app/theme/display_comfort_controller.dart';
+import '../../../app/theme/lab_theme.dart';
 import '../../../app/theme/mind_tokens.dart';
 import '../../../app/theme/theme_controller.dart';
 import '../../../core/notifications/gentle_reminder_service.dart';
@@ -21,6 +23,9 @@ import '../../../core/widgets/botanical_emblem.dart';
 import '../../../core/widgets/mind_badge.dart';
 import '../../../core/widgets/mind_button.dart';
 import '../../../core/widgets/mind_card.dart';
+import '../../../core/widgets/mind_dialog.dart';
+import '../../../core/widgets/mind_inset_group.dart';
+import '../../../core/widgets/mind_nav_bar.dart';
 import '../../../core/widgets/mind_page_container.dart';
 import '../../../core/widgets/mind_pressable.dart';
 import '../../../core/widgets/mind_segmented.dart';
@@ -142,56 +147,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     HapticFeedback.heavyImpact();
     showDialog<void>(
       context: context,
-      builder: (step1Ctx) => AlertDialog(
-        backgroundColor: tokens.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: tokens.line, width: 1),
-        ),
-        title: Text(
-          strings.resetConfirmStep1Title,
-          style: TextStyle(
-            color: tokens.ink,
-            fontSize: 16.5,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        content: Text(
-          strings.resetConfirmStep1Body,
-          style: TextStyle(color: tokens.ink2, fontSize: 14, height: 1.45),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(step1Ctx).pop(),
-            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-            child: Text(
-              strings.keepMyDataBtn,
-              style: TextStyle(
-                color: tokens.ink,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(48, 48),
-              backgroundColor: tokens.safety,
-              foregroundColor: tokens.onSafety,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(tokens.buttonRadius),
-              ),
-            ),
-            onPressed: () {
-              Navigator.of(step1Ctx).pop();
-              _showFinalResetDialog(strings, tokens);
-            },
-            child: Text(
-              strings.continueBtn,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
-            ),
-          ),
-        ],
+      builder: (step1Ctx) => MindDialog(
+        title: strings.resetConfirmStep1Title,
+        body: strings.resetConfirmStep1Body,
+        icon: CupertinoIcons.exclamationmark_triangle,
+        destructive: true,
+        cancelLabel: strings.keepMyDataBtn,
+        confirmLabel: strings.continueBtn,
+        onCancel: () => Navigator.of(step1Ctx).pop(),
+        onConfirm: () {
+          Navigator.of(step1Ctx).pop();
+          _showFinalResetDialog(strings, tokens);
+        },
       ),
     );
   }
@@ -199,62 +166,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _showFinalResetDialog(AppStrings strings, MindTokens tokens) {
     showDialog<void>(
       context: context,
-      builder: (step2Ctx) => AlertDialog(
-        backgroundColor: tokens.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: tokens.safety.withValues(alpha: 0.45),
-            width: 1,
-          ),
-        ),
-        title: Text(
-          strings.resetConfirmStep2Title,
-          style: TextStyle(
-            color: tokens.safety,
-            fontSize: 16.5,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        content: Text(
-          strings.resetConfirmStep2Body,
-          style: TextStyle(color: tokens.ink2, fontSize: 14, height: 1.45),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(step2Ctx).pop(),
-            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-            child: Text(
-              strings.keepMyDataBtn,
-              style: TextStyle(
-                color: tokens.ink,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(48, 48),
-              backgroundColor: tokens.safety,
-              foregroundColor: tokens.onSafety,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(tokens.buttonRadius),
-              ),
-            ),
-            onPressed: () async {
-              Navigator.of(step2Ctx).pop();
-              await _performFullLocalReset();
-              if (mounted) {
-                showMindToast(context, strings.allDataWipedSnackbar);
-              }
-            },
-            child: Text(
-              strings.deleteEverythingForeverBtn,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
-            ),
-          ),
-        ],
+      builder: (step2Ctx) => MindDialog(
+        title: strings.resetConfirmStep2Title,
+        body: strings.resetConfirmStep2Body,
+        icon: CupertinoIcons.trash,
+        destructive: true,
+        cancelLabel: strings.keepMyDataBtn,
+        confirmLabel: strings.deleteEverythingForeverBtn,
+        onCancel: () => Navigator.of(step2Ctx).pop(),
+        onConfirm: () async {
+          Navigator.of(step2Ctx).pop();
+          await _performFullLocalReset();
+          if (mounted) {
+            showMindToast(context, strings.allDataWipedSnackbar);
+          }
+        },
       ),
     );
   }
@@ -310,40 +236,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   ) {
     showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: tokens.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: tokens.line),
-        ),
-        title: Text(
-          strings.privacyPrinciplesTitle,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: tokens.ink,
-          ),
-        ),
-        content: SingleChildScrollView(
-          child: Text(
-            strings.privacyPrinciplesBody,
-            style: TextStyle(
-              fontSize: 13,
-              color: tokens.ink2,
-              height: 1.5,
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-            child: Text(
-              strings.closeBtn,
-              style: TextStyle(color: tokens.ink, fontWeight: FontWeight.w700),
-            ),
-          ),
-        ],
+      builder: (ctx) => MindDialog(
+        title: strings.privacyPrinciplesTitle,
+        body: strings.privacyPrinciplesBody,
+        icon: CupertinoIcons.checkmark_shield,
+        confirmLabel: strings.closeBtn,
+        onConfirm: () => Navigator.of(ctx).pop(),
       ),
     );
   }
@@ -353,61 +251,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     AppStrings strings,
     MindTokens tokens,
   ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogCtx) => AlertDialog(
-        backgroundColor: tokens.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: tokens.line),
-        ),
-        title: Text(
-          strings.logOutConfirmTitle,
-          style: TextStyle(
-            color: tokens.ink,
-            fontSize: 16.5,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        content: Text(
-          strings.logOutConfirmBody,
-          style: TextStyle(color: tokens.ink2, fontSize: 14, height: 1.45),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogCtx).pop(false),
-            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-            child: Text(
-              strings.cancelBtn,
-              style: TextStyle(
-                color: tokens.ink2,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(48, 48),
-              backgroundColor: tokens.primary,
-              foregroundColor: tokens.onPrimary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(tokens.buttonRadius),
-              ),
-            ),
-            onPressed: () => Navigator.of(dialogCtx).pop(true),
-            child: Text(
-              strings.logOutBtn,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 13.5,
-              ),
-            ),
-          ),
-        ],
-      ),
+    final confirmed = await showMindConfirmDialog(
+      context,
+      title: strings.logOutConfirmTitle,
+      body: strings.logOutConfirmBody,
+      confirmLabel: strings.logOutBtn,
+      cancelLabel: strings.cancelBtn,
+      icon: CupertinoIcons.square_arrow_right,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     await ref.read(authControllerProvider.notifier).signOut();
     if (!context.mounted) return;
     GoRouter.maybeOf(context)?.go(AppRouter.auth);
@@ -459,15 +311,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     return Scaffold(
       backgroundColor: tokens.bg,
-      appBar: AppBar(
-        backgroundColor: tokens.bg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(
+      appBar: MindNavBar(
+        automaticallyImplyLeading: false,
+        centerTitle: false,
+        titleWidget: Text(
           strings.navMe,
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            fontSize: 20,
+          style: LabTheme.textStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 22,
+            letterSpacing: -0.4,
             color: tokens.ink,
           ),
         ),
@@ -531,8 +383,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     ? strings.vaultStatusCloud
                                     : strings.vaultStatusAnonymous),
                           icon: isClinicConnected || isCloudLinked
-                              ? Icons.cloud_done_outlined
-                              : Icons.phonelink_lock_outlined,
+                              ? CupertinoIcons.checkmark_seal
+                              : CupertinoIcons.device_phone_portrait,
                           backgroundColor: isClinicConnected || isCloudLinked
                               ? tokens.primarySoft
                               : tokens.surface2,
@@ -550,7 +402,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 14),
               MindButton(
                 text: strings.openDoctorWorkspaceBtn,
-                leadingIcon: Icons.medical_services_outlined,
+                leadingIcon: CupertinoIcons.heart_circle,
                 variant: MindButtonVariant.primary,
                 isFullWidth: true,
                 onPressed: () async {
@@ -562,7 +414,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     router.go(AppRouter.clinician);
                   } else {
                     Navigator.of(context).push(
-                      MaterialPageRoute(
+                      CupertinoPageRoute(
                         builder: (_) => const ClinicianShellScreen(),
                       ),
                     );
@@ -622,10 +474,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ],
                     ),
                   ),
-                  Divider(height: 1, thickness: 1, color: tokens.line),
+                  Divider(
+                    height: MindTokens.hairline,
+                    thickness: MindTokens.hairline,
+                    indent: 56,
+                    color: tokens.line,
+                  ),
                   _buildSwitchRow(
                     tokens: tokens,
-                    icon: Icons.visibility_outlined,
+                    icon: CupertinoIcons.textformat_size,
                     title: strings.comfortModeTitle,
                     subtitle: strings.comfortModeSub,
                     value: comfortMode,
@@ -633,7 +490,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         .read(displayComfortProvider.notifier)
                         .setComfortMode(val),
                   ),
-                  Divider(height: 1, thickness: 1, color: tokens.line),
+                  Divider(
+                    height: MindTokens.hairline,
+                    thickness: MindTokens.hairline,
+                    indent: 56,
+                    color: tokens.line,
+                  ),
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
@@ -681,7 +543,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   _buildNavRow(
                     tokens: tokens,
-                    icon: Icons.badge_outlined,
+                    icon: CupertinoIcons.person_crop_circle,
                     title: strings.preferredNameLabel,
                     trailingText: preferredName.isNotEmpty
                         ? preferredName
@@ -693,34 +555,49 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       preferredName,
                     ),
                   ),
-                  Divider(height: 1, thickness: 1, color: tokens.line),
+                  Divider(
+                    height: MindTokens.hairline,
+                    thickness: MindTokens.hairline,
+                    indent: 56,
+                    color: tokens.line,
+                  ),
                   _buildNavRow(
                     tokens: tokens,
-                    icon: Icons.psychology_outlined,
+                    icon: CupertinoIcons.book,
                     title: strings.myStoryAndGoalsLabel,
                     subtitle: strings.myAccountSub,
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
+                      CupertinoPageRoute(
                         builder: (_) => const PsychologicalProfileScreen(),
                       ),
                     ),
                   ),
-                  Divider(height: 1, thickness: 1, color: tokens.line),
+                  Divider(
+                    height: MindTokens.hairline,
+                    thickness: MindTokens.hairline,
+                    indent: 56,
+                    color: tokens.line,
+                  ),
                   _buildNavRow(
                     tokens: tokens,
-                    icon: Icons.spa_outlined,
+                    icon: CupertinoIcons.sparkles,
                     title: strings.toolboxAndBodyNotesLabel,
                     subtitle: strings.calmToolsHeader,
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
+                      CupertinoPageRoute(
                         builder: (_) => const InnerObservatoryScreen(),
                       ),
                     ),
                   ),
-                  Divider(height: 1, thickness: 1, color: tokens.line),
+                  Divider(
+                    height: MindTokens.hairline,
+                    thickness: MindTokens.hairline,
+                    indent: 56,
+                    color: tokens.line,
+                  ),
                   _buildSwitchRow(
                     tokens: tokens,
-                    icon: Icons.notifications_none_rounded,
+                    icon: CupertinoIcons.bell,
                     title: strings.reminderPermissionTitle,
                     subtitle: strings.reminderPermissionBody,
                     value: _gentleNotifications,
@@ -825,42 +702,67 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     },
                   ),
                   if (isClinicConnected) ...[
-                    Divider(height: 1, thickness: 1, color: tokens.line),
+                    Divider(
+                      height: MindTokens.hairline,
+                      thickness: MindTokens.hairline,
+                      indent: 56,
+                      color: tokens.line,
+                    ),
                     _buildNavRow(
                       tokens: tokens,
-                      icon: Icons.pin_outlined,
+                      icon: CupertinoIcons.number,
                       title: strings.changePinBtn,
                       onTap: () => _showChangePinDialog(context, strings, tokens),
                     ),
                   ],
-                  Divider(height: 1, thickness: 1, color: tokens.line),
+                  Divider(
+                    height: MindTokens.hairline,
+                    thickness: MindTokens.hairline,
+                    indent: 56,
+                    color: tokens.line,
+                  ),
                   _buildNavRow(
                     tokens: tokens,
-                    icon: Icons.verified_user_outlined,
+                    icon: CupertinoIcons.checkmark_shield,
                     title: strings.privacyPrinciplesTitle,
                     onTap: () => _showPrivacyDialog(context, strings, tokens),
                   ),
-                  Divider(height: 1, thickness: 1, color: tokens.line),
+                  Divider(
+                    height: MindTokens.hairline,
+                    thickness: MindTokens.hairline,
+                    indent: 56,
+                    color: tokens.line,
+                  ),
                   _buildNavRow(
                     tokens: tokens,
-                    icon: Icons.health_and_safety_outlined,
+                    icon: CupertinoIcons.shield_lefthalf_fill,
                     iconColor: tokens.safety,
                     title: strings.supportCrisisRowTitle,
                     onTap: () => SupportModalSheet.show(context),
                   ),
                   if (authUser?.isAnonymous != true) ...[
-                    Divider(height: 1, thickness: 1, color: tokens.line),
+                    Divider(
+                      height: MindTokens.hairline,
+                      thickness: MindTokens.hairline,
+                      indent: 56,
+                      color: tokens.line,
+                    ),
                     _buildNavRow(
                       tokens: tokens,
-                      icon: Icons.logout_rounded,
+                      icon: CupertinoIcons.square_arrow_right,
                       title: strings.logOutBtn,
                       onTap: () => _confirmLogOut(context, strings, tokens),
                     ),
                   ],
-                  Divider(height: 1, thickness: 1, color: tokens.line),
+                  Divider(
+                    height: MindTokens.hairline,
+                    thickness: MindTokens.hairline,
+                    indent: 56,
+                    color: tokens.line,
+                  ),
                   _buildNavRow(
                     tokens: tokens,
-                    icon: Icons.delete_forever_outlined,
+                    icon: CupertinoIcons.trash,
                     iconColor: tokens.safety,
                     title: strings.wipeDataTitle,
                     titleColor: tokens.safety,
@@ -904,8 +806,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: iconColor ?? tokens.ink),
-            const SizedBox(width: 14),
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: (iconColor ?? tokens.ink).withValues(
+                  alpha: tokens.isDark ? 0.14 : 0.08,
+                ),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              alignment: Alignment.center,
+              child: Icon(icon, size: 17, color: iconColor ?? tokens.ink),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -996,8 +909,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
             const SizedBox(width: 6),
             Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 15,
+              CupertinoIcons.chevron_forward,
+              size: 16,
               color: tokens.ink3,
             ),
           ],
@@ -1227,8 +1140,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: tokens.ink),
-          const SizedBox(width: 14),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: tokens.ink.withValues(alpha: tokens.isDark ? 0.14 : 0.08),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 17, color: tokens.ink),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1313,16 +1235,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _sectionLabel(String title, MindTokens tokens) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: 8, start: 4),
-      child: Text(
-        title,
-        style: TextStyle(
-          fontSize: 13.5,
-          fontWeight: FontWeight.w700,
-          color: tokens.ink2,
-        ),
-      ),
+    return MindSectionHeader(
+      title: title,
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 8, 8),
     );
   }
 }
@@ -1362,60 +1277,21 @@ class _EditPreferredNameDialogState extends State<_EditPreferredNameDialog> {
   Widget build(BuildContext context) {
     final strings = widget.strings;
     final tokens = widget.tokens;
-    return AlertDialog(
-      backgroundColor: tokens.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(tokens.cardRadius),
-        side: BorderSide(color: tokens.line),
-      ),
-      title: Text(
-        strings.preferredNameLabel,
-        style: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-          color: tokens.ink,
-        ),
-      ),
+    return MindDialog(
+      title: strings.preferredNameLabel,
+      icon: CupertinoIcons.person,
       content: TextField(
         controller: _controller,
         autofocus: true,
-        style: TextStyle(color: tokens.ink, fontSize: 14),
+        style: TextStyle(color: tokens.ink, fontSize: 14.5),
         decoration: InputDecoration(
           hintText: strings.editPreferredNameHint,
-          hintStyle: TextStyle(color: tokens.ink2, fontSize: 13),
-          filled: true,
-          fillColor: tokens.surface2,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(tokens.chipRadius),
-            borderSide: BorderSide(color: tokens.line),
-          ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-          child: Text(
-            strings.cancelBtn,
-            style: TextStyle(color: tokens.ink2, fontSize: 13),
-          ),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(48, 48),
-            backgroundColor: tokens.ink,
-            foregroundColor: tokens.bg,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(tokens.buttonRadius),
-            ),
-          ),
-          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
-          child: Text(
-            strings.saveChangesBtn,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-          ),
-        ),
-      ],
+      cancelLabel: strings.cancelBtn,
+      confirmLabel: strings.saveChangesBtn,
+      onCancel: () => Navigator.of(context).pop(),
+      onConfirm: () => Navigator.of(context).pop(_controller.text.trim()),
     );
   }
 }
@@ -1452,114 +1328,80 @@ class _ChangePinDialogState extends ConsumerState<_ChangePinDialog> {
   Widget build(BuildContext context) {
     final strings = widget.strings;
     final tokens = widget.tokens;
-    return AlertDialog(
-      backgroundColor: tokens.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: tokens.line),
-      ),
-      title: Text(
-        strings.changePinBtn,
-        style: TextStyle(
-          color: tokens.ink,
-          fontSize: 16.5,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TextField(
-              controller: _currentCtrl,
-              obscureText: true,
-              keyboardType: TextInputType.number,
-              style: TextStyle(color: tokens.ink, fontSize: 14),
-              decoration: InputDecoration(
-                labelText: strings.currentPinLabel,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(tokens.buttonRadius),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _newCtrl,
-              obscureText: true,
-              keyboardType: TextInputType.number,
-              style: TextStyle(color: tokens.ink, fontSize: 14),
-              decoration: InputDecoration(
-                labelText: strings.newPinLabel,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(tokens.buttonRadius),
-                ),
-              ),
-            ),
-            if (_errorMsg != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                _errorMsg!,
-                style: TextStyle(
-                  color: tokens.safety,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-          child: Text(strings.cancelBtn),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(48, 48),
-            backgroundColor: tokens.primary,
-            foregroundColor: tokens.onPrimary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(tokens.buttonRadius),
+    return MindDialog(
+      title: strings.changePinBtn,
+      icon: CupertinoIcons.number,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _currentCtrl,
+            obscureText: true,
+            keyboardType: TextInputType.number,
+            style: TextStyle(color: tokens.ink, fontSize: 14.5),
+            decoration: InputDecoration(
+              labelText: strings.currentPinLabel,
             ),
           ),
-          onPressed: _saving
-              ? null
-              : () async {
-                  final next = _newCtrl.text.trim();
-                  if (next.length < 4) {
-                    setState(() => _errorMsg = strings.pinFieldHint);
-                    return;
-                  }
+          const SizedBox(height: 12),
+          TextField(
+            controller: _newCtrl,
+            obscureText: true,
+            keyboardType: TextInputType.number,
+            style: TextStyle(color: tokens.ink, fontSize: 14.5),
+            decoration: InputDecoration(
+              labelText: strings.newPinLabel,
+            ),
+          ),
+          if (_errorMsg != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _errorMsg!,
+              style: TextStyle(
+                color: tokens.safety,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ],
+      ),
+      cancelLabel: strings.cancelBtn,
+      confirmLabel: strings.saveNewPinBtn,
+      onCancel: _saving ? null : () => Navigator.of(context).pop(false),
+      onConfirm: _saving
+          ? null
+          : () async {
+              final next = _newCtrl.text.trim();
+              if (next.length < 4) {
+                setState(() => _errorMsg = strings.pinFieldHint);
+                return;
+              }
+              setState(() {
+                _saving = true;
+                _errorMsg = null;
+              });
+              try {
+                await ref
+                    .read(clinicAuthRepositoryProvider)
+                    .changePatientPin(
+                      patientId: widget.patientId,
+                      currentPin: _currentCtrl.text.trim(),
+                      newPin: next,
+                    );
+                if (context.mounted) {
+                  Navigator.of(context).pop(true);
+                }
+              } on ClinicAuthException catch (e) {
+                if (mounted) {
                   setState(() {
-                    _saving = true;
-                    _errorMsg = null;
+                    _saving = false;
+                    _errorMsg = e.message;
                   });
-                  try {
-                    await ref
-                        .read(clinicAuthRepositoryProvider)
-                        .changePatientPin(
-                          patientId: widget.patientId,
-                          currentPin: _currentCtrl.text.trim(),
-                          newPin: next,
-                        );
-                    if (context.mounted) {
-                      Navigator.of(context).pop(true);
-                    }
-                  } on ClinicAuthException catch (e) {
-                    if (mounted) {
-                      setState(() {
-                        _saving = false;
-                        _errorMsg = e.message;
-                      });
-                    }
-                  }
-                },
-          child: Text(strings.saveNewPinBtn),
-        ),
-      ],
+                }
+              }
+            },
     );
   }
 }

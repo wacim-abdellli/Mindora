@@ -10,6 +10,8 @@ import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/export/document_exporter.dart';
 import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_sheet.dart';
+import '../../../../core/widgets/mind_spinner.dart';
 import '../../../../core/widgets/mind_segmented.dart';
 import '../../../../core/widgets/mind_toast.dart';
 import '../../../clinician/controllers/clinician_providers.dart';
@@ -271,11 +273,11 @@ class MoodAuraPosterSheet extends ConsumerStatefulWidget {
     required List<MindTraceModel> traces,
     required DiscoveryMilestonesSummary summary,
   }) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => MoodAuraPosterSheet(traces: traces, summary: summary),
     );
   }
@@ -503,7 +505,7 @@ class _MoodAuraPosterSheetState extends ConsumerState<MoodAuraPosterSheet> {
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 48),
                         child: Center(
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: MindSpinner(radius: 12),
                         ),
                       )
                     else ...[

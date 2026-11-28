@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/app_strings.dart';
 import '../../../app/theme/mind_tokens.dart';
+import '../../../core/widgets/mind_nav_bar.dart';
 import 'psychological_profile_view.dart';
 
 /// Top-level Screen wrapper for [PsychologicalProfileView].
@@ -16,16 +17,8 @@ class PsychologicalProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: tokens.bg,
-      appBar: AppBar(
-        title: Text(
-          strings.myPsychologicalProfileTitle,
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            fontSize: 18,
-            letterSpacing: strings.isArabic ? 0 : -0.2,
-            color: tokens.ink,
-          ),
-        ),
+      appBar: MindNavBar(
+        title: strings.myPsychologicalProfileTitle,
       ),
       body: const SafeArea(
         child: PsychologicalProfileView(),

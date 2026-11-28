@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,8 @@ import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/lab_theme.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/bouncing_widget.dart';
+import '../../../../core/widgets/mind_dialog.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../../../core/widgets/mind_switch.dart';
 import '../../controllers/profile_controller.dart';
 import '../../domain/psychological_profile_model.dart';
@@ -17,11 +20,11 @@ class PrivacyManagementSheet extends ConsumerStatefulWidget {
   final PsychologicalProfileModel profile;
 
   static Future<void> show(BuildContext context, PsychologicalProfileModel profile) {
-    return showModalBottomSheet(
+    return showMindSheet(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => PrivacyManagementSheet(profile: profile),
     );
   }
@@ -46,118 +49,56 @@ class _PrivacyManagementSheetState extends ConsumerState<PrivacyManagementSheet>
     await ref.read(profileControllerProvider.notifier).setAiPersonalization(val);
   }
 
-  void _confirmClearNotes(AppStrings strings, bool isDark) {
+  Future<void> _confirmClearNotes(AppStrings strings, bool isDark) async {
     HapticFeedback.mediumImpact();
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: context.tokens.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(context.tokens.cardRadius)),
-        title: Text(
-          strings.isArabic
-              ? 'مسح الملاحظات الحرة؟'
-              : (strings.isFrench
-                  ? 'Effacer les notes libres ?'
-                  : 'Clear Free-Text Notes?'),
-          style: TextStyle(
-            color: context.tokens.ink,
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        content: Text(
-          strings.isArabic
-              ? 'سيتم مسح النصوص والملاحظات الشخصية، مع الإبقاء على الحالات والأهداف وتفضيلات التواصل.'
-              : (strings.isFrench
-                  ? 'Ceci efface vos notes personnelles tout en conservant vos expériences, objectifs et préférences.'
-                  : 'This clears your free-text notes while preserving selected conditions, goals, and preferences.'),
-          style: TextStyle(fontSize: 12, color: context.tokens.ink2),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              strings.isArabic ? 'إلغاء' : (strings.isFrench ? 'Annuler' : 'Cancel'),
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: context.tokens.ink,
-              foregroundColor: context.tokens.bg,
-            ),
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await ref.read(profileControllerProvider.notifier).clearProfileNotes();
-              if (mounted) Navigator.pop(context);
-            },
-            child: Text(
-              strings.isArabic
-                  ? 'مسح الملاحظات'
-                  : (strings.isFrench ? 'Effacer les notes' : 'Clear Notes'),
-            ),
-          ),
-        ],
-      ),
+    final confirmed = await showMindConfirmDialog(
+      context,
+      title: strings.isArabic
+          ? 'مسح الملاحظات الحرة؟'
+          : (strings.isFrench
+              ? 'Effacer les notes libres ?'
+              : 'Clear Free-Text Notes?'),
+      body: strings.isArabic
+          ? 'سيتم مسح النصوص والملاحظات الشخصية، مع الإبقاء على الحالات والأهداف وتفضيلات التواصل.'
+          : (strings.isFrench
+              ? 'Ceci efface vos notes personnelles tout en conservant vos expériences, objectifs et préférences.'
+              : 'This clears your free-text notes while preserving selected conditions, goals, and preferences.'),
+      confirmLabel: strings.isArabic
+          ? 'مسح الملاحظات'
+          : (strings.isFrench ? 'Effacer les notes' : 'Clear Notes'),
+      cancelLabel: strings.isArabic ? 'إلغاء' : (strings.isFrench ? 'Annuler' : 'Cancel'),
+      destructive: true,
+      icon: CupertinoIcons.trash,
     );
+    if (!confirmed || !mounted) return;
+    await ref.read(profileControllerProvider.notifier).clearProfileNotes();
+    if (mounted) Navigator.pop(context);
   }
 
-  void _confirmDeleteProfile(AppStrings strings, bool isDark) {
+  Future<void> _confirmDeleteProfile(AppStrings strings, bool isDark) async {
     HapticFeedback.heavyImpact();
-    final tokens = context.tokens;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: tokens.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(tokens.cardRadius),
-          side: BorderSide(color: tokens.lineStrong, width: 1),
-        ),
-        title: Text(
-          strings.isArabic
-              ? 'حذف الملف النفسي بالكامل؟'
-              : (strings.isFrench
-                  ? 'Supprimer le profil psychologique ?'
-                  : 'Delete Psychological Profile?'),
-          style: TextStyle(
-            color: tokens.ink,
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        content: Text(
-          strings.isArabic
-              ? 'تنبيه: حذف ملفك النفسي يمسح جميع الحالات والتفضيلات المسجلة. حسابك وسجل جلساتك ستبقى محفوظة دون حذف.'
-              : (strings.isFrench
-                  ? 'Attention : supprimer votre profil réinitialise vos préférences et expériences. Votre compte et votre journal restent protégés.'
-                  : 'Important: Deleting your psychological profile resets all conditions and profile preferences. Your application account and journal entries remain safe.'),
-          style: TextStyle(fontSize: 12, color: tokens.ink2),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              strings.isArabic ? 'إلغاء' : (strings.isFrench ? 'Annuler' : 'Cancel'),
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: tokens.ink,
-              foregroundColor: tokens.bg,
-            ),
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await ref.read(profileControllerProvider.notifier).clearProfile();
-              if (mounted) Navigator.pop(context);
-            },
-            child: Text(
-              strings.isArabic
-                  ? 'تأكيد الحذف'
-                  : (strings.isFrench ? 'Supprimer le profil' : 'Delete Profile'),
-            ),
-          ),
-        ],
-      ),
+    final confirmed = await showMindConfirmDialog(
+      context,
+      title: strings.isArabic
+          ? 'حذف الملف النفسي بالكامل؟'
+          : (strings.isFrench
+              ? 'Supprimer le profil psychologique ?'
+              : 'Delete Psychological Profile?'),
+      body: strings.isArabic
+          ? 'تنبيه: حذف ملفك النفسي يمسح جميع الحالات والتفضيلات المسجلة. حسابك وسجل جلساتك ستبقى محفوظة دون حذف.'
+          : (strings.isFrench
+              ? 'Attention : supprimer votre profil réinitialise vos préférences et expériences. Votre compte et votre journal restent protégés.'
+              : 'Important: Deleting your psychological profile resets all conditions and profile preferences. Your application account and journal entries remain safe.'),
+      confirmLabel: strings.isArabic
+          ? 'تأكيد الحذف'
+          : (strings.isFrench ? 'Supprimer le profil' : 'Delete Profile'),
+      cancelLabel: strings.isArabic ? 'إلغاء' : (strings.isFrench ? 'Annuler' : 'Cancel'),
+      destructive: true,
+      icon: CupertinoIcons.trash,
     );
+    if (!confirmed || !mounted) return;
+    await ref.read(profileControllerProvider.notifier).clearProfile();
+    if (mounted) Navigator.pop(context);
   }
 
   @override

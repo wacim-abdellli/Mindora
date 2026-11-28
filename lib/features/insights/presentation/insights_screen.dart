@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,9 +11,11 @@ import '../../../app/theme/mind_tokens.dart';
 import '../../../core/widgets/mind_badge.dart';
 import '../../../core/widgets/mind_button.dart';
 import '../../../core/widgets/mind_card.dart';
+import '../../../core/widgets/mind_nav_bar.dart';
 import '../../../core/widgets/mind_page_container.dart';
 import '../../../core/widgets/mind_pressable.dart';
 import '../../../core/widgets/mind_segmented.dart';
+import '../../../core/widgets/mind_sheet.dart';
 import '../../../core/widgets/mood_face.dart';
 import '../../../core/widgets/smooth_spline_chart.dart';
 import 'widgets/mood_aura_poster_sheet.dart';
@@ -193,53 +196,34 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     MindTokens tokens,
     AppStrings strings,
   ) {
-    showModalBottomSheet<void>(
+    showMindSheet<void>(
       context: context,
-      useRootNavigator: true,
-      backgroundColor: tokens.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(tokens.sheetRadius)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    strings.calendarTitle,
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: tokens.ink,
-                    ),
-                  ),
-                  MindBadge(label: _selectedRange),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                strings.daysThisWeekCount(filteredTraces.length),
-                style: TextStyle(fontSize: 14, color: tokens.ink2),
-              ),
-              const SizedBox(height: 16),
-              MindButton(
-                text: strings.progressTabCalendar,
-                isFullWidth: true,
-                leadingIcon: Icons.calendar_month_outlined,
-                onPressed: () {
-                  Navigator.of(ctx).pop();
-                  context.go(AppRouter.track);
-                },
-              ),
-            ],
+      title: strings.calendarTitle,
+      showCloseButton: true,
+      builder: (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: MindBadge(label: _selectedRange),
           ),
-        ),
+          const SizedBox(height: 10),
+          Text(
+            strings.daysThisWeekCount(filteredTraces.length),
+            style: TextStyle(fontSize: 14, color: tokens.ink2),
+          ),
+          const SizedBox(height: 16),
+          MindButton(
+            text: strings.progressTabCalendar,
+            isFullWidth: true,
+            leadingIcon: CupertinoIcons.calendar,
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              context.go(AppRouter.track);
+            },
+          ),
+        ],
       ),
     );
   }
@@ -284,28 +268,29 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
     return Scaffold(
       backgroundColor: tokens.bg,
-      appBar: AppBar(
-        backgroundColor: tokens.bg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(
+      appBar: MindNavBar(
+        automaticallyImplyLeading: false,
+        centerTitle: false,
+        titleWidget: Text(
           strings.navPatterns,
           style: LabTheme.textStyle(
-            fontSize: 23,
-            fontWeight: FontWeight.w800,
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.4,
             color: tokens.ink,
           ),
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.calendar_today_outlined, size: 20, color: tokens.ink),
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            icon: Icon(CupertinoIcons.calendar, size: 20, color: tokens.ink),
             tooltip: strings.calendarTitle,
             onPressed: () {
               HapticFeedback.lightImpact();
               _showRangeOverviewSheet(context, traces, tokens, strings);
             },
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 4),
         ],
       ),
       body: SingleChildScrollView(

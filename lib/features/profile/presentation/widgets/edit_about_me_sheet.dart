@@ -7,6 +7,7 @@ import '../../../../app/localization/locale_controller.dart';
 import '../../../../app/theme/lab_theme.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/bouncing_widget.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../controllers/profile_controller.dart';
 import '../../domain/psychological_profile_model.dart';
 
@@ -19,11 +20,11 @@ class EditAboutMeSheet extends ConsumerStatefulWidget {
     BuildContext context,
     PsychologicalProfileModel profile,
   ) {
-    return showModalBottomSheet(
+    return showMindSheet(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => EditAboutMeSheet(profile: profile),
     );
   }

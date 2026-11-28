@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/bouncing_widget.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../controllers/profile_controller.dart';
 import '../../domain/condition_type.dart';
 import '../../domain/diagnostic_status.dart';
@@ -32,11 +33,11 @@ class ConditionStatusBottomSheet extends ConsumerStatefulWidget {
     String initialNote = '',
     bool isSelected = false,
   }) {
-    return showModalBottomSheet(
+    return showMindSheet(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (ctx) => ConditionStatusBottomSheet(
         condition: condition,
         initialStatus: initialStatus,

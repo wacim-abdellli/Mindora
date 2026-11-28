@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/lab_theme.dart';
 import '../../../../app/theme/mind_tokens.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../controllers/profile_controller.dart';
 import '../../domain/clinical_condition_catalog.dart';
 import '../../domain/condition_type.dart';
@@ -19,11 +20,11 @@ class EditExperiencesSheet extends ConsumerWidget {
   final PsychologicalProfileModel profile;
 
   static Future<void> show(BuildContext context, PsychologicalProfileModel profile) {
-    return showModalBottomSheet(
+    return showMindSheet(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => EditExperiencesSheet(profile: profile),
     );
   }

@@ -1,9 +1,12 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/app_strings.dart';
 import '../../../app/theme/mind_tokens.dart';
+import '../../../core/widgets/mind_sheet.dart';
+import '../../../core/widgets/mind_spinner.dart';
 import '../../case_file/data/clinical_export_log_service.dart';
 import '../../case_file/domain/clinical_export_record.dart';
 
@@ -14,10 +17,11 @@ class ClinicalSharingHistorySheet extends ConsumerStatefulWidget {
   const ClinicalSharingHistorySheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet(
+    return showMindSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (ctx) => const ClinicalSharingHistorySheet(),
     );
   }
@@ -129,18 +133,18 @@ class _ClinicalSharingHistorySheetState extends ConsumerState<ClinicalSharingHis
                   ),
                   IconButton(
                     tooltip: strings.closeBtn,
-                    icon: Icon(Icons.close_rounded, size: 18, color: textSecondary),
+                    icon: Icon(CupertinoIcons.xmark, size: 18, color: textSecondary),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
             ),
-            Divider(height: 1, color: border),
+            Divider(height: MindTokens.hairline, thickness: MindTokens.hairline, color: border),
 
             // Body
             Expanded(
               child: _isLoading
-                  ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+                  ? const Center(child: MindSpinner(radius: 12))
                   : _records.isEmpty
                       ? Center(
                           child: Padding(
@@ -148,7 +152,7 @@ class _ClinicalSharingHistorySheetState extends ConsumerState<ClinicalSharingHis
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.shield_outlined, size: 32, color: textSecondary),
+                                Icon(CupertinoIcons.shield, size: 32, color: textSecondary),
                                 const SizedBox(height: 12),
                                 Text(
                                   strings.noSharingHistoryYet,

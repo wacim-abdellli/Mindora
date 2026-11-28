@@ -6,7 +6,9 @@ import '../../../app/localization/app_strings.dart';
 import '../../../app/theme/lab_theme.dart';
 import '../../../app/theme/mind_tokens.dart';
 import '../../../core/widgets/fingerprint_thread_signature.dart';
+import '../../../core/widgets/mind_empty_state.dart';
 import '../../../core/widgets/mind_page_container.dart';
+import '../../../core/widgets/mind_spinner.dart';
 import '../../../core/widgets/mind_switch.dart';
 import '../../auth/controllers/auth_controller.dart';
 import '../../auth/domain/auth_user.dart';
@@ -59,9 +61,13 @@ class PsychologicalProfileView extends ConsumerWidget {
     final textSecondary = tokens.ink2;
 
     return profileAsync.when(
-      loading: () =>
-          const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-      error: (err, _) => Center(child: Text('Error: $err')),
+      loading: () => const Center(child: MindSpinner(radius: 12)),
+      error: (err, _) => MindErrorState(
+        title: strings.myPsychologicalProfileTitle,
+        message: '$err',
+        onRetry: () => ref.invalidate(profileControllerProvider),
+        retryLabel: strings.tryAgainBtn,
+      ),
       data: (profile) {
         return SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),

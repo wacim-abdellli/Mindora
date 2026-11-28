@@ -6,6 +6,7 @@ import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/lab_theme.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/bouncing_widget.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../controllers/profile_controller.dart';
 import '../../domain/psychological_profile_model.dart';
 import '../../domain/symptom_catalog.dart';
@@ -16,11 +17,11 @@ class EditSymptomsSheet extends ConsumerStatefulWidget {
   final PsychologicalProfileModel profile;
 
   static Future<void> show(BuildContext context, PsychologicalProfileModel profile) {
-    return showModalBottomSheet(
+    return showMindSheet(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => EditSymptomsSheet(profile: profile),
     );
   }
