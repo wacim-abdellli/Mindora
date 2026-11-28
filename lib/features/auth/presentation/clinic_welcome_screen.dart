@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,8 @@ import '../../../core/widgets/ambient_scaffold.dart';
 import '../../../core/widgets/mind_badge.dart';
 import '../../../core/widgets/mind_button.dart';
 import '../../../core/widgets/mind_card.dart';
+import '../../../core/widgets/mind_inset_group.dart';
+import '../../../core/widgets/mind_nav_bar.dart';
 import '../../../core/widgets/mind_page_container.dart';
 import '../../../core/widgets/mind_toast.dart';
 import '../../../core/widgets/mood_face.dart';
@@ -118,24 +121,16 @@ class _ClinicWelcomeScreenState extends ConsumerState<ClinicWelcomeScreen> {
             : (strings.isFrench ? 'votre médecin' : 'your doctor'));
 
     return AmbientScaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(
-          'Mindora',
-          style: LabTheme.textStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: tokens.ink,
-          ),
-        ),
+      appBar: MindNavBar(
+        title: 'Mindora',
+        automaticallyImplyLeading: false,
+        showBottomBorder: false,
         actions: [
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 12),
             child: MindBadge(
               key: const ValueKey<String>('clinic-welcome-lang-btn'),
-              icon: Icons.language_rounded,
+              icon: CupertinoIcons.globe,
               label: AppLanguage.fromCode(strings.languageCode).shortCode,
               onTap: () {
                 HapticFeedback.selectionClick();
@@ -171,103 +166,105 @@ class _ClinicWelcomeScreenState extends ConsumerState<ClinicWelcomeScreen> {
                 strings.clinicWelcomeTitle(patientName),
                 textAlign: TextAlign.center,
                 style: LabTheme.textStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 25,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.5,
                   color: tokens.ink,
                 ),
               ),
               const SizedBox(height: 10),
               Center(
                 child: MindBadge(
-                  icon: Icons.medical_services_outlined,
+                  icon: CupertinoIcons.heart_circle,
                   label: strings.clinicWelcomeConnectedTo(doctorName),
                   backgroundColor: tokens.primarySoft,
-                  borderColor: tokens.primary.withValues(alpha: 0.3),
+                  borderColor: tokens.primary.withValues(alpha: 0.25),
                   textColor: tokens.ink,
                 ),
               ),
               const SizedBox(height: 20),
 
-              // Card 1: Automatic Doctor Sync + "Keep just for me" guarantee
-              MindCard(
-                variant: MindCardVariant.tint,
-                padding: const EdgeInsets.all(18),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.sync_lock_outlined,
-                      size: 22,
-                      color: tokens.primary,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            strings.clinicWelcomeAutoSyncTitle,
-                            style: LabTheme.textStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: tokens.ink,
-                            ),
+              // Unified iOS Inset Group: Doctor Sync transparency + Safety notice
+              MindInsetGroup(
+                dividerIndent: 52,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          CupertinoIcons.lock_shield,
+                          size: 22,
+                          color: tokens.primary,
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                strings.clinicWelcomeAutoSyncTitle,
+                                style: LabTheme.textStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: tokens.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                strings.clinicWelcomeAutoSyncBody(doctorName),
+                                style: LabTheme.textStyle(
+                                  fontSize: 14.5,
+                                  height: 1.45,
+                                  color: tokens.ink2,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            strings.clinicWelcomeAutoSyncBody(doctorName),
-                            style: LabTheme.textStyle(
-                              fontSize: 14.5,
-                              height: 1.45,
-                              color: tokens.ink2,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Card 2: Emergency 2:00 AM safety notice
-              MindCard(
-                padding: const EdgeInsets.all(18),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.shield_outlined,
-                      size: 22,
-                      color: tokens.safety,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            strings.clinicWelcomeNotEmergencyTitle,
-                            style: LabTheme.textStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w800,
-                              color: tokens.ink,
-                            ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          CupertinoIcons.shield_lefthalf_fill,
+                          size: 22,
+                          color: tokens.safety,
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                strings.clinicWelcomeNotEmergencyTitle,
+                                style: LabTheme.textStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: tokens.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                strings.clinicWelcomeNotEmergencyBody,
+                                style: LabTheme.textStyle(
+                                  fontSize: 14,
+                                  height: 1.45,
+                                  color: tokens.ink2,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            strings.clinicWelcomeNotEmergencyBody,
-                            style: LabTheme.textStyle(
-                              fontSize: 14,
-                              height: 1.45,
-                              color: tokens.ink2,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
               const SizedBox(height: 14),
 
@@ -280,7 +277,7 @@ class _ClinicWelcomeScreenState extends ConsumerState<ClinicWelcomeScreen> {
                     children: [
                       MindButton(
                         text: strings.setOwnPinOptionalBtn,
-                        leadingIcon: Icons.pin_outlined,
+                        leadingIcon: CupertinoIcons.number,
                         variant: MindButtonVariant.soft,
                         isFullWidth: true,
                         onPressed: () =>
@@ -358,7 +355,7 @@ class _ClinicWelcomeScreenState extends ConsumerState<ClinicWelcomeScreen> {
               MindButton(
                 key: const ValueKey<String>('clinic-welcome-start-btn'),
                 text: strings.enterAppBtn,
-                trailingIcon: Icons.arrow_forward_rounded,
+                trailingIcon: CupertinoIcons.arrow_right,
                 isFullWidth: true,
                 isLoading: _isCompleting,
                 onPressed: _continueToHome,

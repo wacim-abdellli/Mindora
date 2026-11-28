@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +17,8 @@ import '../../../core/safety/support_button.dart';
 import '../../../core/widgets/ambient_scaffold.dart';
 import '../../../core/widgets/mind_button.dart';
 import '../../../core/widgets/mind_card.dart';
+import '../../../core/widgets/mind_dialog.dart';
+import '../../../core/widgets/mind_nav_bar.dart';
 import '../../../core/widgets/mind_page_container.dart';
 import '../../../core/widgets/mind_pressable.dart';
 import '../../../core/widgets/mind_segmented.dart';
@@ -136,18 +139,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     };
 
     return AmbientScaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(
-          'Mindora',
-          style: LabTheme.textStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: tokens.ink,
-          ),
-        ),
+      appBar: const MindNavBar(
+        title: 'Mindora',
+        automaticallyImplyLeading: false,
+        showBottomBorder: false,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -210,6 +205,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               color: comfortMode
                                   ? tokens.primary
                                   : tokens.line,
+                              width: comfortMode ? 1.5 : MindTokens.hairline,
                             ),
                           ),
                           child: Row(
@@ -279,8 +275,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   strings.clinicLoginTitle,
                   textAlign: TextAlign.center,
                   style: LabTheme.textStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 25,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
                     color: tokens.ink,
                   ),
                 ),
@@ -302,15 +299,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     margin: const EdgeInsets.only(bottom: 14),
                     decoration: BoxDecoration(
                       color: tokens.safetySoft,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(tokens.inputRadius),
                       border: Border.all(
-                        color: tokens.safety.withValues(alpha: 0.4),
+                        color: tokens.safety.withValues(alpha: 0.35),
+                        width: MindTokens.hairline,
                       ),
                     ),
                     child: Row(
                       children: [
                         Icon(
-                          Icons.error_outline_rounded,
+                          CupertinoIcons.exclamationmark_circle,
                           size: 18,
                           color: tokens.safety,
                         ),
@@ -341,7 +339,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       Row(
                         children: [
                           Icon(
-                            Icons.qr_code_scanner_rounded,
+                            CupertinoIcons.qrcode_viewfinder,
                             size: 22,
                             color: tokens.primary,
                           ),
@@ -350,7 +348,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             child: Text(
                               strings.scanDoctorQrBtn,
                               style: LabTheme.textStyle(
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 fontSize: 16.5,
                                 color: tokens.ink,
                               ),
@@ -371,7 +369,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       MindButton(
                         key: const ValueKey<String>('auth-scan-qr-btn'),
                         text: strings.scanDoctorQrBtn,
-                        leadingIcon: Icons.qr_code_scanner_rounded,
+                        leadingIcon: CupertinoIcons.qrcode_viewfinder,
                         isFullWidth: true,
                         isLoading: authState.status == AuthStatus.loading,
                         onPressed: () => _scanDoctorQr(strings),
@@ -437,7 +435,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           decoration: InputDecoration(
                             hintText: strings.loginIdentifierHint,
                             prefixIcon: Icon(
-                              Icons.person_outline_rounded,
+                              CupertinoIcons.person,
                               size: 20,
                               color: tokens.ink2,
                             ),
@@ -468,7 +466,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           decoration: InputDecoration(
                             hintText: strings.pinFieldHint,
                             prefixIcon: Icon(
-                              Icons.lock_outline_rounded,
+                              CupertinoIcons.lock,
                               size: 20,
                               color: tokens.ink2,
                             ),
@@ -480,8 +478,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               ),
                               icon: Icon(
                                 _obscurePin
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
+                                    ? CupertinoIcons.eye
+                                    : CupertinoIcons.eye_slash,
                                 size: 20,
                                 color: tokens.ink2,
                               ),
@@ -566,31 +564,20 @@ class _EnterQrCodeDialogState extends State<_EnterQrCodeDialog> {
   Widget build(BuildContext context) {
     final strings = widget.strings;
     final tokens = widget.tokens;
-    return AlertDialog(
-      backgroundColor: tokens.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: tokens.line),
-      ),
-      title: Text(
-        strings.scanDoctorQrSheetTitle,
-        style: LabTheme.textStyle(
-          fontSize: 17,
-          fontWeight: FontWeight.w700,
-          color: tokens.ink,
-        ),
-      ),
+    return MindDialog(
+      title: strings.scanDoctorQrSheetTitle,
+      icon: CupertinoIcons.qrcode,
       content: TextField(
         controller: _controller,
         minLines: 2,
         maxLines: 4,
-        style: TextStyle(color: tokens.ink, fontSize: 14),
+        style: LabTheme.textStyle(color: tokens.ink, fontSize: 14.5),
         decoration: InputDecoration(
           hintText: '${ClinicInvitePayload.qrPrefix}...',
           suffixIcon: IconButton(
             tooltip: strings.pasteFromClipboardBtn,
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: Icon(Icons.content_paste_rounded, color: tokens.ink2),
+            icon: Icon(CupertinoIcons.doc_on_clipboard, color: tokens.ink2),
             onPressed: () async {
               final data = await Clipboard.getData(Clipboard.kTextPlain);
               final text = data?.text?.trim();
@@ -601,18 +588,10 @@ class _EnterQrCodeDialogState extends State<_EnterQrCodeDialog> {
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-          child: Text(strings.cancelBtn),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
-          style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
-          child: Text(strings.logInBtn),
-        ),
-      ],
+      cancelLabel: strings.cancelBtn,
+      confirmLabel: strings.logInBtn,
+      onCancel: () => Navigator.of(context).pop(),
+      onConfirm: () => Navigator.of(context).pop(_controller.text.trim()),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,7 @@ import '../../../core/widgets/mind_badge.dart';
 import '../../../core/widgets/mind_button.dart';
 import '../../../core/widgets/mind_card.dart';
 import '../../../core/widgets/mind_segmented.dart';
+import '../../../core/widgets/mind_spinner.dart';
 import '../data/clinician_auth_service.dart';
 
 /// Clinic PIN & optional Biometric gate for the Mindora Doctor Edition.
@@ -182,7 +184,7 @@ class _ClinicianAuthScreenState extends ConsumerState<ClinicianAuthScreen> {
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 48),
                       child: Center(
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: MindSpinner(size: 24),
                       ),
                     )
                   else
@@ -198,10 +200,13 @@ class _ClinicianAuthScreenState extends ConsumerState<ClinicianAuthScreen> {
                               decoration: BoxDecoration(
                                 color: tokens.cardTint,
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: tokens.line),
+                                border: Border.all(
+                                  color: tokens.line,
+                                  width: MindTokens.hairline,
+                                ),
                               ),
                               child: Icon(
-                                Icons.medical_services_outlined,
+                                CupertinoIcons.lock_shield,
                                 size: 26,
                                 color: tokens.ink,
                               ),
@@ -214,8 +219,9 @@ class _ClinicianAuthScreenState extends ConsumerState<ClinicianAuthScreen> {
                                 : strings.clinicianAuthTitle,
                             textAlign: TextAlign.center,
                             style: LabTheme.textStyle(
-                              fontSize: 21,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.4,
                               color: tokens.ink,
                             ),
                           ),
@@ -240,15 +246,16 @@ class _ClinicianAuthScreenState extends ConsumerState<ClinicianAuthScreen> {
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 color: tokens.safetySoft,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(tokens.inputRadius),
                                 border: Border.all(
-                                  color: tokens.safety.withValues(alpha: 0.4),
+                                  color: tokens.safety.withValues(alpha: 0.35),
+                                  width: MindTokens.hairline,
                                 ),
                               ),
                               child: Row(
                                 children: [
                                   Icon(
-                                    Icons.error_outline_rounded,
+                                    CupertinoIcons.exclamationmark_circle,
                                     size: 18,
                                     color: tokens.safety,
                                   ),
@@ -290,7 +297,7 @@ class _ClinicianAuthScreenState extends ConsumerState<ClinicianAuthScreen> {
                               decoration: InputDecoration(
                                 labelText: strings.clinicianPinFieldLabel,
                                 prefixIcon: Icon(
-                                  Icons.lock_outline_rounded,
+                                  CupertinoIcons.lock,
                                   size: 20,
                                   color: tokens.ink2,
                                 ),
@@ -302,8 +309,8 @@ class _ClinicianAuthScreenState extends ConsumerState<ClinicianAuthScreen> {
                                   ),
                                   icon: Icon(
                                     _obscurePin
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
+                                        ? CupertinoIcons.eye
+                                        : CupertinoIcons.eye_slash,
                                     size: 20,
                                     color: tokens.ink2,
                                   ),
@@ -333,7 +340,7 @@ class _ClinicianAuthScreenState extends ConsumerState<ClinicianAuthScreen> {
                                 decoration: InputDecoration(
                                   labelText: strings.clinicianConfirmPinLabel,
                                   prefixIcon: Icon(
-                                    Icons.verified_user_outlined,
+                                    CupertinoIcons.checkmark_shield,
                                     size: 20,
                                     color: tokens.ink2,
                                   ),
@@ -349,7 +356,7 @@ class _ClinicianAuthScreenState extends ConsumerState<ClinicianAuthScreen> {
                             text: _isSetupMode
                                 ? strings.clinicianCreatePinBtn
                                 : strings.clinicianUnlockBtn,
-                            leadingIcon: Icons.lock_open_rounded,
+                            leadingIcon: CupertinoIcons.lock_open,
                             isFullWidth: true,
                             isLoading: _submitting,
                             onPressed: () => _submit(strings),

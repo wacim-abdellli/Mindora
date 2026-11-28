@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import '../../../app/localization/locale_controller.dart';
 import '../../../app/router/app_router.dart';
 import '../../../app/theme/display_comfort_controller.dart';
 import '../../../app/theme/lab_theme.dart';
+import '../../../app/theme/mind_motion.dart';
 import '../../../app/theme/mind_tokens.dart';
 import '../../../app/theme/theme_controller.dart';
 import '../../../core/safety/support_button.dart';
@@ -288,11 +290,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   };
 
   IconData _goalIcon(String key) => switch (key) {
-    'track_mood_sleep' => Icons.bedtime_outlined,
-    'doctor_visits' => Icons.medical_information_outlined,
-    'calm_stress' => Icons.air_rounded,
-    'understand_energy' => Icons.bolt_outlined,
-    _ => Icons.explore_outlined,
+    'track_mood_sleep' => CupertinoIcons.moon,
+    'doctor_visits' => CupertinoIcons.doc_text,
+    'calm_stress' => CupertinoIcons.wind,
+    'understand_energy' => CupertinoIcons.bolt,
+    _ => CupertinoIcons.compass,
   };
 
   String _careLabel(String key, AppStrings strings) => switch (key) {
@@ -335,34 +337,33 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             if (_currentStep > 0)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                child: Row(
-                  children: [
-                    for (var i = 1; i < _totalSteps; i++) ...[
-                      Expanded(
-                        child: AnimatedContainer(
-                          duration: reduceMotion
-                              ? Duration.zero
-                              : const Duration(milliseconds: 220),
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: i <= _currentStep
-                                ? tokens.primary
-                                : tokens.lineStrong,
-                            borderRadius: BorderRadius.circular(99),
-                          ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: Container(
+                    height: 4,
+                    color: tokens.line,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: AnimatedFractionallySizedBox(
+                      duration: reduceMotion
+                          ? Duration.zero
+                          : MindMotion.standard,
+                      curve: MindMotion.iosCurve,
+                      widthFactor:
+                          (_currentStep / (_totalSteps - 1)).clamp(0.0, 1.0),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: tokens.primary,
+                          borderRadius: BorderRadius.circular(99),
                         ),
                       ),
-                      if (i < _totalSteps - 1) const SizedBox(width: 6),
-                    ],
-                  ],
+                    ),
+                  ),
                 ),
               ),
             Expanded(
               child: AnimatedSwitcher(
-                duration: reduceMotion
-                    ? Duration.zero
-                    : const Duration(milliseconds: 200),
-                switchInCurve: Curves.easeOutCubic,
+                duration: reduceMotion ? Duration.zero : MindMotion.standard,
+                switchInCurve: MindMotion.iosCurve,
                 child: _buildActiveStep(tokens, strings),
               ),
             ),
@@ -390,7 +391,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             tooltip: strings.backBtn,
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             onPressed: _previousStep,
-            icon: Icon(Icons.arrow_back_rounded, color: tokens.ink),
+            icon: Icon(CupertinoIcons.back, size: 22, color: tokens.ink),
           ),
           Expanded(
             child: Text(
@@ -478,7 +479,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
               children: [
-                Icon(Icons.verified_user_outlined, size: 18, color: tokens.primary),
+                Icon(
+                  CupertinoIcons.checkmark_shield,
+                  size: 18,
+                  color: tokens.primary,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -572,12 +577,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               for (final option in [
                 (
                   dark: false,
-                  icon: Icons.wb_sunny_outlined,
+                  icon: CupertinoIcons.sun_max,
                   label: strings.themeDaylight,
                 ),
                 (
                   dark: true,
-                  icon: Icons.dark_mode_outlined,
+                  icon: CupertinoIcons.moon,
                   label: strings.themeNight,
                 ),
               ]) ...[
@@ -1245,7 +1250,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 });
               }
             },
-            icon: Icon(Icons.search_rounded, size: 18, color: tokens.ink),
+            icon: Icon(CupertinoIcons.search, size: 18, color: tokens.ink),
             label: Text(
               _selectedConditionIds.isEmpty
                   ? strings.search300ConditionsCta
@@ -1308,7 +1313,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     children: [
                       for (final p in tailoredPills)
                         MindBadge(
-                          icon: Icons.check_circle_outline_rounded,
+                          icon: CupertinoIcons.check_mark_circled,
                           label: p,
                         ),
                     ],
