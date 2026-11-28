@@ -1,9 +1,12 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
+import '../../../../core/widgets/mind_dialog.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../controllers/mind_trace_controller.dart';
 import '../../domain/mind_trace_model.dart';
 import '../../domain/thought_trace_investigation.dart';
@@ -28,10 +31,11 @@ class ThoughtTraceDetailSheet extends ConsumerWidget {
     required MindTraceModel trace,
     VoidCallback? onEdit,
   }) {
-    return showModalBottomSheet(
+    return showMindSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => ThoughtTraceDetailSheet(trace: trace, onEdit: onEdit),
     );
   }
@@ -131,55 +135,14 @@ class ThoughtTraceDetailSheet extends ConsumerWidget {
                             : (strings.isFrench ? 'Supprimer' : 'Delete'),
                         color: textSecondary,
                         onPressed: () async {
-                          final confirmed = await showDialog<bool>(
-                            context: context,
-                            builder: (dialogCtx) {
-                              return AlertDialog(
-                                backgroundColor: tokens.surface,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(tokens.cardRadius),
-                                  side: BorderSide(color: tokens.line),
-                                ),
-                                title: Text(
-                                  strings.deleteTraceConfirmTitle,
-                                  style: TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w700,
-                                    color: textPrimary,
-                                  ),
-                                ),
-                                content: Text(
-                                  strings.deleteTraceConfirmBody,
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    height: 1.45,
-                                    color: textSecondary,
-                                  ),
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(dialogCtx).pop(false),
-                                    child: Text(
-                                      strings.cancelActionLabel,
-                                      style: TextStyle(color: textSecondary),
-                                    ),
-                                  ),
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(dialogCtx).pop(true),
-                                    child: Text(
-                                      strings.deleteEntryBtn,
-                                      style: TextStyle(
-                                        color: tokens.safety,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
+                          final confirmed = await showMindConfirmDialog(
+                            context,
+                            title: strings.deleteTraceConfirmTitle,
+                            body: strings.deleteTraceConfirmBody,
+                            confirmLabel: strings.deleteEntryBtn,
+                            cancelLabel: strings.cancelActionLabel,
+                            destructive: true,
+                            icon: CupertinoIcons.trash,
                           );
                           if (confirmed != true || !context.mounted) return;
                           HapticFeedback.heavyImpact();

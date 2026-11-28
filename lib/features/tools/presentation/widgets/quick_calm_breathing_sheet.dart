@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../../investigation/presentation/widgets/vagal_breathing_visualizer.dart';
 
 /// Opens a focused Quick Calm 4-4-4-4 box breathing modal bottom sheet with a
@@ -15,11 +16,11 @@ Future<void> showQuickCalmBreathingSheet(
   AppStrings strings,
 ) {
   HapticFeedback.lightImpact();
-  return showModalBottomSheet<void>(
+  return showMindSheet<void>(
     context: context,
-    isScrollControlled: true,
-    useRootNavigator: true,
-    backgroundColor: context.tokens.bg.withValues(alpha: 0.0),
+    showGrabHandle: false,
+    scrollable: false,
+    padding: EdgeInsets.zero,
     builder: (_) => QuickCalmBreathingSheet(strings: strings),
   );
 }

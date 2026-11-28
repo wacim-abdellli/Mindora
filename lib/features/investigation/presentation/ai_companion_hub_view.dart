@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import '../../../app/theme/lab_theme.dart';
 import '../../../app/theme/mind_tokens.dart';
 import '../../../core/widgets/mind_dialog.dart';
 import '../../../core/widgets/mind_pressable.dart';
+import '../../../core/widgets/mind_spinner.dart';
 import '../../../core/widgets/mind_undo_banner.dart';
 import '../controllers/investigation_providers.dart';
 import '../domain/case_model.dart';
@@ -44,62 +46,28 @@ class _AiCompanionHubViewState extends ConsumerState<AiCompanionHubView> {
       context: context,
       builder: (dialogCtx) {
         final dialogTokens = dialogCtx.tokens;
-        return AlertDialog(
-          backgroundColor: dialogTokens.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(dialogTokens.cardRadius),
-            side: BorderSide(color: dialogTokens.line),
-          ),
-          title: Text(
-            strings.renameConversationTitle,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: dialogTokens.ink,
-            ),
-          ),
+        return MindDialog(
+          title: strings.renameConversationTitle,
           content: TextField(
             controller: controller,
             autofocus: true,
             decoration: InputDecoration(
               hintText: strings.renameConversationTitle,
-              filled: true,
-              fillColor: dialogTokens.surface2,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(dialogTokens.buttonRadius),
-                borderSide: BorderSide(color: dialogTokens.line),
-              ),
             ),
-            style: TextStyle(fontSize: 14, color: dialogTokens.ink),
+            style: TextStyle(fontSize: 14.5, color: dialogTokens.ink),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogCtx).pop(),
-              child: Text(
-                strings.cancelBtn,
-                style: TextStyle(color: dialogTokens.ink2),
-              ),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: dialogTokens.ink,
-                foregroundColor: dialogTokens.bg,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(dialogTokens.buttonRadius),
-                ),
-              ),
-              onPressed: () async {
-                final newTitle = controller.text.trim();
-                if (newTitle.isNotEmpty) {
-                  await ref
-                      .read(activeCaseControllerProvider.notifier)
-                      .renameCase(caseModel.id, newTitle);
-                }
-                if (dialogCtx.mounted) Navigator.of(dialogCtx).pop();
-              },
-              child: Text(strings.saveChangesBtn),
-            ),
-          ],
+          cancelLabel: strings.cancelBtn,
+          confirmLabel: strings.saveChangesBtn,
+          onCancel: () => Navigator.of(dialogCtx).pop(),
+          onConfirm: () async {
+            final newTitle = controller.text.trim();
+            if (newTitle.isNotEmpty) {
+              await ref
+                  .read(activeCaseControllerProvider.notifier)
+                  .renameCase(caseModel.id, newTitle);
+            }
+            if (dialogCtx.mounted) Navigator.of(dialogCtx).pop();
+          },
         );
       },
     ).whenComplete(controller.dispose);
@@ -117,7 +85,7 @@ class _AiCompanionHubViewState extends ConsumerState<AiCompanionHubView> {
       confirmLabel: strings.deleteEntryBtn,
       cancelLabel: strings.cancelBtn,
       destructive: true,
-      icon: Icons.delete_outline_rounded,
+      icon: CupertinoIcons.trash,
     );
     if (!confirmed || !context.mounted) return;
     final repo = ref.read(caseRepositoryProvider);
@@ -137,63 +105,20 @@ class _AiCompanionHubViewState extends ConsumerState<AiCompanionHubView> {
     );
   }
 
-  void _showClearAllDialog(BuildContext context) {
+  Future<void> _showClearAllDialog(BuildContext context) async {
     final strings = ref.read(appStringsProvider);
-
-    showDialog<void>(
-      context: context,
-      builder: (dialogCtx) {
-        final dialogTokens = dialogCtx.tokens;
-        return AlertDialog(
-          backgroundColor: dialogTokens.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(dialogTokens.cardRadius),
-            side: BorderSide(color: dialogTokens.line),
-          ),
-          title: Text(
-            strings.clearAllConversationsBtn,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: dialogTokens.ink,
-            ),
-          ),
-          content: Text(
-            strings.clearAllConversationsConfirm,
-            style: TextStyle(
-              fontSize: 13.5,
-              height: 1.45,
-              color: dialogTokens.ink2,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogCtx).pop(),
-              child: Text(
-                strings.cancelBtn,
-                style: TextStyle(color: dialogTokens.ink2),
-              ),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: dialogTokens.safety,
-                foregroundColor: dialogTokens.bg,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(dialogTokens.buttonRadius),
-                ),
-              ),
-              onPressed: () async {
-                await ref
-                    .read(activeCaseControllerProvider.notifier)
-                    .deleteAllCases();
-                if (dialogCtx.mounted) Navigator.of(dialogCtx).pop();
-              },
-              child: Text(strings.deletePermanentlyBtn),
-            ),
-          ],
-        );
-      },
+    final confirmed = await showMindConfirmDialog(
+      context,
+      title: strings.clearAllConversationsBtn,
+      body: strings.clearAllConversationsConfirm,
+      confirmLabel: strings.deletePermanentlyBtn,
+      cancelLabel: strings.cancelBtn,
+      destructive: true,
+      icon: CupertinoIcons.trash,
     );
+    if (confirmed && context.mounted) {
+      await ref.read(activeCaseControllerProvider.notifier).deleteAllCases();
+    }
   }
 
   Future<void> _startFreshTalk() async {
@@ -219,7 +144,10 @@ class _AiCompanionHubViewState extends ConsumerState<AiCompanionHubView> {
             decoration: BoxDecoration(
               color: tokens.surface,
               borderRadius: BorderRadius.circular(tokens.cardRadius),
-              border: Border.all(color: tokens.line),
+              border: Border.all(
+                color: tokens.line,
+                width: MindTokens.hairline,
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,7 +254,7 @@ class _AiCompanionHubViewState extends ConsumerState<AiCompanionHubView> {
             loading: () => const Center(
               child: Padding(
                 padding: EdgeInsets.all(16),
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: MindSpinner(radius: 11),
               ),
             ),
             error: (err, _) => Center(

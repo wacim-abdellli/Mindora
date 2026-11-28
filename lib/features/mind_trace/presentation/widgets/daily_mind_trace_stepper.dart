@@ -11,6 +11,8 @@ import '../../../../core/safety/safety_interceptor.dart';
 import '../../../../core/safety/support_button.dart';
 import '../../../../core/widgets/bouncing_widget.dart';
 import '../../../../core/widgets/fingerprint_thread_signature.dart';
+import '../../../../core/widgets/mind_sheet.dart';
+import '../../../../core/widgets/mind_spinner.dart';
 import '../../../profile/controllers/profile_controller.dart';
 import '../../controllers/mind_trace_controller.dart';
 import '../../domain/dynamic_question_generator.dart';
@@ -233,10 +235,11 @@ class _DailyMindTraceStepperState extends ConsumerState<DailyMindTraceStepper> {
   }
 
   Future<void> _promptCustomEmotion(AppStrings strings, bool isDark) async {
-    final val = await showModalBottomSheet<String>(
+    final val = await showMindSheet<String>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => _CustomEmotionSheet(strings: strings),
     );
     if (val == null || val.isEmpty || !mounted) return;
@@ -1605,14 +1608,7 @@ class _DailyMindTraceStepperState extends ConsumerState<DailyMindTraceStepper> {
               ),
               alignment: Alignment.center,
               child: _isSaving
-                  ? SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: context.tokens.bg,
-                      ),
-                    )
+                  ? MindSpinner(radius: 8, color: context.tokens.bg)
                   : Text(
                       isLastStep
                           ? strings.recordTraceBtn

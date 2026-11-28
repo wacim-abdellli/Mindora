@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
+import '../../../../core/widgets/mind_sheet.dart';
+import '../../../../core/widgets/mind_spinner.dart';
 import '../../../../core/widgets/mind_toast.dart';
 import '../../../insights/data/pattern_awareness_service.dart';
 import '../../../profile/controllers/profile_controller.dart';
@@ -26,10 +28,11 @@ class SymptomAssessmentSheet extends ConsumerStatefulWidget {
   }) {
     if (selectedSymptoms.isEmpty) return Future.value();
     HapticFeedback.lightImpact();
-    return showModalBottomSheet(
+    return showMindSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => SymptomAssessmentSheet(selectedSymptoms: selectedSymptoms),
     );
   }
@@ -223,7 +226,7 @@ class _SymptomAssessmentSheetState extends ConsumerState<SymptomAssessmentSheet>
         padding: const EdgeInsets.symmetric(vertical: 40),
         child: Column(
           children: [
-            CircularProgressIndicator(strokeWidth: 2, color: tokens.m1),
+            MindSpinner(radius: 12, color: tokens.m1),
             const SizedBox(height: 16),
             Text(
               strings.isArabic

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
+import '../../../../core/widgets/mind_sheet.dart';
+import '../../../../core/widgets/mind_spinner.dart';
 import '../../../../core/widgets/mind_switch.dart';
 import '../../controllers/investigation_providers.dart';
 import '../../data/direct_gemini_investigator_service.dart';
@@ -16,11 +18,11 @@ class AiEngineConfigSheet extends ConsumerStatefulWidget {
   const AiEngineConfigSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet(
+    return showMindSheet(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => const AiEngineConfigSheet(),
     );
   }
@@ -451,7 +453,7 @@ class _AiEngineConfigSheetState extends ConsumerState<AiEngineConfigSheet> {
                     ),
                     onPressed: _isTesting ? null : _testConnection,
                     child: _isTesting
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                        ? const MindSpinner(radius: 8)
                         : Text(
                             strings.aiEngineTestConnBtn,
                             style: TextStyle(

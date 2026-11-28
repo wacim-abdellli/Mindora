@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/localization/app_strings.dart';
 import '../../../app/theme/mind_tokens.dart';
 import '../../../core/widgets/bouncing_widget.dart';
+import '../../../core/widgets/mind_nav_bar.dart';
 import '../controllers/journey_controller.dart';
 import '../domain/journey_activity.dart';
 
@@ -121,16 +122,8 @@ class _JourneyActivityDetailScreenState
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
-        title: Text(
-          strings.phaseTitle(widget.activity.phase),
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 13,
-            letterSpacing: 0.2,
-            color: textSecondary,
-          ),
-        ),
+      appBar: MindNavBar(
+        title: strings.phaseTitle(widget.activity.phase),
       ),
       body: SafeArea(
         child: ListView(

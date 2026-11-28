@@ -7,6 +7,7 @@ import '../../../app/localization/app_strings.dart';
 import '../../../app/router/app_router.dart';
 import '../../../app/theme/mind_tokens.dart';
 import '../../../core/safety/support_button.dart';
+import '../../../core/widgets/mind_sheet.dart';
 import '../../profile/controllers/profile_controller.dart';
 import 'widgets/breathing_exercise_card.dart';
 import 'widgets/grounding_exercise_card.dart';
@@ -33,11 +34,11 @@ class ContextualSupportSheet extends ConsumerStatefulWidget {
     SupportChoice? initialChoice,
   }) {
     HapticFeedback.lightImpact();
-    return showModalBottomSheet(
+    return showMindSheet(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (ctx) => ContextualSupportSheet(initialChoice: initialChoice),
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/app_strings.dart';
 import '../../../app/theme/mind_tokens.dart';
+import '../../../core/widgets/mind_sheet.dart';
 import '../../insights/data/pattern_awareness_service.dart';
 import '../../insights/domain/personal_baseline_model.dart';
 import '../../investigation/domain/case_model.dart';
@@ -37,10 +38,11 @@ class ClinicalExportPreviewSheet extends ConsumerStatefulWidget {
     WeeklySummaryReport? weeklySummary,
     List<MindTraceModel>? traces,
   }) {
-    return showModalBottomSheet(
+    return showMindSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (ctx) => ClinicalExportPreviewSheet(
         cases: cases,
         baseline: baseline,

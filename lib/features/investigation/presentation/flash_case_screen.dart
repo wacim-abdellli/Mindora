@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,8 +9,11 @@ import '../../../app/localization/locale_controller.dart';
 import '../../../app/theme/lab_theme.dart';
 import '../../../app/theme/mind_tokens.dart';
 import '../../../core/safety/support_button.dart';
+import '../../../core/widgets/mind_inset_group.dart';
+import '../../../core/widgets/mind_nav_bar.dart';
 import '../../../core/widgets/mind_pressable.dart';
 import '../../../core/widgets/mind_sheet.dart';
+import '../../../core/widgets/mind_spinner.dart';
 import '../../../core/widgets/mind_toast.dart';
 import '../../journal/presentation/widgets/journal_memory_sheet.dart';
 import '../../profile/controllers/profile_controller.dart';
@@ -126,74 +130,35 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
       showCloseButton: true,
       title: strings.navTalk,
       builder: (ctx) {
-        final tokens = ctx.tokens;
         Widget row({
           required IconData icon,
           required String title,
           String? subtitle,
           required VoidCallback onTap,
         }) {
-          return MindPressable(
-            onPressed: () {
+          return MindListRow(
+            icon: icon,
+            title: title,
+            subtitle: subtitle,
+            onTap: () {
               Navigator.of(ctx).pop();
               onTap();
             },
-            borderRadius: BorderRadius.circular(16),
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 56),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(
-                color: tokens.surface2,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: tokens.line),
-              ),
-              child: Row(
-                children: [
-                  Icon(icon, size: 22, color: tokens.primary),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: LabTheme.textStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                            color: tokens.ink,
-                          ),
-                        ),
-                        if (subtitle != null)
-                          Text(
-                            subtitle,
-                            style: LabTheme.textStyle(
-                              fontSize: 13.0,
-                              color: tokens.ink2,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.arrow_forward_ios_rounded, size: 16, color: tokens.ink2),
-                ],
-              ),
-            ),
           );
         }
 
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        return MindInsetGroup(
           children: [
             row(
-              icon: Icons.tune_rounded,
+              icon: CupertinoIcons.slider_horizontal_3,
               title: strings.listeningPrefsLabel,
               onTap: () => CustomAiInstructionsSheet.show(context),
             ),
             if (activeCase != null)
               row(
-                icon: isPrivate ? Icons.lock_rounded : Icons.lock_open_rounded,
+                icon: isPrivate
+                    ? CupertinoIcons.lock_fill
+                    : CupertinoIcons.lock_open,
                 title: strings.talkPrivateToggleTitle,
                 subtitle: isPrivate ? strings.privacyPrivateSessionTag : null,
                 onTap: () async {
@@ -205,28 +170,23 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
                       ref.read(activeCaseControllerProvider).value?.isPrivate ??
                       !isPrivate;
                   if (nowPrivate) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(strings.talkPrivateEnabledNotice),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
+                    showMindToast(context, strings.talkPrivateEnabledNotice);
                   }
                 },
               ),
             if (hasUserMessages)
               row(
-                icon: Icons.fact_check_outlined,
+                icon: CupertinoIcons.doc_checkmark,
                 title: strings.saveTakeawayReportBtn,
                 onTap: () => _saveSummaryNote(context, strings),
               ),
             row(
-              icon: Icons.bookmark_border_rounded,
+              icon: CupertinoIcons.bookmark,
               title: strings.memoryVaultTitle,
               onTap: () => JournalMemorySheet.show(context),
             ),
             row(
-              icon: Icons.health_and_safety_outlined,
+              icon: CupertinoIcons.shield_lefthalf_fill,
               title: strings.supportCrisisRowTitle,
               onTap: () => SupportModalSheet.show(context),
             ),
@@ -264,20 +224,18 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
 
     return Scaffold(
       backgroundColor: tokens.bg,
-      appBar: AppBar(
-        backgroundColor: tokens.bg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
+      appBar: MindNavBar(
+        automaticallyImplyLeading: false,
+        centerTitle: false,
         leading: _showHubView
             ? IconButton(
-                icon: Icon(Icons.arrow_back_rounded, color: tokens.ink),
+                icon: Icon(CupertinoIcons.back, size: 22, color: tokens.ink),
                 tooltip: strings.backBtn,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 onPressed: () => setState(() => _showHubView = false),
               )
             : null,
-        titleSpacing: 12,
-        title: Row(
+        titleWidget: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Flexible(
@@ -286,8 +244,9 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: LabTheme.textStyle(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   fontSize: 19,
+                  letterSpacing: -0.3,
                   color: tokens.ink,
                 ),
               ),
@@ -326,6 +285,7 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: isPrivate ? tokens.ink : tokens.line,
+                          width: isPrivate ? 1.0 : MindTokens.hairline,
                         ),
                       ),
                       child: Row(
@@ -333,8 +293,8 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
                         children: [
                           Icon(
                             isPrivate
-                                ? Icons.lock_outline_rounded
-                                : Icons.lock_open_rounded,
+                                ? CupertinoIcons.lock
+                                : CupertinoIcons.lock_open,
                             key: isPrivate
                                 ? const ValueKey('talk-private-lock-badge')
                                 : null,
@@ -389,14 +349,17 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
                     decoration: BoxDecoration(
                       color: tokens.surface,
                       borderRadius: BorderRadius.circular(tokens.chipRadius),
-                      border: Border.all(color: tokens.line),
+                      border: Border.all(
+                        color: tokens.line,
+                        width: MindTokens.hairline,
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.history_rounded,
-                          size: 19,
+                          CupertinoIcons.clock,
+                          size: 18,
                           color: tokens.ink,
                         ),
                         if (MediaQuery.sizeOf(context).width >= 355 &&
@@ -421,7 +384,7 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
           if (!_showHubView)
             IconButton(
               key: const ValueKey('talk-new-chat-btn'),
-              icon: Icon(Icons.add_rounded, size: 23, color: tokens.ink),
+              icon: Icon(CupertinoIcons.plus, size: 22, color: tokens.ink),
               tooltip: strings.newConversationBtn,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -433,13 +396,7 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
                         .any((s) => s.speaker == StatementSpeaker.user);
                 if (active != null && !active.isCompleted && !hasUserMessages) {
                   if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(strings.alreadyFreshChatNotice),
-                        behavior: SnackBarBehavior.floating,
-                        duration: const Duration(seconds: 2),
-                      ),
-                    );
+                    showMindToast(context, strings.alreadyFreshChatNotice);
                   }
                   return;
                 }
@@ -450,7 +407,7 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
             ),
           IconButton(
             key: const ValueKey('talk-more-btn'),
-            icon: Icon(Icons.more_horiz_rounded, size: 22, color: tokens.ink),
+            icon: Icon(CupertinoIcons.ellipsis, size: 22, color: tokens.ink),
             tooltip: strings.listeningPrefsLabel,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -474,9 +431,9 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
                 : (caseModel != null
                       ? LiveDialogueView(caseModel: caseModel)
                       : Center(
-                          child: CircularProgressIndicator(
+                          child: MindSpinner(
+                            radius: 12,
                             color: tokens.primary,
-                            strokeWidth: 2.5,
                           ),
                         )),
           ),

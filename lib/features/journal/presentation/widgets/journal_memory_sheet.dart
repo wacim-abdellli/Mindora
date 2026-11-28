@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/bouncing_widget.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../controllers/journal_memory_controller.dart';
 import '../../domain/journal_memory_model.dart';
 
@@ -18,10 +19,11 @@ class JournalMemorySheet extends ConsumerWidget {
   const JournalMemorySheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet(
+    return showMindSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => const JournalMemorySheet(),
     );
   }

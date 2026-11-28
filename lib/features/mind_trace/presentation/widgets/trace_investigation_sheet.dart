@@ -6,6 +6,8 @@ import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/safety/crisis_keywords.dart';
 import '../../../../core/safety/safety_interceptor.dart';
 import '../../../../core/safety/support_button.dart';
+import '../../../../core/widgets/mind_sheet.dart';
+import '../../../../core/widgets/mind_spinner.dart';
 import '../../controllers/mind_trace_controller.dart';
 import '../../domain/mind_trace_model.dart';
 import '../../domain/thought_trace_investigation.dart';
@@ -21,10 +23,11 @@ class TraceInvestigationSheet extends ConsumerStatefulWidget {
   final MindTraceModel trace;
 
   static Future<void> show(BuildContext context, MindTraceModel trace) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (ctx) => TraceInvestigationSheet(trace: trace),
     );
   }
@@ -315,16 +318,7 @@ class _TraceInvestigationSheetState
                   ),
                 ),
                 child: _isSaving
-                    ? SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            tokens.bg,
-                          ),
-                        ),
-                      )
+                    ? MindSpinner(radius: 9, color: tokens.bg)
                     : Text(
                         strings.isArabic
                             ? 'حفظ التأمل والتفكيك'

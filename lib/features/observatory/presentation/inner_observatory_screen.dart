@@ -1,11 +1,14 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/app_strings.dart';
 import '../../../app/theme/mind_tokens.dart';
-import '../../../core/widgets/mind_undo_banner.dart';
+import '../../../core/widgets/mind_nav_bar.dart';
 import '../../../core/widgets/mind_pressable.dart';
+import '../../../core/widgets/mind_spinner.dart';
+import '../../../core/widgets/mind_undo_banner.dart';
 import '../../journey/controllers/journey_controller.dart';
 import '../../journey/domain/journey_activity.dart';
 import '../../support/presentation/contextual_support_sheet.dart';
@@ -54,30 +57,20 @@ class _InnerObservatoryScreenState extends ConsumerState<InnerObservatoryScreen>
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
-        backgroundColor: bg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(
-          strings.observatoryTitle,
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            fontSize: 15,
-            letterSpacing: 1.0,
-            color: textPrimary,
-          ),
-        ),
+      appBar: MindNavBar(
+        title: strings.observatoryTitle,
         actions: [
           IconButton(
             tooltip: strings.contextualSupportTitle,
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             icon: Icon(
-              Icons.healing_outlined,
-              size: 20,
+              CupertinoIcons.heart_circle,
+              size: 21,
               color: tokens.ink,
             ),
             onPressed: () => ContextualSupportSheet.show(context),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 4),
         ],
       ),
       body: SafeArea(
@@ -97,7 +90,12 @@ class _InnerObservatoryScreenState extends ConsumerState<InnerObservatoryScreen>
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 decoration: BoxDecoration(
                   color: surfaceColor,
-                  border: Border(bottom: BorderSide(color: borderColor, width: 1)),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: borderColor,
+                      width: MindTokens.hairline,
+                    ),
+                  ),
                 ),
                 child: Column(
                   children: [
@@ -400,7 +398,7 @@ class _InnerObservatoryScreenState extends ConsumerState<InnerObservatoryScreen>
     final journeyAsync = ref.watch(journeyControllerProvider);
 
     return journeyAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      loading: () => const Center(child: MindSpinner(radius: 12)),
       error: (e, st) => Center(
         child: Text(
           strings.isArabic

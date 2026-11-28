@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,9 @@ import '../../../app/router/app_router.dart';
 import '../../../app/theme/mind_tokens.dart';
 import '../../../core/safety/crisis_keywords.dart';
 import '../../../core/safety/safety_interceptor.dart';
+import '../../../core/widgets/mind_dialog.dart';
+import '../../../core/widgets/mind_nav_bar.dart';
+import '../../../core/widgets/mind_spinner.dart';
 import '../../../core/widgets/mind_undo_banner.dart';
 import '../../../core/widgets/label_badge.dart';
 import '../../investigation/controllers/investigation_providers.dart';
@@ -54,71 +58,38 @@ class _CaseReportScreenState extends ConsumerState<CaseReportScreen> {
 
     showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: ctx.tokens.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(ctx.tokens.cardRadius),
-          side: BorderSide(color: ctx.tokens.line, width: 1),
-        ),
-        title: Text(
-          strings.editMyTakeawayTitle,
-          style: TextStyle(
-            color: ctx.tokens.ink,
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
-            letterSpacing: strings.isArabic ? 0 : 0.2,
-          ),
-        ),
+      builder: (ctx) => MindDialog(
+        title: strings.editMyTakeawayTitle,
         content: TextField(
           controller: controller,
           maxLines: 4,
-          style: TextStyle(color: ctx.tokens.ink, fontSize: 13),
+          style: TextStyle(color: ctx.tokens.ink, fontSize: 14),
           decoration: InputDecoration(
             hintText: strings.yourUpdatedTakeaway,
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(strings.cancelBtn, style: TextStyle(color: ctx.tokens.ink2)),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: ctx.tokens.ink,
-              foregroundColor: ctx.tokens.bg,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(ctx.tokens.buttonRadius),
-              ),
-            ),
-            onPressed: () async {
-              HapticFeedback.lightImpact();
-              final newConclusion = controller.text.trim();
+        cancelLabel: strings.cancelBtn,
+        confirmLabel: strings.saveTakeawayBtn,
+        onCancel: () => Navigator.of(ctx).pop(),
+        onConfirm: () async {
+          HapticFeedback.lightImpact();
+          final newConclusion = controller.text.trim();
 
-              // Layer 1 crisis pre-scan: Intercept Level 2 phrases immediately
-              if (CrisisKeywords.evaluateText(newConclusion) == 2) {
-                if (ctx.mounted) Navigator.of(ctx).pop();
-                SafetyInterceptor.showCrisisPauseDialog(context);
-                return;
-              }
+          // Layer 1 crisis pre-scan: Intercept Level 2 phrases immediately
+          if (CrisisKeywords.evaluateText(newConclusion) == 2) {
+            if (ctx.mounted) Navigator.of(ctx).pop();
+            SafetyInterceptor.showCrisisPauseDialog(context);
+            return;
+          }
 
-              final updated = _case!.copyWith(
-                userConclusion: newConclusion,
-                updatedAt: DateTime.now(),
-              );
-              await ref.read(caseRepositoryProvider).saveCase(updated);
-              setState(() => _case = updated);
-              if (ctx.mounted) Navigator.of(ctx).pop();
-            },
-            child: Text(
-              strings.saveTakeawayBtn,
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 13,
-                letterSpacing: strings.isArabic ? 0 : 0.2,
-              ),
-            ),
-          ),
-        ],
+          final updated = _case!.copyWith(
+            userConclusion: newConclusion,
+            updatedAt: DateTime.now(),
+          );
+          await ref.read(caseRepositoryProvider).saveCase(updated);
+          setState(() => _case = updated);
+          if (ctx.mounted) Navigator.of(ctx).pop();
+        },
       ),
     ).whenComplete(controller.dispose);
   }
@@ -132,50 +103,15 @@ class _CaseReportScreenState extends ConsumerState<CaseReportScreen> {
   void _openSessionBriefExport(CaseModel c, AppStrings strings) {
     if (c.isPrivate) {
       HapticFeedback.heavyImpact();
-      showDialog(
+      showDialog<void>(
         context: context,
-        builder: (ctx) {
-          return AlertDialog(
-            backgroundColor: ctx.tokens.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(ctx.tokens.cardRadius),
-              side: BorderSide(color: ctx.tokens.line, width: 1),
-            ),
-            title: Row(
-              children: [
-                Icon(Icons.lock_rounded, size: 18, color: ctx.tokens.safety),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    strings.privacyShieldTitle,
-                    style: TextStyle(
-                      color: ctx.tokens.ink,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            content: Text(
-              strings.caseIsPrivateCannotExport,
-              style: TextStyle(fontSize: 12.5, color: ctx.tokens.ink2, height: 1.4),
-            ),
-            actions: [
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: ctx.tokens.ink,
-                  foregroundColor: ctx.tokens.bg,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(ctx.tokens.buttonRadius),
-                  ),
-                ),
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: Text(strings.closeBtn, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-              ),
-            ],
-          );
-        },
+        builder: (ctx) => MindDialog(
+          title: strings.privacyShieldTitle,
+          body: strings.caseIsPrivateCannotExport,
+          icon: CupertinoIcons.lock_fill,
+          confirmLabel: strings.closeBtn,
+          onConfirm: () => Navigator.of(ctx).pop(),
+        ),
       );
       return;
     }
@@ -230,14 +166,14 @@ class _CaseReportScreenState extends ConsumerState<CaseReportScreen> {
     if (_isLoading) {
       return Scaffold(
         backgroundColor: bg,
-        body: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        body: const Center(child: MindSpinner(radius: 12)),
       );
     }
 
     if (_case == null) {
       return Scaffold(
         backgroundColor: bg,
-        appBar: AppBar(title: Text(strings.caseReportTitle)),
+        appBar: MindNavBar(title: strings.caseReportTitle),
         body: Center(child: Text(strings.caseNotFound)),
       );
     }
@@ -247,20 +183,12 @@ class _CaseReportScreenState extends ConsumerState<CaseReportScreen> {
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
-        title: Text(
-          strings.formatSessionNumber(c.caseNumber),
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 14,
-            letterSpacing: strings.isArabic ? 0 : 0.3,
-            color: textPrimary,
-          ),
-        ),
+      appBar: MindNavBar(
+        title: strings.formatSessionNumber(c.caseNumber),
         actions: [
           IconButton(
             icon: Icon(
-              c.isPrivate ? Icons.lock_rounded : Icons.lock_open_outlined,
+              c.isPrivate ? CupertinoIcons.lock_fill : CupertinoIcons.lock_open,
               size: 18,
               color: c.isPrivate ? tokens.safety : textSecondary,
             ),
