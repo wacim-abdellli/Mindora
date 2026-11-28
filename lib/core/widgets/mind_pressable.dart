@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../app/theme/mind_motion.dart';
 import '../../app/theme/mind_tokens.dart';
 
 /// House tactile pressable for Mindora.
 ///
-/// Replaces stock Material ink splash ripples with organic scale + subtle fade
-/// motion, desktop pointer hover & keyboard focus ring (`Enter`/`Space`
+/// Replaces stock Material ink splash ripples with crisp iOS scale + subtle
+/// opacity motion, desktop pointer hover & keyboard focus ring (`Enter`/`Space`
 /// activation via [FocusableActionDetector]), and optional light haptic tick.
 /// Honors reduced-motion accessibility.
 class MindPressable extends StatefulWidget {
@@ -18,7 +19,7 @@ class MindPressable extends StatefulWidget {
     this.semanticLabel,
     this.selected,
     this.pressScale = 0.975,
-    this.pressOpacity = 0.88,
+    this.pressOpacity = 0.86,
     this.enableHaptic = true,
     this.borderRadius,
     this.focusNode,
@@ -61,9 +62,7 @@ class _MindPressableState extends State<MindPressable> {
     final bool interactive = widget.enabled && widget.onPressed != null;
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final tokens = context.tokens;
-    final Duration duration = reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 110);
+    final Duration duration = MindMotion.duration(context, MindMotion.fast);
     final bool isPressed = _pressed && interactive;
     final bool showHover = _hovered && interactive && widget.showHoverHighlight;
     final bool showFocus = _focused && interactive;
@@ -87,11 +86,11 @@ class _MindPressableState extends State<MindPressable> {
     result = AnimatedScale(
       scale: reduceMotion ? 1.0 : (isPressed ? widget.pressScale : 1.0),
       duration: duration,
-      curve: Curves.easeOutCubic,
+      curve: MindMotion.iosCurve,
       child: AnimatedOpacity(
         opacity: isPressed ? widget.pressOpacity : 1.0,
         duration: duration,
-        curve: Curves.easeOutCubic,
+        curve: MindMotion.iosCurve,
         child: result,
       ),
     );

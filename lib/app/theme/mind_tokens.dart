@@ -75,17 +75,29 @@ class MindTokens extends ThemeExtension<MindTokens> {
     required this.dayStepTint,
     required this.navActiveTint,
     required this.switchOnTrackTint,
-    this.cardRadius = 24.0,
-    this.tileRadius = 22.0,
-    this.rowRadius = 20.0,
-    this.buttonRadius = 20.0,
+    this.cardRadius = 20.0,
+    this.tileRadius = 16.0,
+    this.rowRadius = 16.0,
+    this.buttonRadius = 14.0,
     this.chipRadius = 99.0,
-    this.inputRadius = 16.0,
-    this.iconButtonRadius = 16.0,
-    this.sheetRadius = 28.0,
+    this.inputRadius = 12.0,
+    this.iconButtonRadius = 12.0,
+    this.sheetRadius = 24.0,
     this.screenPadding = 16.0,
     this.blockGap = 16.0,
   });
+
+  // ---------------------------------------------------------------------------
+  // Canonical 4pt/8pt Spacing & Hairline Constants (Native iOS Craft)
+  // ---------------------------------------------------------------------------
+  static const double sp4 = 4.0;
+  static const double sp8 = 8.0;
+  static const double sp12 = 12.0;
+  static const double sp16 = 16.0;
+  static const double sp20 = 20.0;
+  static const double sp24 = 24.0;
+  static const double sp32 = 32.0;
+  static const double hairline = 0.5;
 
   final Brightness brightness;
 
@@ -279,19 +291,19 @@ class MindTokens extends ThemeExtension<MindTokens> {
     onMood: onMoodConstant,
     safety: lightSafety,
     safetySoft: lightSafetySoft,
-    glow: 0.20,
-    orbGlowFactor: 1.0,
+    glow: 0.06,
+    orbGlowFactor: 0.92,
     shadows: [
       BoxShadow(
-        color: Color.fromRGBO(17, 17, 20, 0.04),
+        color: Color.fromRGBO(17, 17, 20, 0.03),
         blurRadius: 3,
         offset: Offset(0, 1),
       ),
       BoxShadow(
-        color: Color.fromRGBO(17, 17, 20, 0.08),
-        blurRadius: 24,
-        spreadRadius: -8,
-        offset: Offset(0, 10),
+        color: Color.fromRGBO(17, 17, 20, 0.055),
+        blurRadius: 18,
+        spreadRadius: -6,
+        offset: Offset(0, 8),
       ),
     ],
     navGlass: lightNavGlass,
@@ -326,7 +338,7 @@ class MindTokens extends ThemeExtension<MindTokens> {
     onMood: onMoodConstant,
     safety: darkSafety,
     safetySoft: darkSafetySoft,
-    glow: 0.14,
+    glow: 0.05,
     orbGlowFactor: 0.72,
     shadows: [],
     navGlass: darkNavGlass,

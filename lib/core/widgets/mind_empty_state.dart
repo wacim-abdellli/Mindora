@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../app/theme/lab_theme.dart';
@@ -48,7 +49,10 @@ class MindEmptyState extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: tokens.surface2,
                   shape: BoxShape.circle,
-                  border: Border.all(color: tokens.line, width: 1.0),
+                  border: Border.all(
+                    color: tokens.line,
+                    width: MindTokens.hairline,
+                  ),
                 ),
                 alignment: Alignment.center,
                 child: Icon(
@@ -115,7 +119,7 @@ class MindErrorState extends StatelessWidget {
     required this.message,
     this.retryLabel,
     this.onRetry,
-    this.icon = Icons.error_outline_rounded,
+    this.icon = CupertinoIcons.exclamationmark_circle,
   });
 
   final String title;
@@ -178,7 +182,7 @@ class MindErrorState extends StatelessWidget {
                   text: retryLabel!,
                   onPressed: onRetry,
                   variant: MindButtonVariant.secondary,
-                  leadingIcon: Icons.refresh_rounded,
+                  leadingIcon: CupertinoIcons.refresh,
                 ),
               ],
             ],

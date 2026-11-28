@@ -1,4 +1,6 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'mind_tokens.dart';
 
@@ -15,6 +17,21 @@ ThemeData buildMindTheme(
   final tokens = tokensOverride ?? MindTokens.forBrightness(brightness);
   final isDark = brightness == Brightness.dark;
   final textTheme = _buildTextTheme(tokens, isArabic: isArabic);
+  final overlayStyle = isDark
+      ? const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness: Brightness.light,
+        )
+      : const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness: Brightness.dark,
+        );
 
   final colorScheme = ColorScheme(
     brightness: brightness,
@@ -54,12 +71,28 @@ ThemeData buildMindTheme(
     colorScheme: colorScheme,
     textTheme: textTheme,
     extensions: [tokens],
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+      },
+    ),
+    cupertinoOverrideTheme: CupertinoThemeData(
+      brightness: brightness,
+      primaryColor: tokens.accentInk,
+      scaffoldBackgroundColor: tokens.bg,
+      barBackgroundColor: tokens.navGlass,
+    ),
     appBarTheme: AppBarTheme(
       backgroundColor: tokens.bg,
       foregroundColor: tokens.ink,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
+      systemOverlayStyle: overlayStyle,
       iconTheme: IconThemeData(color: tokens.ink),
       titleTextStyle: textTheme.titleLarge?.copyWith(color: tokens.ink),
     ),
@@ -102,7 +135,7 @@ ThemeData buildMindTheme(
         }
         return tokens.line;
       }),
-      trackOutlineWidth: const WidgetStatePropertyAll(1.5),
+      trackOutlineWidth: const WidgetStatePropertyAll(MindTokens.hairline),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -112,23 +145,23 @@ ThemeData buildMindTheme(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(tokens.inputRadius),
-        borderSide: BorderSide(color: tokens.line, width: 1.0),
+        borderSide: BorderSide(color: tokens.line, width: MindTokens.hairline),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(tokens.inputRadius),
-        borderSide: BorderSide(color: tokens.line, width: 1.0),
+        borderSide: BorderSide(color: tokens.line, width: MindTokens.hairline),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(tokens.inputRadius),
-        borderSide: BorderSide(color: tokens.focusRing, width: 2.0),
+        borderSide: BorderSide(color: tokens.focusRing, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(tokens.inputRadius),
-        borderSide: BorderSide(color: tokens.safety, width: 1.5),
+        borderSide: BorderSide(color: tokens.safety, width: 1.0),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(tokens.inputRadius),
-        borderSide: BorderSide(color: tokens.safety, width: 2.0),
+        borderSide: BorderSide(color: tokens.safety, width: 1.5),
       ),
     ),
     dialogTheme: DialogThemeData(
@@ -138,7 +171,7 @@ ThemeData buildMindTheme(
       barrierColor: tokens.scrim,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(tokens.cardRadius),
-        side: BorderSide(color: tokens.line, width: 1.0),
+        side: BorderSide(color: tokens.line, width: MindTokens.hairline),
       ),
       titleTextStyle: textTheme.titleLarge?.copyWith(color: tokens.ink),
       contentTextStyle: textTheme.bodyMedium?.copyWith(color: tokens.ink2),
@@ -154,7 +187,7 @@ ThemeData buildMindTheme(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(tokens.sheetRadius),
         ),
-        side: BorderSide(color: tokens.line, width: 1.0),
+        side: BorderSide(color: tokens.line, width: MindTokens.hairline),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
@@ -176,7 +209,7 @@ ThemeData buildMindTheme(
         minimumSize: const Size(0, 48),
         elevation: 0,
         splashFactory: NoSplash.splashFactory,
-        side: BorderSide(color: tokens.line, width: 1.5),
+        side: BorderSide(color: tokens.lineStrong, width: 1.0),
         textStyle: textTheme.labelLarge,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(tokens.buttonRadius),
@@ -229,45 +262,45 @@ TextTheme _buildTextTheme(MindTokens tokens, {required bool isArabic}) {
     );
   }
 
-  return TextTheme(
+    return TextTheme(
     displayLarge: style(
       size: 31,
-      weight: FontWeight.w800,
-      height: 1.08,
-      letterSpacing: -0.9,
+      weight: FontWeight.w700,
+      height: 1.12,
+      letterSpacing: -0.7,
       color: tokens.ink,
     ),
     headlineLarge: style(
-      size: 31,
-      weight: FontWeight.w800,
-      height: 1.12,
-      letterSpacing: -0.8,
+      size: 30,
+      weight: FontWeight.w700,
+      height: 1.14,
+      letterSpacing: -0.65,
       color: tokens.ink,
     ),
     headlineMedium: style(
       size: 21,
-      weight: FontWeight.w800,
+      weight: FontWeight.w700,
       height: 1.2,
-      letterSpacing: -0.5,
+      letterSpacing: -0.4,
       color: tokens.ink,
     ),
     headlineSmall: style(
       size: 18,
-      weight: FontWeight.w700,
+      weight: FontWeight.w600,
       height: 1.25,
-      letterSpacing: -0.3,
+      letterSpacing: -0.25,
       color: tokens.ink,
     ),
     titleLarge: style(
       size: 17,
-      weight: FontWeight.w700,
+      weight: FontWeight.w600,
       height: 1.25,
-      letterSpacing: -0.2,
+      letterSpacing: -0.25,
       color: tokens.ink,
     ),
     titleMedium: style(
       size: 16,
-      weight: FontWeight.w700,
+      weight: FontWeight.w600,
       height: 1.3,
       letterSpacing: -0.15,
       color: tokens.ink,
@@ -287,7 +320,7 @@ TextTheme _buildTextTheme(MindTokens tokens, {required bool isArabic}) {
       color: tokens.ink,
     ),
     bodyMedium: style(
-      size: 15.5,
+      size: 15.0,
       weight: FontWeight.w400,
       height: 1.5,
       letterSpacing: 0.0,
@@ -302,7 +335,7 @@ TextTheme _buildTextTheme(MindTokens tokens, {required bool isArabic}) {
     ),
     labelLarge: style(
       size: 16.0,
-      weight: FontWeight.w700,
+      weight: FontWeight.w600,
       height: 1.25,
       letterSpacing: -0.1,
       color: tokens.ink,
@@ -315,9 +348,9 @@ TextTheme _buildTextTheme(MindTokens tokens, {required bool isArabic}) {
       color: tokens.ink2,
     ),
     labelSmall: style(
-      size: 12.5,
+      size: 12.0,
       weight: FontWeight.w600,
-      height: 1.35,
+      height: 1.25,
       letterSpacing: 0.0,
       color: tokens.ink3,
     ),

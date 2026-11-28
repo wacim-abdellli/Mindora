@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme/mind_motion.dart';
 import '../../app/theme/mind_tokens.dart';
 
-/// Ambient theme-aware scaffold displaying a warm mood wash in both
-/// Sunrise Light (`tokens.glow` = 22%) and Twilight Night (`tokens.glow` = 14%).
+/// Ambient theme-aware scaffold displaying a whisper-subtle top mood wash in
+/// Warm Alabaster Light and Vercel Obsidian Dark while keeping surfaces crisp.
 class AmbientScaffold extends StatelessWidget {
   const AmbientScaffold({
     super.key,
@@ -21,7 +22,6 @@ class AmbientScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final glowColor = tokens.glow > 0
         ? tokens.m1.withValues(alpha: tokens.glow)
         : Colors.transparent;
@@ -39,25 +39,22 @@ class AmbientScaffold extends StatelessWidget {
               top: 0,
               left: 0,
               right: 0,
-              height: 440,
+              height: 220,
               child: IgnorePointer(
                 child: RepaintBoundary(
                   child: TweenAnimationBuilder<Color?>(
                     tween: ColorTween(end: glowColor),
-                    duration: reduceMotion
-                        ? Duration.zero
-                        : const Duration(milliseconds: 700),
+                    duration: MindMotion.duration(context, MindMotion.gentle),
                     builder: (context, animatedGlow, _) {
                       return DecoratedBox(
                         decoration: BoxDecoration(
-                          gradient: RadialGradient(
-                            center: const Alignment(0.0, -1.04),
-                            radius: 1.15,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
                             colors: [
                               animatedGlow ?? glowColor,
                               Colors.transparent,
                             ],
-                            stops: const [0.0, 0.72],
                           ),
                         ),
                       );

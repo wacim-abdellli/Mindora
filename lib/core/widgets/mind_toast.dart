@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../app/theme/lab_theme.dart';
+import '../../app/theme/mind_motion.dart';
 import '../../app/theme/mind_tokens.dart';
 
 enum MindToastVariant { neutral, success, warning, error }
@@ -178,7 +179,6 @@ class _MindToastOverlayState extends State<_MindToastOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return IgnorePointer(
@@ -190,9 +190,8 @@ class _MindToastOverlayState extends State<_MindToastOverlay> {
             padding: EdgeInsets.fromLTRB(20, 0, 20, 24 + bottomInset),
             child: AnimatedOpacity(
               opacity: _visible ? 1.0 : 0.0,
-              duration: reduceMotion
-                  ? Duration.zero
-                  : const Duration(milliseconds: 140),
+              duration: MindMotion.duration(context, MindMotion.fast),
+              curve: MindMotion.iosCurve,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 460),
                 child: Semantics(

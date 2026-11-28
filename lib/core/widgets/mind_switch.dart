@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../app/theme/mind_motion.dart';
 import '../../app/theme/mind_tokens.dart';
 
-/// Accessible toggle switch reading [MindTokens] exclusively (62×48dp hit target).
+/// Accessible iOS-proportioned toggle switch reading [MindTokens] exclusively
+/// (`51x31` visual track inside a `58x48dp` hit target).
 ///
 /// Supports pointer hover, keyboard focus (`Tab` + `Enter`/`Space`), RTL thumb
 /// travel, and WCAG 1.4.11 compliant track/thumb contrast in both themes.
@@ -40,11 +42,8 @@ class _MindSwitchState extends State<MindSwitch> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final interactive = widget.enabled && widget.onChanged != null;
-    final duration = reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 200);
+    final duration = MindMotion.duration(context, MindMotion.standard);
 
     return Semantics(
       toggled: widget.value,
@@ -74,14 +73,14 @@ class _MindSwitchState extends State<MindSwitch> {
           behavior: HitTestBehavior.opaque,
           onTap: interactive ? _toggle : null,
           child: SizedBox(
-            width: 62,
+            width: 58,
             height: 48,
             child: Center(
               child: Opacity(
                 opacity: interactive ? 1.0 : 0.42,
                 child: AnimatedContainer(
                   duration: duration,
-                  curve: Curves.easeOutCubic,
+                  curve: MindMotion.iosCurve,
                   padding: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(tokens.chipRadius),
@@ -94,10 +93,10 @@ class _MindSwitchState extends State<MindSwitch> {
                   ),
                   child: AnimatedContainer(
                     duration: duration,
-                    curve: Curves.easeOutCubic,
-                    width: 54,
-                    height: 32,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    curve: MindMotion.iosCurve,
+                    width: 51,
+                    height: 31,
+                    padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
                       color: widget.value
                           ? tokens.switchOnTrack
@@ -112,23 +111,30 @@ class _MindSwitchState extends State<MindSwitch> {
                         color: widget.value
                             ? tokens.accentInk
                             : tokens.lineStrong,
-                        width: 1.5,
+                        width: widget.value ? 1.0 : MindTokens.hairline,
                       ),
                     ),
                     child: AnimatedAlign(
                       duration: duration,
-                      curve: Curves.easeOutCubic,
+                      curve: MindMotion.iosCurve,
                       alignment: widget.value
                           ? AlignmentDirectional.centerEnd
                           : AlignmentDirectional.centerStart,
                       child: Container(
-                        width: 24,
-                        height: 24,
+                        width: 25,
+                        height: 25,
                         decoration: BoxDecoration(
                           color: widget.value
                               ? tokens.switchThumbOn
                               : tokens.ink3,
                           shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: tokens.ink.withValues(alpha: 0.14),
+                              blurRadius: 3,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
                         ),
                       ),
                     ),

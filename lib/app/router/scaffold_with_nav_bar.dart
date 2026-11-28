@@ -1,5 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,13 +8,13 @@ import 'package:go_router/go_router.dart';
 
 import '../localization/app_strings.dart';
 import '../theme/lab_theme.dart';
+import '../theme/mind_motion.dart';
 import '../theme/mind_tokens.dart';
 import '../../core/widgets/mind_page_container.dart';
 
-/// Floating 5-tab single-job navigation dock (`Today`, `My days`, `Talk`,
-/// `Patterns`, `Me`) built for both older adults (`>= 56dp` tall hits,
-/// always-visible `>= 12sp` labels) and Gen Z (warm Sunrise/Twilight frosted
-/// glass + smooth spring indicator).
+/// Native iOS-style frosted translucent 5-tab bar (`Today`, `My days`, `Talk`,
+/// `Patterns`, `Me`) built for high legibility (`>= 54dp` hit height,
+/// always-visible `>= 12sp` labels, hairline top separator, SF/Cupertino icons).
 class ScaffoldWithNavBar extends ConsumerWidget {
   const ScaffoldWithNavBar({super.key, required this.navigationShell});
 
@@ -38,28 +39,28 @@ class ScaffoldWithNavBar extends ConsumerWidget {
 
     final tabs = [
       (
-        icon: Icons.wb_sunny_outlined,
-        activeIcon: Icons.wb_sunny_rounded,
+        icon: CupertinoIcons.sun_max,
+        activeIcon: CupertinoIcons.sun_max_fill,
         label: strings.navToday,
       ),
       (
-        icon: Icons.calendar_today_outlined,
-        activeIcon: Icons.calendar_month_rounded,
+        icon: CupertinoIcons.calendar,
+        activeIcon: CupertinoIcons.calendar_today,
         label: strings.navMyDays,
       ),
       (
-        icon: Icons.chat_bubble_outline_rounded,
-        activeIcon: Icons.chat_bubble_rounded,
+        icon: CupertinoIcons.chat_bubble,
+        activeIcon: CupertinoIcons.chat_bubble_fill,
         label: strings.navTalk,
       ),
       (
-        icon: Icons.auto_graph_rounded,
-        activeIcon: Icons.insights_rounded,
+        icon: CupertinoIcons.chart_bar,
+        activeIcon: CupertinoIcons.chart_bar_fill,
         label: strings.navPatterns,
       ),
       (
-        icon: Icons.person_outline_rounded,
-        activeIcon: Icons.person_rounded,
+        icon: CupertinoIcons.person,
+        activeIcon: CupertinoIcons.person_fill,
         label: strings.navMe,
       ),
     ];
@@ -135,7 +136,11 @@ class ScaffoldWithNavBar extends ConsumerWidget {
                   );
                 },
               ),
-              VerticalDivider(width: 1, thickness: 1, color: tokens.line),
+              VerticalDivider(
+                width: 1,
+                thickness: MindTokens.hairline,
+                color: tokens.line,
+              ),
               Expanded(child: navigationShell),
             ],
           ),
@@ -146,54 +151,43 @@ class ScaffoldWithNavBar extends ConsumerWidget {
     return Scaffold(
       backgroundColor: tokens.bg,
       body: navigationShell,
-      bottomNavigationBar: ColoredBox(
-        color: tokens.bg,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
-            child: MediaQuery.withClampedTextScaling(
-              minScaleFactor: 0.90,
-              maxScaleFactor: 1.25,
-              child: RepaintBoundary(
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 70),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(26),
-                    boxShadow: tokens.navPillShadows,
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        minScaleFactor: 0.90,
+        maxScaleFactor: 1.25,
+        child: RepaintBoundary(
+          child: ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: tokens.navGlass,
+                  border: Border(
+                    top: BorderSide(
+                      color: tokens.line,
+                      width: MindTokens.hairline,
+                    ),
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(26),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: tokens.navGlass,
-                          borderRadius: BorderRadius.circular(26),
-                          border: Border.all(
-                            color: tokens.line,
-                            width: 1.0,
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 4,
+                    ),
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < tabs.length; i++)
+                          _buildNavItem(
+                            index: i,
+                            currentIndex: currentIndex,
+                            icon: tabs[i].icon,
+                            activeIcon: tabs[i].activeIcon,
+                            label: tabs[i].label,
+                            tokens: tokens,
+                            reduceMotion: reduceMotion,
                           ),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 4,
-                        ),
-                        child: Row(
-                          children: [
-                            for (var i = 0; i < tabs.length; i++)
-                              _buildNavItem(
-                                index: i,
-                                currentIndex: currentIndex,
-                                icon: tabs[i].icon,
-                                activeIcon: tabs[i].activeIcon,
-                                label: tabs[i].label,
-                                tokens: tokens,
-                                reduceMotion: reduceMotion,
-                              ),
-                          ],
-                        ),
-                      ),
+                      ],
                     ),
                   ),
                 ),
@@ -215,6 +209,7 @@ class ScaffoldWithNavBar extends ConsumerWidget {
     required bool reduceMotion,
   }) {
     final isSelected = index == currentIndex;
+    final duration = reduceMotion ? Duration.zero : MindMotion.fast;
 
     return Expanded(
       child: Semantics(
@@ -222,69 +217,65 @@ class ScaffoldWithNavBar extends ConsumerWidget {
         selected: isSelected,
         label: label,
         child: MergeSemantics(
-          child: InkWell(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: () => _onTap(index),
-            borderRadius: BorderRadius.circular(20),
-            splashColor: Colors.transparent,
-            highlightColor: Colors.transparent,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 60),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedContainer(
-                    duration: reduceMotion
-                        ? Duration.zero
-                        : const Duration(milliseconds: 180),
-                    curve: Curves.easeOutCubic,
-                    width: isSelected ? 46 : 36,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? tokens.navCapsuleFill
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(15),
+              constraints: const BoxConstraints(minHeight: 54),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedContainer(
+                      duration: duration,
+                      curve: MindMotion.iosCurve,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? tokens.navCapsuleFill
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: AnimatedScale(
+                        scale: isSelected && !reduceMotion ? 1.05 : 1.0,
+                        duration: duration,
+                        curve: MindMotion.iosCurve,
+                        child: Icon(
+                          isSelected ? activeIcon : icon,
+                          size: 22,
+                          color: isSelected ? tokens.primary : tokens.ink2,
+                        ),
+                      ),
                     ),
-                    alignment: Alignment.center,
-                    child: AnimatedScale(
-                      scale: isSelected && !reduceMotion ? 1.08 : 1.0,
-                      duration: reduceMotion
-                          ? Duration.zero
-                          : const Duration(milliseconds: 180),
-                      curve: Curves.easeOutCubic,
-                      child: Icon(
-                        isSelected ? activeIcon : icon,
-                        size: 21,
+                    const SizedBox(height: 2),
+                    AnimatedDefaultTextStyle(
+                      duration: duration,
+                      curve: MindMotion.iosCurve,
+                      style: TextStyle(
+                        fontFamily: LabTheme.fontFamily,
+                        fontFamilyFallback: LabTheme.fontFallback,
+                        fontSize: 12.0,
+                        height: 1.15,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w500,
                         color: isSelected ? tokens.primary : tokens.ink2,
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  AnimatedDefaultTextStyle(
-                    duration: reduceMotion
-                        ? Duration.zero
-                        : const Duration(milliseconds: 180),
-                    curve: Curves.easeOutCubic,
-                    style: TextStyle(
-                      fontFamily: LabTheme.fontFamily,
-                      fontFamilyFallback: LabTheme.fontFallback,
-                      fontSize: 12.0,
-                      height: 1.15,
-                      fontWeight:
-                          isSelected ? FontWeight.w700 : FontWeight.w600,
-                      color: isSelected ? tokens.primary : tokens.ink2,
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        softWrap: false,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          softWrap: false,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

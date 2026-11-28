@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -171,6 +172,25 @@ class _DynamicMindThemeHostState extends State<_DynamicMindThemeHost> {
     _syncDuration();
   }
 
+  SystemUiOverlayStyle _overlayStyleFor(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    return isDark
+        ? const SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+            systemNavigationBarColor: Colors.transparent,
+            systemNavigationBarIconBrightness: Brightness.light,
+          )
+        : const SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.dark,
+            statusBarBrightness: Brightness.light,
+            systemNavigationBarColor: Colors.transparent,
+            systemNavigationBarIconBrightness: Brightness.dark,
+          );
+  }
+
   void _syncDuration() {
     final brightness = Theme.of(context).brightness;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
@@ -183,6 +203,10 @@ class _DynamicMindThemeHostState extends State<_DynamicMindThemeHost> {
       _currentDuration = const Duration(milliseconds: 700);
     } else if (_lastBrightness == null) {
       _currentDuration = const Duration(milliseconds: 200);
+    }
+
+    if (_lastBrightness != brightness) {
+      SystemChrome.setSystemUIOverlayStyle(_overlayStyleFor(brightness));
     }
 
     _lastBrightness = brightness;
@@ -203,13 +227,18 @@ class _DynamicMindThemeHostState extends State<_DynamicMindThemeHost> {
       tokensOverride: tokens,
       isArabic: widget.isArabic,
     );
+    final overlayStyle = _overlayStyleFor(brightness);
 
-    return AnimatedTheme(
-      key: const ValueKey('mind_animated_theme'),
-      data: themeData,
-      duration: reduceMotion ? Duration.zero : _currentDuration,
-      curve: Curves.easeInOut,
-      child: widget.child,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      sized: false,
+      value: overlayStyle,
+      child: AnimatedTheme(
+        key: const ValueKey('mind_animated_theme'),
+        data: themeData,
+        duration: reduceMotion ? Duration.zero : _currentDuration,
+        curve: Curves.easeInOut,
+        child: widget.child,
+      ),
     );
   }
 }

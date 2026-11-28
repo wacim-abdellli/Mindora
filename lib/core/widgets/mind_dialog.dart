@@ -65,20 +65,22 @@ class MindDialog extends StatelessWidget {
     final borderColor = destructive ? tokens.dangerBorder : tokens.line;
     final titleColor = destructive ? tokens.safety : tokens.ink;
 
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
+
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
+        constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: maxHeight),
         child: Container(
           decoration: BoxDecoration(
             color: tokens.surface,
-            borderRadius: BorderRadius.circular(tokens.rowRadius),
-            border: Border.all(color: borderColor, width: 1.0),
+            borderRadius: BorderRadius.circular(tokens.cardRadius),
+            border: Border.all(color: borderColor, width: MindTokens.hairline),
             boxShadow: tokens.shadows,
           ),
-          child: SingleChildScrollView(
+          child: Padding(
             padding: const EdgeInsets.all(22),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -124,23 +126,35 @@ class MindDialog extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (body != null && body!.trim().isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    body!,
-                    style: TextStyle(
-                      fontFamily: LabTheme.fontFamily,
-                      fontFamilyFallback: LabTheme.fontFallback,
-                      fontSize: 14.5,
-                      height: 1.5,
-                      color: tokens.ink2,
+                if ((body != null && body!.trim().isNotEmpty) ||
+                    content != null)
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (body != null && body!.trim().isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              body!,
+                              style: TextStyle(
+                                fontFamily: LabTheme.fontFamily,
+                                fontFamilyFallback: LabTheme.fontFallback,
+                                fontSize: 14.5,
+                                height: 1.5,
+                                color: tokens.ink2,
+                              ),
+                            ),
+                          ],
+                          if (content != null) ...[
+                            const SizedBox(height: 14),
+                            content!,
+                          ],
+                        ],
+                      ),
                     ),
                   ),
-                ],
-                if (content != null) ...[
-                  const SizedBox(height: 14),
-                  content!,
-                ],
                 if (cancelLabel != null || confirmLabel != null) ...[
                   const SizedBox(height: 20),
                   Wrap(

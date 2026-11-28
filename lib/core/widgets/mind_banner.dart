@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/theme/lab_theme.dart';
@@ -42,31 +43,31 @@ class MindBanner extends StatelessWidget {
           tokens.surface2,
           tokens.line,
           tokens.ink2,
-          Icons.info_outline_rounded,
+          CupertinoIcons.info,
         ),
       MindBannerTone.info => (
           tokens.infoSoft,
-          tokens.info.withValues(alpha: 0.30),
+          tokens.info.withValues(alpha: 0.28),
           tokens.info,
-          Icons.info_outline_rounded,
+          CupertinoIcons.info,
         ),
       MindBannerTone.success => (
           tokens.successSoft,
-          tokens.success.withValues(alpha: 0.30),
+          tokens.success.withValues(alpha: 0.28),
           tokens.success,
-          Icons.check_circle_outline_rounded,
+          CupertinoIcons.check_mark_circled,
         ),
       MindBannerTone.warning => (
           tokens.warningSoft,
-          tokens.warning.withValues(alpha: 0.32),
+          tokens.warning.withValues(alpha: 0.30),
           tokens.warning,
-          Icons.warning_amber_rounded,
+          CupertinoIcons.exclamationmark_triangle,
         ),
       MindBannerTone.safety => (
           tokens.safetySoft,
           tokens.dangerBorder,
           tokens.safety,
-          Icons.health_and_safety_outlined,
+          CupertinoIcons.shield_lefthalf_fill,
         ),
     };
 
@@ -85,7 +86,7 @@ class MindBanner extends StatelessWidget {
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(tokens.inputRadius),
-          border: Border.all(color: border, width: 1.0),
+          border: Border.all(color: border, width: MindTokens.hairline),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,7 +140,11 @@ class MindBanner extends StatelessWidget {
                       minHeight: 48,
                     ),
                     onPressed: onDismiss,
-                    icon: Icon(Icons.close_rounded, size: 18, color: tokens.ink2),
+                    icon: Icon(
+                      CupertinoIcons.xmark,
+                      size: 16,
+                      color: tokens.ink2,
+                    ),
                   ),
               ],
             ),

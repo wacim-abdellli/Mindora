@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/lab_theme.dart';
 import '../../app/theme/mind_tokens.dart';
 import 'mind_pressable.dart';
+import 'mind_spinner.dart';
 
 enum MindButtonVariant { primary, secondary, soft, ghost, danger }
 
@@ -59,19 +60,19 @@ class MindButton extends StatelessWidget {
         bg = tokens.surface;
         fg = tokens.ink;
         border = tokens.lineStrong;
-        borderWidth = 1.2;
+        borderWidth = 0.8;
         shadows = const [];
       case MindButtonVariant.soft:
         bg = tokens.softButtonBg;
         fg = tokens.ink;
         border = tokens.softButtonBorder;
-        borderWidth = 1.0;
+        borderWidth = MindTokens.hairline;
         shadows = const [];
       case MindButtonVariant.ghost:
         bg = Colors.transparent;
         fg = tokens.ink;
         border = tokens.lineStrong;
-        borderWidth = 1.5;
+        borderWidth = 1.0;
         shadows = const [];
       case MindButtonVariant.danger:
         bg = tokens.safety;
@@ -119,13 +120,9 @@ class MindButton extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (isLoading) ...[
-          SizedBox(
-            width: 14,
-            height: 14,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(effectiveFg),
-            ),
+          MindSpinner(
+            radius: 8,
+            color: effectiveFg,
           ),
           const SizedBox(width: 8),
         ] else if (leadingIcon != null) ...[
@@ -147,7 +144,7 @@ class MindButton extends StatelessWidget {
                   fontFamilyFallback: LabTheme.fontFallback,
                   color: effectiveFg,
                   fontSize: labelSize,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               if (subText != null)

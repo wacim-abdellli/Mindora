@@ -67,7 +67,10 @@ class MindCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: resolvedBg,
         borderRadius: cardRadius,
-        border: Border.all(color: resolvedBorder, width: 1.0),
+        border: Border.all(
+          color: resolvedBorder,
+          width: MindTokens.hairline,
+        ),
         boxShadow: resolvedShadows,
       ),
       child: child,

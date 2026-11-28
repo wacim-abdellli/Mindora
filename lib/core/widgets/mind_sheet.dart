@@ -1,9 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/theme/mind_tokens.dart';
 
-/// Presents a token-styled modal bottom sheet (`surface` fill, top radius `28`,
-/// `1px line` top border, `tokens.scrim` backdrop, grabber bar, optional close button).
+/// Presents a token-styled modal bottom sheet (`surface` fill, `24dp` top
+/// radius, hairline top border, `tokens.scrim` backdrop, `36x5` grabber pill).
 Future<T?> showMindSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -11,6 +12,8 @@ Future<T?> showMindSheet<T>({
   bool useRootNavigator = true,
   bool showGrabHandle = true,
   bool showCloseButton = false,
+  bool scrollable = true,
+  EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(18, 10, 18, 28),
   String? title,
 }) {
   final tokens = context.tokens;
@@ -25,6 +28,8 @@ Future<T?> showMindSheet<T>({
       return MindSheet(
         showGrabHandle: showGrabHandle,
         showCloseButton: showCloseButton,
+        scrollable: scrollable,
+        padding: padding,
         title: title,
         child: builder(sheetContext),
       );
@@ -39,6 +44,7 @@ class MindSheet extends StatelessWidget {
     required this.child,
     this.showGrabHandle = true,
     this.showCloseButton = false,
+    this.scrollable = true,
     this.title,
     this.padding = const EdgeInsets.fromLTRB(18, 10, 18, 28),
   });
@@ -46,6 +52,7 @@ class MindSheet extends StatelessWidget {
   final Widget child;
   final bool showGrabHandle;
   final bool showCloseButton;
+  final bool scrollable;
   final String? title;
   final EdgeInsetsGeometry padding;
 
@@ -68,12 +75,12 @@ class MindSheet extends StatelessWidget {
           top: Radius.circular(tokens.sheetRadius),
         ),
         border: Border(
-          top: BorderSide(color: tokens.line, width: 1.0),
+          top: BorderSide(color: tokens.line, width: MindTokens.hairline),
           left: isWide
-              ? BorderSide(color: tokens.line, width: 1.0)
+              ? BorderSide(color: tokens.line, width: MindTokens.hairline)
               : BorderSide.none,
           right: isWide
-              ? BorderSide(color: tokens.line, width: 1.0)
+              ? BorderSide(color: tokens.line, width: MindTokens.hairline)
               : BorderSide.none,
         ),
       ),
@@ -88,7 +95,7 @@ class MindSheet extends StatelessWidget {
               if (showGrabHandle) ...[
                 Center(
                   child: Container(
-                    width: 44,
+                    width: 36,
                     height: 5,
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
@@ -118,13 +125,28 @@ class MindSheet extends StatelessWidget {
                           minHeight: 48,
                         ),
                         onPressed: () => Navigator.of(context).maybePop(),
-                        icon: Icon(Icons.close_rounded, color: tokens.ink2),
+                        icon: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: tokens.surface2,
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(
+                            CupertinoIcons.xmark,
+                            size: 16,
+                            color: tokens.ink2,
+                          ),
+                        ),
                       ),
                   ],
                 ),
                 const SizedBox(height: 8),
               ],
-              Flexible(child: SingleChildScrollView(child: child)),
+              Flexible(
+                child: scrollable ? SingleChildScrollView(child: child) : child,
+              ),
             ],
           ),
         ),
