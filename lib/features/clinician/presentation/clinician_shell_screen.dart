@@ -1,5 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +15,7 @@ import '../../../app/localization/mind_formatters.dart';
 import '../../../app/router/app_router.dart';
 import '../../../app/theme/display_comfort_controller.dart';
 import '../../../app/theme/lab_theme.dart';
+import '../../../app/theme/mind_motion.dart';
 import '../../../app/theme/mind_tokens.dart';
 import '../../../app/theme/theme_controller.dart';
 import '../../../core/security/app_lock_provider.dart';
@@ -25,6 +27,7 @@ import '../../../core/widgets/mind_dialog.dart';
 import '../../../core/widgets/mind_pill.dart';
 import '../../../core/widgets/mind_pressable.dart';
 import '../../../core/widgets/mind_segmented.dart';
+import '../../../core/widgets/mind_sheet.dart';
 import '../../../core/widgets/mind_skeleton.dart';
 import '../../../core/widgets/mind_switch.dart';
 import '../../../core/widgets/mind_toast.dart';
@@ -203,7 +206,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
       router.push('/clinician/patient/${record.patientId}');
     } else {
       Navigator.of(context).push(
-        MaterialPageRoute(
+        CupertinoPageRoute(
           builder: (_) =>
               ClinicianPatientDetailScreen(patientId: record.patientId),
         ),
@@ -437,7 +440,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
         decoration: BoxDecoration(
           color: tokens.surface,
           border: BorderDirectional(
-            end: BorderSide(color: tokens.line, width: 1.0),
+            end: BorderSide(color: tokens.line, width: MindTokens.hairline),
           ),
         ),
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
@@ -449,11 +452,14 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               decoration: BoxDecoration(
                 color: tokens.cardTint,
                 borderRadius: BorderRadius.circular(tokens.chipRadius),
-                border: Border.all(color: tokens.line),
+                border: Border.all(
+                  color: tokens.line,
+                  width: MindTokens.hairline,
+                ),
               ),
               alignment: Alignment.center,
               child: Icon(
-                Icons.medical_services_outlined,
+                CupertinoIcons.heart_circle,
                 size: 20,
                 color: tokens.ink,
               ),
@@ -461,8 +467,8 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
             const SizedBox(height: 20),
             _buildRailItem(
               index: 0,
-              icon: Icons.people_outline_rounded,
-              activeIcon: Icons.people_rounded,
+              icon: CupertinoIcons.person_2,
+              activeIcon: CupertinoIcons.person_2_fill,
               label: strings.clinicianTabPatients,
               tokens: tokens,
               strings: strings,
@@ -471,8 +477,8 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
             const SizedBox(height: 10),
             _buildRailItem(
               index: 1,
-              icon: Icons.dashboard_outlined,
-              activeIcon: Icons.dashboard_rounded,
+              icon: CupertinoIcons.square_grid_2x2,
+              activeIcon: CupertinoIcons.square_grid_2x2_fill,
               label: strings.clinicianTabOverview,
               tokens: tokens,
               strings: strings,
@@ -481,8 +487,8 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
             const SizedBox(height: 10),
             _buildRailItem(
               index: 2,
-              icon: Icons.tune_outlined,
-              activeIcon: Icons.tune_rounded,
+              icon: CupertinoIcons.slider_horizontal_3,
+              activeIcon: CupertinoIcons.slider_horizontal_3,
               label: strings.clinicianTabPractice,
               tokens: tokens,
               strings: strings,
@@ -513,7 +519,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                 key: const ValueKey<String>('clinician-rail-lock-btn'),
                 tooltip: strings.clinicianLockWorkspaceBtn,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                icon: Icon(Icons.lock_outline_rounded, color: tokens.ink2),
+                icon: Icon(CupertinoIcons.lock, color: tokens.ink2),
                 onPressed: () {
                   HapticFeedback.selectionClick();
                   ClinicianAuthService.lockSession();
@@ -524,7 +530,10 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               IconButton(
                 tooltip: strings.switchToPatientWorkspaceBtn,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                icon: Icon(Icons.swap_horiz_rounded, color: tokens.ink2),
+                icon: Icon(
+                  CupertinoIcons.arrow_right_arrow_left,
+                  color: tokens.ink2,
+                ),
                 onPressed: () => _switchToPatientWorkspace(context),
               ),
           ],
@@ -604,65 +613,60 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
     AppStrings strings,
     bool reduceMotion,
   ) {
-    return ColoredBox(
-      color: tokens.bg,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 4, 18, 10),
-          child: MediaQuery.withClampedTextScaling(
-            minScaleFactor: 0.85,
-            maxScaleFactor: 1.15,
-            child: RepaintBoundary(
-              child: Container(
-                height: 66,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: tokens.navPillShadows,
+    return MediaQuery.withClampedTextScaling(
+      minScaleFactor: 0.85,
+      maxScaleFactor: 1.15,
+      child: RepaintBoundary(
+        child: ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: tokens.navGlass,
+                border: Border(
+                  top: BorderSide(
+                    color: tokens.line,
+                    width: MindTokens.hairline,
+                  ),
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: tokens.navGlass,
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(color: tokens.line, width: 1.0),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 4,
+                  ),
+                  child: Row(
+                    children: [
+                      _buildDockItem(
+                        index: 0,
+                        icon: CupertinoIcons.person_2,
+                        activeIcon: CupertinoIcons.person_2_fill,
+                        label: strings.clinicianTabPatients,
+                        tokens: tokens,
+                        strings: strings,
+                        reduceMotion: reduceMotion,
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Row(
-                        children: [
-                          _buildDockItem(
-                            index: 0,
-                            icon: Icons.people_outline_rounded,
-                            activeIcon: Icons.people_rounded,
-                            label: strings.clinicianTabPatients,
-                            tokens: tokens,
-                            strings: strings,
-                            reduceMotion: reduceMotion,
-                          ),
-                          _buildDockItem(
-                            index: 1,
-                            icon: Icons.dashboard_outlined,
-                            activeIcon: Icons.dashboard_rounded,
-                            label: strings.clinicianTabOverview,
-                            tokens: tokens,
-                            strings: strings,
-                            reduceMotion: reduceMotion,
-                          ),
-                          _buildDockItem(
-                            index: 2,
-                            icon: Icons.tune_outlined,
-                            activeIcon: Icons.tune_rounded,
-                            label: strings.clinicianTabPractice,
-                            tokens: tokens,
-                            strings: strings,
-                            reduceMotion: reduceMotion,
-                          ),
-                        ],
+                      _buildDockItem(
+                        index: 1,
+                        icon: CupertinoIcons.square_grid_2x2,
+                        activeIcon: CupertinoIcons.square_grid_2x2_fill,
+                        label: strings.clinicianTabOverview,
+                        tokens: tokens,
+                        strings: strings,
+                        reduceMotion: reduceMotion,
                       ),
-                    ),
+                      _buildDockItem(
+                        index: 2,
+                        icon: CupertinoIcons.slider_horizontal_3,
+                        activeIcon: CupertinoIcons.slider_horizontal_3,
+                        label: strings.clinicianTabPractice,
+                        tokens: tokens,
+                        strings: strings,
+                        reduceMotion: reduceMotion,
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -683,60 +687,68 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
     required bool reduceMotion,
   }) {
     final isSelected = _tabIndex == index;
+    final duration = reduceMotion ? Duration.zero : MindMotion.fast;
     return Expanded(
       child: Semantics(
         button: true,
         selected: isSelected,
         label: label,
         child: MergeSemantics(
-          child: InkWell(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: () {
               HapticFeedback.selectionClick();
               setState(() => _tabIndex = index);
             },
-            splashColor: Colors.transparent,
-            highlightColor: Colors.transparent,
-            child: SizedBox(
-              height: 66,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AnimatedContainer(
-                    duration: reduceMotion
-                        ? Duration.zero
-                        : const Duration(milliseconds: 200),
-                    curve: Curves.easeOutCubic,
-                    width: isSelected ? 44 : 36,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? tokens.navCapsuleFill
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(14),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 54),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedContainer(
+                      duration: duration,
+                      curve: MindMotion.iosCurve,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? tokens.navCapsuleFill
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: AnimatedScale(
+                        scale: isSelected && !reduceMotion ? 1.05 : 1.0,
+                        duration: duration,
+                        curve: MindMotion.iosCurve,
+                        child: Icon(
+                          isSelected ? activeIcon : icon,
+                          size: 21,
+                          color: isSelected ? tokens.ink : tokens.ink3,
+                        ),
+                      ),
                     ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      isSelected ? activeIcon : icon,
-                      size: 20,
-                      color: isSelected ? tokens.ink : tokens.ink3,
+                    const SizedBox(height: 2),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: LabTheme.fontFamily,
+                        fontFamilyFallback: LabTheme.fontFallback,
+                        fontSize: 12.0,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color: isSelected ? tokens.ink : tokens.ink3,
+                        letterSpacing: strings.isArabic ? 0 : -0.1,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: LabTheme.fontFamily,
-                      fontFamilyFallback: LabTheme.fontFallback,
-                      fontSize: 12.0,
-                      fontWeight:
-                          isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected ? tokens.ink : tokens.ink3,
-                      letterSpacing: strings.isArabic ? 0 : -0.1,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -2309,7 +2321,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               ),
             ),
             Icon(
-              Icons.arrow_forward_ios_rounded,
+              CupertinoIcons.chevron_forward,
               size: 15,
               color: enabled ? tokens.ink3 : tokens.lineStrong,
             ),
@@ -2323,11 +2335,11 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
     BuildContext context,
     ClinicianProfile profile,
   ) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => _EditClinicianProfileSheet(profile: profile),
     );
   }
@@ -2343,7 +2355,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
       confirmLabel: strings.clearImportedPatientsBtn,
       cancelLabel: strings.cancelBtn,
       destructive: true,
-      icon: Icons.delete_outline_rounded,
+      icon: CupertinoIcons.trash,
     );
     if (confirmed && mounted) {
       await ref.read(clinicianRosterProvider.notifier).clearImportedPatients();

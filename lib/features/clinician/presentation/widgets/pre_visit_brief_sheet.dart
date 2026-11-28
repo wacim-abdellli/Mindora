@@ -8,6 +8,7 @@ import '../../../../core/widgets/mind_badge.dart';
 import '../../../../core/widgets/mind_button.dart';
 import '../../../../core/widgets/mind_card.dart';
 import '../../../../core/widgets/mind_pill.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../../insights/domain/personal_baseline_model.dart';
 import '../../../mind_trace/controllers/mind_trace_controller.dart';
 import '../../controllers/clinician_providers.dart';
@@ -21,11 +22,11 @@ class PreVisitBriefSheet extends ConsumerStatefulWidget {
   const PreVisitBriefSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => const PreVisitBriefSheet(),
     );
   }

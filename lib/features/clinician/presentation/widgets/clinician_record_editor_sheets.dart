@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import '../../../../core/widgets/mind_button.dart';
 import '../../../../core/widgets/mind_card.dart';
 import '../../../../core/widgets/mind_empty_state.dart';
 import '../../../../core/widgets/mind_pill.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../../../core/widgets/mind_skeleton.dart';
 import '../../../../core/widgets/mind_switch.dart';
 import '../../../../core/widgets/mind_toast.dart';
@@ -42,9 +44,13 @@ Widget _buildEditorShell(
         top: Radius.circular(tokens.sheetRadius),
       ),
       border: Border(
-        top: BorderSide(color: tokens.line),
-        left: isWide ? BorderSide(color: tokens.line) : BorderSide.none,
-        right: isWide ? BorderSide(color: tokens.line) : BorderSide.none,
+        top: BorderSide(color: tokens.line, width: MindTokens.hairline),
+        left: isWide
+            ? BorderSide(color: tokens.line, width: MindTokens.hairline)
+            : BorderSide.none,
+        right: isWide
+            ? BorderSide(color: tokens.line, width: MindTokens.hairline)
+            : BorderSide.none,
       ),
     ),
     child: SafeArea(
@@ -57,11 +63,11 @@ Widget _buildEditorShell(
             const SizedBox(height: 10),
             Center(
               child: Container(
-                width: 38,
-                height: 4,
+                width: 36,
+                height: 5,
                 decoration: BoxDecoration(
                   color: tokens.lineStrong,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(9),
                 ),
               ),
             ),
@@ -87,7 +93,20 @@ Widget _buildEditorShell(
                       minWidth: 48,
                       minHeight: 48,
                     ),
-                    icon: Icon(Icons.close_rounded, color: tokens.ink2),
+                    icon: Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: tokens.surface2,
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        CupertinoIcons.xmark,
+                        size: 16,
+                        color: tokens.ink2,
+                      ),
+                    ),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -158,11 +177,11 @@ class ClinicianDiagnosisSheet extends ConsumerStatefulWidget {
     required ClinicianClinicalRecord currentRecord,
     ClinicianDiagnosisEntry? existing,
   }) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => ClinicianDiagnosisSheet(
         patientId: patientId,
         currentRecord: currentRecord,
@@ -503,11 +522,11 @@ class ClinicianMedicationSheet extends ConsumerStatefulWidget {
     required ClinicianClinicalRecord currentRecord,
     ClinicianMedicationEntry? existing,
   }) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => ClinicianMedicationSheet(
         patientId: patientId,
         currentRecord: currentRecord,
@@ -729,11 +748,11 @@ class ClinicianAllergySheet extends ConsumerStatefulWidget {
     required ClinicianClinicalRecord currentRecord,
     ClinicianAllergyEntry? existing,
   }) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => ClinicianAllergySheet(
         patientId: patientId,
         currentRecord: currentRecord,
@@ -946,11 +965,11 @@ class ClinicianHistoryDemographicsSheet extends ConsumerStatefulWidget {
     required String patientId,
     required ClinicianClinicalRecord currentRecord,
   }) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => ClinicianHistoryDemographicsSheet(
         patientId: patientId,
         currentRecord: currentRecord,
@@ -1258,11 +1277,11 @@ class ClinicAuditLogSheet extends ConsumerWidget {
   const ClinicAuditLogSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => const ClinicAuditLogSheet(),
     );
   }

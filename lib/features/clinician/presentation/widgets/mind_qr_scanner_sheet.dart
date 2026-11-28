@@ -7,6 +7,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 
 /// Luxury dark modal QR scanner engineered for offline, zero-cloud in-room
 /// handoff (`MF-CLINIC-V1:` and `MF-CAREPLAN-V1:`).
@@ -28,10 +29,11 @@ class MindQrScannerSheet extends ConsumerStatefulWidget {
     required String title,
     required String subtitle,
   }) {
-    return showModalBottomSheet<String?>(
+    return showMindSheet<String?>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => MindQrScannerSheet(
         expectedPrefix: expectedPrefix,
         title: title,

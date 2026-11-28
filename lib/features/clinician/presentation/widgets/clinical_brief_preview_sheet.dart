@@ -8,6 +8,7 @@ import '../../../../core/export/document_exporter.dart';
 import '../../../../core/widgets/mind_badge.dart';
 import '../../../../core/widgets/mind_banner.dart';
 import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../../../core/widgets/mind_skeleton.dart';
 import '../../../../core/widgets/mind_switch.dart';
 import '../../../../core/widgets/mind_toast.dart';
@@ -37,11 +38,11 @@ class ClinicalBriefPreviewSheet extends ConsumerStatefulWidget {
     String? encryptedCode,
     PostVisitFocusPlan? activeFocusPlan,
   }) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => ClinicalBriefPreviewSheet(
         record: record,
         encryptedCode: encryptedCode,

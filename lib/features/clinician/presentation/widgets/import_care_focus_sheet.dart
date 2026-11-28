@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../controllers/clinician_providers.dart';
 import '../../data/clinician_sync_service.dart';
 import '../../domain/post_visit_focus_model.dart';
@@ -15,10 +16,11 @@ class ImportCareFocusSheet extends ConsumerStatefulWidget {
   const ImportCareFocusSheet({super.key});
 
   static Future<PostVisitFocusPlan?> show(BuildContext context) {
-    return showModalBottomSheet<PostVisitFocusPlan?>(
+    return showMindSheet<PostVisitFocusPlan?>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => const ImportCareFocusSheet(),
     );
   }

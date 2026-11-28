@@ -12,9 +12,11 @@ import '../../../core/widgets/mind_banner.dart';
 import '../../../core/widgets/mind_button.dart';
 import '../../../core/widgets/mind_card.dart';
 import '../../../core/widgets/mind_dialog.dart';
+import '../../../core/widgets/mind_nav_bar.dart';
 import '../../../core/widgets/mind_pill.dart';
 import '../../../core/widgets/mind_pressable.dart';
 import '../../../core/widgets/mind_segmented.dart';
+import '../../../core/widgets/mind_sheet.dart';
 import '../../../core/widgets/mind_skeleton.dart';
 import '../../../core/widgets/mind_toast.dart';
 import '../../../core/widgets/smooth_spline_chart.dart';
@@ -258,7 +260,7 @@ class _ClinicianPatientDetailScreenState
       }
       return Scaffold(
         backgroundColor: tokens.bg,
-        appBar: AppBar(backgroundColor: tokens.bg, elevation: 0),
+        appBar: const MindNavBar(showBottomBorder: false),
         body: notFoundBody,
       );
     }
@@ -2934,11 +2936,11 @@ class _ClinicianPatientDetailScreenState
     ClinicianPatientRecord record, {
     ClinicianSessionNote? existing,
   }) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => _AddClinicianNoteSheet(
         patientId: record.patientId,
         existingNote: existing,
@@ -3099,83 +3101,58 @@ class _ClinicianPatientDetailScreenState
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogCtx) => StatefulBuilder(
-        builder: (dialogCtx, setDialogState) => AlertDialog(
-          backgroundColor: tokens.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: BorderSide(color: tokens.line),
-          ),
-          title: Text(
-            strings.editCareTracksBtn,
-            style: TextStyle(
-              color: tokens.ink,
-              fontSize: 16.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          content: SingleChildScrollView(
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: ClinicalTrack.values.map((track) {
-                final isSelected = selected.contains(track.id);
-                return MindPressable(
-                  semanticLabel: track.localizedTitle(strings),
-                  selected: isSelected,
-                  onPressed: () => setDialogState(() {
-                    if (isSelected) {
-                      selected.remove(track.id);
-                    } else {
-                      selected.add(track.id);
-                    }
-                  }),
-                  borderRadius: BorderRadius.circular(tokens.chipRadius),
-                  child: Container(
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isSelected ? tokens.cardTint : tokens.surface2,
-                      borderRadius: BorderRadius.circular(tokens.chipRadius),
-                      border: Border.all(
-                        color: isSelected ? tokens.primary : tokens.line,
-                      ),
-                    ),
-                    child: Text(
-                      track.localizedTitle(strings),
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: tokens.ink,
-                      ),
+        builder: (dialogCtx, setDialogState) => MindDialog(
+          title: strings.editCareTracksBtn,
+          content: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: ClinicalTrack.values.map((track) {
+              final isSelected = selected.contains(track.id);
+              return MindPressable(
+                semanticLabel: track.localizedTitle(strings),
+                selected: isSelected,
+                onPressed: () => setDialogState(() {
+                  if (isSelected) {
+                    selected.remove(track.id);
+                  } else {
+                    selected.add(track.id);
+                  }
+                }),
+                borderRadius: BorderRadius.circular(tokens.chipRadius),
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected ? tokens.cardTint : tokens.surface2,
+                    borderRadius: BorderRadius.circular(tokens.chipRadius),
+                    border: Border.all(
+                      color: isSelected ? tokens.primary : tokens.line,
+                      width: isSelected ? 1.5 : MindTokens.hairline,
                     ),
                   ),
-                );
-              }).toList(),
-            ),
+                  child: Text(
+                    track.localizedTitle(strings),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight:
+                          isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: tokens.ink,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogCtx).pop(false),
-              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-              child: Text(strings.cancelBtn),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                backgroundColor: tokens.primary,
-                foregroundColor: tokens.onPrimary,
-              ),
-              onPressed: () => Navigator.of(dialogCtx).pop(true),
-              child: Text(strings.saveChangesBtn),
-            ),
-          ],
+          cancelLabel: strings.cancelBtn,
+          confirmLabel: strings.saveChangesBtn,
+          onCancel: () => Navigator.of(dialogCtx).pop(false),
+          onConfirm: () => Navigator.of(dialogCtx).pop(true),
         ),
       ),
     );

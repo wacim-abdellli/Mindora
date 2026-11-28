@@ -11,6 +11,7 @@ import '../../../../core/widgets/mind_button.dart';
 import '../../../../core/widgets/mind_card.dart';
 import '../../../../core/widgets/mind_pill.dart';
 import '../../../../core/widgets/mind_qr_code.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../../../core/widgets/mind_toast.dart';
 import '../../../clinic_sync/controllers/clinic_sync_providers.dart';
 import '../../controllers/clinician_providers.dart';
@@ -35,10 +36,11 @@ class ComposePostVisitFocusSheet extends ConsumerStatefulWidget {
     required String patientDisplayName,
     String? patientId,
   }) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => ComposePostVisitFocusSheet(
         patientDisplayName: patientDisplayName,
         patientId: patientId,

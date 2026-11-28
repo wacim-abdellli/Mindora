@@ -15,6 +15,7 @@ import '../../../../core/widgets/mind_button.dart';
 import '../../../../core/widgets/mind_card.dart';
 import '../../../../core/widgets/mind_pressable.dart';
 import '../../../../core/widgets/mind_qr_code.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../../../core/widgets/mind_toast.dart';
 import '../../../auth/controllers/auth_controller.dart';
 import '../../../clinic_sync/controllers/clinic_sync_providers.dart';
@@ -32,11 +33,11 @@ class CreatePatientAccountSheet extends ConsumerStatefulWidget {
   final ClinicProvisionResult? initialHandover;
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => const CreatePatientAccountSheet(),
     );
   }
@@ -45,11 +46,11 @@ class CreatePatientAccountSheet extends ConsumerStatefulWidget {
     BuildContext context, {
     required ClinicProvisionResult result,
   }) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => CreatePatientAccountSheet(initialHandover: result),
     );
   }

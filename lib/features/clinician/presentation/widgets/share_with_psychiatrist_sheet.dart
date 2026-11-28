@@ -12,6 +12,7 @@ import '../../../../core/widgets/mind_card.dart';
 import '../../../../core/widgets/mind_pill.dart';
 import '../../../../core/widgets/mind_pressable.dart';
 import '../../../../core/widgets/mind_qr_code.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../../../core/widgets/mind_switch.dart';
 import '../../../auth/controllers/auth_controller.dart';
 import '../../../case_file/data/clinical_export_log_service.dart';
@@ -48,11 +49,11 @@ class ShareWithPsychiatristSheet extends ConsumerStatefulWidget {
     String initialQuestion = '',
     String initialFocusFeedback = '',
   }) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: false,
+      scrollable: false,
+      padding: EdgeInsets.zero,
       builder: (_) => ShareWithPsychiatristSheet(
         initialTopics: initialTopics,
         initialQuestion: initialQuestion,
