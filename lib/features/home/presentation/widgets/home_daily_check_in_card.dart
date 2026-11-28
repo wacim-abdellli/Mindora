@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -282,7 +283,7 @@ class _HomeDailyCheckInCardState extends State<HomeDailyCheckInCard> {
                             key: const ValueKey<String>(
                               'today-add-note-toggle',
                             ),
-                            icon: Icons.edit_note_rounded,
+                            icon: CupertinoIcons.pencil,
                             label: strings.addOptionalNoteChip,
                             isSelected: _showNoteInput,
                             onTap: () => setState(
@@ -295,8 +296,8 @@ class _HomeDailyCheckInCardState extends State<HomeDailyCheckInCard> {
                                 'today-keep-private-toggle',
                               ),
                               icon: _keepPrivate
-                                  ? Icons.lock_rounded
-                                  : Icons.lock_open_rounded,
+                                  ? CupertinoIcons.lock_fill
+                                  : CupertinoIcons.lock_open,
                               label: strings.keepJustForMeLabel,
                               isSelected: _keepPrivate,
                               onTap: () =>
@@ -433,14 +434,14 @@ class _HomeDailyCheckInCardState extends State<HomeDailyCheckInCard> {
             final stack = constraints.maxWidth < 300 || textScale > 1.35;
             final breatheBtn = MindButton(
               text: strings.breatheQuickBtn,
-              leadingIcon: Icons.air_rounded,
+              leadingIcon: CupertinoIcons.wind,
               variant: MindButtonVariant.secondary,
               isFullWidth: true,
               onPressed: widget.onBreatheTap,
             );
             final talkBtn = MindButton(
               text: strings.talkItOutBtn,
-              leadingIcon: Icons.chat_bubble_outline_rounded,
+              leadingIcon: CupertinoIcons.chat_bubble,
               variant: MindButtonVariant.primary,
               isFullWidth: true,
               onPressed: widget.onTalkAboutIt != null

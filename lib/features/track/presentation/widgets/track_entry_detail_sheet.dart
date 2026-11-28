@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import '../../../../core/safety/support_button.dart';
 import '../../../../core/widgets/mind_button.dart';
 import '../../../../core/widgets/mind_dialog.dart';
 import '../../../../core/widgets/mind_pressable.dart';
+import '../../../../core/widgets/mind_sheet.dart';
 import '../../../../core/widgets/mind_switch.dart';
 import '../../../../core/widgets/mind_undo_banner.dart';
 import '../../../../core/widgets/mood_face.dart';
@@ -45,11 +47,9 @@ class TrackEntryDetailSheet extends ConsumerWidget {
     required VoidCallback onExploreWithAi,
     VoidCallback? onDeleted,
   }) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: true,
       builder: (_) => TrackEntryDetailSheet(
         trace: trace,
         onEdit: onEdit,
@@ -73,7 +73,7 @@ class TrackEntryDetailSheet extends ConsumerWidget {
       confirmLabel: strings.deleteEntryBtn,
       cancelLabel: strings.cancelBtn,
       destructive: true,
-      icon: Icons.delete_outline_rounded,
+      icon: CupertinoIcons.trash,
     );
     if (!confirmed || !context.mounted) return;
     HapticFeedback.mediumImpact();
@@ -133,33 +133,10 @@ class TrackEntryDetailSheet extends ConsumerWidget {
               .map(strings.localizedWhatHelped)
               .toList();
 
-    return Container(
-      decoration: BoxDecoration(
-        color: tokens.surface,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(tokens.cardRadius),
-        ),
-        border: Border.all(color: tokens.line),
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: tokens.line,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
               Row(
                 children: [
                   Expanded(
@@ -453,16 +430,17 @@ class TrackEntryDetailSheet extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: liveTrace.isPrivate ? tokens.ink : tokens.line,
+                    width: liveTrace.isPrivate ? 1.5 : MindTokens.hairline,
                   ),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       liveTrace.isPrivate
-                          ? Icons.lock_outline_rounded
+                          ? CupertinoIcons.lock
                           : (isClinicAccount
-                                ? Icons.health_and_safety_outlined
-                                : Icons.smartphone_outlined),
+                                ? CupertinoIcons.shield_lefthalf_fill
+                                : CupertinoIcons.device_phone_portrait),
                       size: 20,
                       color: liveTrace.isPrivate ? tokens.ink : tokens.m1,
                     ),
@@ -514,7 +492,7 @@ class TrackEntryDetailSheet extends ConsumerWidget {
               MindButton(
                 text: strings.exploreWithAiGuideBtn,
                 isFullWidth: true,
-                leadingIcon: Icons.forum_outlined,
+                leadingIcon: CupertinoIcons.chat_bubble_2,
                 onPressed: () {
                   Navigator.of(context).pop();
                   onExploreWithAi();
@@ -539,13 +517,16 @@ class TrackEntryDetailSheet extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(
                             tokens.buttonRadius,
                           ),
-                          border: Border.all(color: tokens.line),
+                          border: Border.all(
+                            color: tokens.line,
+                            width: MindTokens.hairline,
+                          ),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
-                              Icons.edit_outlined,
+                              CupertinoIcons.pencil,
                               size: 16,
                               color: tokens.ink,
                             ),
@@ -590,13 +571,14 @@ class TrackEntryDetailSheet extends ConsumerWidget {
                           ),
                           border: Border.all(
                             color: tokens.safety.withValues(alpha: 0.4),
+                            width: MindTokens.hairline,
                           ),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
-                              Icons.delete_outline_rounded,
+                              CupertinoIcons.trash,
                               size: 17,
                               color: tokens.safety,
                             ),
@@ -622,10 +604,7 @@ class TrackEntryDetailSheet extends ConsumerWidget {
                 ],
               ),
             ],
-          ),
-        ),
-      ),
-    );
+          );
   }
 }
 
@@ -637,11 +616,9 @@ class EditPastTraceSheet extends ConsumerStatefulWidget {
   final MindTraceModel trace;
 
   static Future<void> show(BuildContext context, MindTraceModel trace) {
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
+      showGrabHandle: true,
       builder: (_) => EditPastTraceSheet(trace: trace),
     );
   }
@@ -728,80 +705,63 @@ class _EditPastTraceSheetState extends ConsumerState<EditPastTraceSheet> {
     final tokens = context.tokens;
     final strings = ref.watch(appStringsProvider);
 
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: tokens.surface,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(tokens.cardRadius),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${strings.editEntryTitle} · ${strings.formatHumanDate(widget.trace.effectiveTimestamp)}',
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: tokens.ink,
           ),
-          border: Border.all(color: tokens.line),
         ),
-        padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 20),
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${strings.editEntryTitle} · ${strings.formatHumanDate(widget.trace.effectiveTimestamp)}',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: tokens.ink,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                TrackMoodPicker(
-                  selectedMoodKey: _mood,
-                  strings: strings,
-                  onSelect: (key) => setState(() => _mood = key),
-                ),
-                const SizedBox(height: 16),
-                TrackIntensitySlider(
-                  value: _intensity,
-                  moodColor: trackMoodOptionFor(_mood).color,
-                  strings: strings,
-                  inCard: false,
-                  onChanged: (v) => setState(() => _intensity = v),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _noteCtrl,
-                  maxLines: 3,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 13.5,
-                    color: tokens.ink,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: strings.whatsOnYourMindHint,
-                    filled: true,
-                    fillColor: tokens.surface2,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(color: tokens.line),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                MindButton(
-                  text: strings.saveChangesBtn,
-                  isFullWidth: true,
-                  isLoading: _saving,
-                  onPressed: _save,
-                ),
-              ],
+        const SizedBox(height: 14),
+        TrackMoodPicker(
+          selectedMoodKey: _mood,
+          strings: strings,
+          onSelect: (key) => setState(() => _mood = key),
+        ),
+        const SizedBox(height: 16),
+        TrackIntensitySlider(
+          value: _intensity,
+          moodColor: trackMoodOptionFor(_mood).color,
+          strings: strings,
+          inCard: false,
+          onChanged: (v) => setState(() => _intensity = v),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _noteCtrl,
+          maxLines: 3,
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 13.5,
+            color: tokens.ink,
+          ),
+          decoration: InputDecoration(
+            hintText: strings.whatsOnYourMindHint,
+            filled: true,
+            fillColor: tokens.surface2,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(
+                color: tokens.line,
+                width: MindTokens.hairline,
+              ),
             ),
           ),
         ),
-      ),
+        const SizedBox(height: 16),
+        MindButton(
+          text: strings.saveChangesBtn,
+          isFullWidth: true,
+          isLoading: _saving,
+          onPressed: _save,
+        ),
+      ],
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -42,7 +43,11 @@ class HomeActiveCaseCard extends StatelessWidget {
                     '${strings.formatSessionNumber(caseModel.caseNumber)}  •  ${strings.stageNumberLabel(caseModel.currentStage.stepNumber)}',
               ),
               const Spacer(),
-              Icon(Icons.arrow_forward_ios_rounded, size: 12, color: tokens.ink2),
+              Icon(
+                CupertinoIcons.chevron_forward,
+                size: 14,
+                color: tokens.ink2,
+              ),
             ],
           ),
           const SizedBox(height: 12),

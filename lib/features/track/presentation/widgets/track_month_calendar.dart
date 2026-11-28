@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/localization/app_strings.dart';
@@ -77,18 +78,20 @@ class TrackMonthCalendar extends StatelessWidget {
               ),
               IconButton(
                 onPressed: onPreviousMonth,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(
-                  Icons.chevron_left_rounded,
-                  size: 22,
+                  CupertinoIcons.chevron_back,
+                  size: 20,
                   color: tokens.ink2,
                 ),
                 tooltip: strings.previousMonthTooltip,
               ),
               IconButton(
                 onPressed: canGoNextMonth ? onNextMonth : null,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(
-                  Icons.chevron_right_rounded,
-                  size: 22,
+                  CupertinoIcons.chevron_forward,
+                  size: 20,
                   color: canGoNextMonth
                       ? tokens.ink2
                       : tokens.ink3.withValues(alpha: 0.35),

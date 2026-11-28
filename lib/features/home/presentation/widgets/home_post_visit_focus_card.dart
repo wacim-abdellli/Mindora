@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,7 +56,7 @@ class HomePostVisitFocusCard extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Icon(
-                  Icons.event_available_outlined,
+                  CupertinoIcons.calendar_badge_plus,
                   size: 18,
                   color: tokens.m1,
                 ),
@@ -96,8 +97,8 @@ class HomePostVisitFocusCard extends ConsumerWidget {
                     minHeight: 48,
                   ),
                   icon: Icon(
-                    Icons.close_rounded,
-                    size: 18,
+                    CupertinoIcons.xmark,
+                    size: 16,
                     color: tokens.ink2,
                   ),
                   onPressed: () {
@@ -111,7 +112,7 @@ class HomePostVisitFocusCard extends ConsumerWidget {
           if (followUpBadge != null) ...[
             const SizedBox(height: 6),
             MindBadge(
-              icon: Icons.calendar_today_outlined,
+              icon: CupertinoIcons.calendar,
               label: followUpBadge,
             ),
           ],
@@ -139,8 +140,8 @@ class HomePostVisitFocusCard extends ConsumerWidget {
                         children: [
                           Icon(
                             item.isCompleted
-                                ? Icons.check_circle_rounded
-                                : Icons.radio_button_unchecked_rounded,
+                                ? CupertinoIcons.check_mark_circled_solid
+                                : CupertinoIcons.circle,
                             size: 20,
                             color: item.isCompleted ? tokens.m1 : tokens.ink2,
                           ),
@@ -179,7 +180,10 @@ class HomePostVisitFocusCard extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: tokens.surface2,
                 borderRadius: BorderRadius.circular(tokens.chipRadius),
-                border: Border.all(color: tokens.line),
+                border: Border.all(
+                  color: tokens.line,
+                  width: MindTokens.hairline,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,7 +213,7 @@ class HomePostVisitFocusCard extends ConsumerWidget {
             const SizedBox(height: 12),
             MindButton(
               text: strings.prepareForVisitBtn,
-              leadingIcon: Icons.assignment_outlined,
+              leadingIcon: CupertinoIcons.doc_text,
               variant: MindButtonVariant.soft,
               isFullWidth: true,
               onPressed: onPrepareVisit,

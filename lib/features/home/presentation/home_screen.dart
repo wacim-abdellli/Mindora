@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -240,12 +241,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final bool isPaused = syncStatus.phase == ClinicSyncPhase.pausedOrError;
 
     final IconData icon = isPaused
-        ? Icons.pause_circle_outline_rounded
+        ? CupertinoIcons.pause_circle
         : isSyncing
-        ? Icons.sync_rounded
+        ? CupertinoIcons.arrow_2_circlepath
         : isSynced
-        ? Icons.cloud_done_outlined
-        : Icons.check_circle_outline_rounded;
+        ? CupertinoIcons.checkmark_alt_circle
+        : CupertinoIcons.checkmark_circle;
     final Color iconColor = isPaused
         ? tokens.safety
         : isSynced
@@ -267,6 +268,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isPaused ? tokens.safety.withValues(alpha: 0.4) : tokens.line,
+          width: MindTokens.hairline,
         ),
       ),
       child: Row(
@@ -384,16 +386,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               ],
                             ],
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 4),
                           Text(
                             greetingText,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: LabTheme.textStyle(
-                              fontSize: 21,
-                              fontWeight: FontWeight.w800,
-                              height: 1.25,
+                              fontSize: 27,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.6,
+                              height: 1.15,
                               color: tokens.ink,
+                              isArabic: strings.isArabic,
                             ),
                           ),
                         ],
@@ -545,7 +549,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                       ),
                       Icon(
-                        Icons.arrow_forward_ios_rounded,
+                        CupertinoIcons.chevron_forward,
                         size: 16,
                         color: tokens.ink2,
                       ),

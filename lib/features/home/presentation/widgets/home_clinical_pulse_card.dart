@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -144,8 +145,8 @@ class _HomeClinicalPulseCardState extends State<HomeClinicalPulseCard> {
                 ),
                 child: Icon(
                   _isMorning
-                      ? Icons.wb_twilight_rounded
-                      : Icons.nights_stay_outlined,
+                      ? CupertinoIcons.sun_haze
+                      : CupertinoIcons.moon_stars,
                   size: 20,
                   color: tokens.ink,
                 ),
@@ -208,6 +209,7 @@ class _HomeClinicalPulseCardState extends State<HomeClinicalPulseCard> {
                         borderRadius: BorderRadius.circular(tokens.chipRadius),
                         border: Border.all(
                           color: _collapsed ? tokens.lineStrong : tokens.primary,
+                          width: MindTokens.hairline,
                         ),
                       ),
                       child: Row(
@@ -216,9 +218,9 @@ class _HomeClinicalPulseCardState extends State<HomeClinicalPulseCard> {
                           Icon(
                             _collapsed
                                 ? (completed == 0
-                                      ? Icons.keyboard_arrow_down_rounded
-                                      : Icons.edit_outlined)
-                                : Icons.check_circle_rounded,
+                                      ? CupertinoIcons.chevron_down
+                                      : CupertinoIcons.pencil)
+                                : CupertinoIcons.check_mark_circled_solid,
                             size: 16,
                             color: _collapsed ? tokens.ink : tokens.onPrimary,
                           ),

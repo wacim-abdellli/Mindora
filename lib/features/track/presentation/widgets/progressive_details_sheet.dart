@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -194,7 +195,7 @@ class _ProgressiveDetailsSheetState
                 tooltip: strings.backBtn,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 onPressed: () => setState(() => _cardIndex -= 1),
-                icon: Icon(Icons.arrow_back_rounded, color: tokens.ink),
+                icon: Icon(CupertinoIcons.back, size: 20, color: tokens.ink),
               )
             else
               const SizedBox(width: 48),

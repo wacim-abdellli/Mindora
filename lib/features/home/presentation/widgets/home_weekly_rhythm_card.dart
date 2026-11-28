@@ -84,7 +84,10 @@ class HomeWeeklyRhythmCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: tokens.surface2,
                   borderRadius: BorderRadius.circular(tokens.chipRadius),
-                  border: Border.all(color: tokens.line),
+                  border: Border.all(
+                    color: tokens.line,
+                    width: MindTokens.hairline,
+                  ),
                 ),
                 child: Text(
                   strings.daysThisWeekCount(observedCount),
@@ -122,7 +125,7 @@ class HomeWeeklyRhythmCard extends StatelessWidget {
                 } else {
                   nodeBg = tokens.surface2;
                   nodeBorder = isToday ? tokens.m1 : tokens.line;
-                  nodeBorderWidth = isToday ? 1.8 : 1.0;
+                  nodeBorderWidth = isToday ? 1.5 : MindTokens.hairline;
                 }
 
                 final semanticLabel = trace != null

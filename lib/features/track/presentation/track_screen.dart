@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +16,8 @@ import '../../../core/widgets/ambient_scaffold.dart';
 import '../../../core/widgets/mind_button.dart';
 import '../../../core/widgets/mind_card.dart';
 import '../../../core/widgets/mind_chip.dart';
+import '../../../core/widgets/mind_inset_group.dart';
+import '../../../core/widgets/mind_nav_bar.dart';
 import '../../../core/widgets/mind_page_container.dart';
 import '../../../core/widgets/mind_sheet.dart';
 import '../../../core/widgets/mind_strength_picker.dart';
@@ -304,19 +307,15 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             if (_selectedDateKey == null)
-              Text(
-                strings.allRecentEntriesTitle,
-                style: LabTheme.textStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: tokens.ink,
-                ),
+              MindSectionHeader(
+                title: strings.allRecentEntriesTitle,
+                padding: EdgeInsets.zero,
               ),
             if (hasPrivateEntries)
               MindChip(
                 key: const ValueKey('track-private-filter-chip'),
                 label: strings.privateOnlyFilterLabel,
-                leadingIcon: Icons.lock_outline_rounded,
+                leadingIcon: CupertinoIcons.lock,
                 selected: _privateOnlyFilter,
                 onTap: () => setState(
                   () => _privateOnlyFilter = !_privateOnlyFilter,
@@ -384,22 +383,12 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Clean Single-Job Header (Wraps gracefully at 320px 2.0x textScale)
-                Text(
-                  strings.navMyDays,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: LabTheme.textStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: tokens.ink,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: MindButton(
+                MindLargeTitleHeader(
+                  title: strings.navMyDays,
+                  padding: EdgeInsets.zero,
+                  trailing: MindButton(
                     text: strings.logNewMomentLink,
+                    size: MindButtonSize.sm,
                     variant: MindButtonVariant.soft,
                     onPressed: () => _openQuickLogSheet(
                       forDate: _selectedDateKey != null
@@ -516,7 +505,7 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
                         child: Tooltip(
                           message: strings.keepJustForMeLabel,
                           child: Icon(
-                            Icons.lock_outline_rounded,
+                            CupertinoIcons.lock,
                             size: 16,
                             color: tokens.ink2,
                           ),
@@ -563,7 +552,10 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
                           decoration: BoxDecoration(
                             color: tokens.surface2,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: tokens.line),
+                            border: Border.all(
+                              color: tokens.line,
+                              width: MindTokens.hairline,
+                            ),
                           ),
                           child: Text(
                             pill,
@@ -583,7 +575,7 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 14),
             child: Icon(
-              Icons.arrow_forward_ios_rounded,
+              CupertinoIcons.chevron_forward,
               size: 16,
               color: tokens.ink2,
             ),

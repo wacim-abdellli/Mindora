@@ -73,7 +73,7 @@ class TrackMoodPicker extends StatelessWidget {
                       borderRadius: BorderRadius.circular(tileRadius),
                       border: Border.all(
                         color: isSelected ? moodColor : tokens.line,
-                        width: isSelected ? 1.5 : 1.0,
+                        width: isSelected ? 1.5 : MindTokens.hairline,
                       ),
                     ),
                     child: Row(
