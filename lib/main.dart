@@ -33,12 +33,14 @@ Future<void> bootstrapMindoraApp({MindoraEdition? edition}) async {
   }
   final initialThemeMode = await ThemeController.loadInitialThemeMode();
   final initialComfortMode = await DisplayComfortController.loadInitial();
+  final initialTextScaleTier = await TextScaleTierController.loadInitial();
   final initialLocale = await LocaleController.loadInitialLocale();
   runApp(
     ProviderScope(
       overrides: [
         initialThemeModeProvider.overrideWithValue(initialThemeMode),
         initialComfortModeProvider.overrideWithValue(initialComfortMode),
+        initialTextScaleTierProvider.overrideWithValue(initialTextScaleTier),
         initialLocaleProvider.overrideWithValue(initialLocale),
       ],
       child: const MindForensicsApp(),
@@ -96,6 +98,7 @@ class MindForensicsApp extends ConsumerWidget {
     final locale = ref.watch(localeControllerProvider);
     final activeMood = ref.watch(activeMoodProvider);
     final comfortMode = ref.watch(displayComfortProvider);
+    final textScaleTier = ref.watch(textScaleTierProvider);
     final isArabic = locale.languageCode == 'ar';
 
     ref.listen<MindTraceModel?>(todayTraceProvider, (_, next) {
@@ -146,8 +149,11 @@ class MindForensicsApp extends ConsumerWidget {
       builder: (context, child) {
         final mq = MediaQuery.of(context);
         final baseScale = mq.textScaler.scale(10.0) / 10.0;
-        final targetScale = comfortMode
-            ? (baseScale * 1.15).clamp(1.12, 2.0)
+        final tierFactor = textScaleTier != TextScaleTier.normal
+            ? textScaleTier.factor
+            : (comfortMode ? TextScaleTier.large.factor : 1.0);
+        final targetScale = tierFactor > 1.0
+            ? (baseScale * tierFactor).clamp(tierFactor - 0.03, 2.0)
             : baseScale.clamp(0.85, 2.0);
 
         return MediaQuery(

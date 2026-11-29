@@ -435,7 +435,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _buildStepWelcome(MindTokens tokens, AppStrings strings) {
-    final comfortMode = ref.watch(displayComfortProvider);
+    final textTier = ref.watch(textScaleTierProvider);
     final isDarkActive = Theme.of(context).brightness == Brightness.dark;
     final activeLocale = ref.watch(localeControllerProvider);
 
@@ -657,7 +657,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
           const SizedBox(height: 14),
           Text(
-            strings.comfortModeTitle,
+            strings.textSizeLabel,
             style: LabTheme.textStyle(
               fontSize: 14.0,
               fontWeight: FontWeight.w700,
@@ -669,31 +669,61 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             children: [
               Expanded(
                 child: _textSizeCard(
+                  key: const ValueKey('onboarding-normal-text-toggle'),
                   tokens: tokens,
                   sample: 'Aa',
-                  sampleSize: 18,
+                  sampleSize: 16,
                   label: strings.normalTextLabel,
-                  selected: !comfortMode,
+                  selected: textTier == TextScaleTier.normal,
                   onTap: () => ref
-                      .read(displayComfortProvider.notifier)
-                      .setComfortMode(false),
+                      .read(textScaleTierProvider.notifier)
+                      .setTier(TextScaleTier.normal),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
               Expanded(
                 child: _textSizeCard(
                   key: const ValueKey('onboarding-comfort-mode-toggle'),
                   tokens: tokens,
+                  sample: 'Aa',
+                  sampleSize: 19,
+                  label: strings.largerTextLabel,
+                  selected: textTier == TextScaleTier.large,
+                  onTap: () => ref
+                      .read(textScaleTierProvider.notifier)
+                      .setTier(TextScaleTier.large),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _textSizeCard(
+                  key: const ValueKey('onboarding-biggest-text-toggle'),
+                  tokens: tokens,
                   sample: 'AA',
                   sampleSize: 22,
-                  label: strings.largerTextLabel,
-                  selected: comfortMode,
+                  label: strings.biggestTextLabel,
+                  selected: textTier == TextScaleTier.extraLarge,
                   onTap: () => ref
-                      .read(displayComfortProvider.notifier)
-                      .setComfortMode(!comfortMode),
+                      .read(textScaleTierProvider.notifier)
+                      .setTier(TextScaleTier.extraLarge),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          MindCard(
+            key: const ValueKey('onboarding-text-size-preview'),
+            variant: MindCardVariant.plain,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Text(
+              strings.textSizePreviewSample,
+              textAlign: TextAlign.center,
+              style: LabTheme.textStyle(
+                fontSize: 15.0 * textTier.factor,
+                fontWeight: FontWeight.w600,
+                color: tokens.ink,
+              ),
+            ),
           ),
         ],
       ),
@@ -746,10 +776,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               Text(
                 label,
                 textAlign: TextAlign.center,
-                maxLines: 2,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: LabTheme.textStyle(
-                  fontSize: 14.0,
+                  fontSize: 13.0,
                   fontWeight: FontWeight.w700,
                   color: selected ? tokens.onPrimary : tokens.ink,
                 ),

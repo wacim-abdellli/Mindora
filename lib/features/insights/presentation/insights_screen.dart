@@ -372,56 +372,6 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             ),
             const SizedBox(height: 14),
 
-            if (nonDefaultTracks.isNotEmpty || conditionMarkers.isNotEmpty) ...[
-              MindCard(
-                key: const ValueKey('insights-condition-tracks-card'),
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      strings.clinicalTracksSectionTitle,
-                      style: LabTheme.textStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: tokens.ink,
-                      ),
-                    ),
-                    if (nonDefaultTracks.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          for (final track in nonDefaultTracks)
-                            MindBadge(
-                              label: track.localizedTitle(strings),
-                              backgroundColor: tokens.cardTint,
-                              textColor: tokens.ink,
-                            ),
-                        ],
-                      ),
-                    ],
-                    if (conditionMarkers.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      for (final line in conditionMarkers)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: Text(
-                            '• $line',
-                            style: LabTheme.textStyle(
-                              fontSize: 13.5,
-                              color: tokens.ink2,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-            ],
-
             // Card 2: What helps you feel better (Observed Stabilizers)
             if (baseline.recoveryLedger.hasEvidence) ...[
               ObservedStabilizersCard(
@@ -489,7 +439,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               const SizedBox(height: 14),
             ],
 
-            // Progressive Disclosure Toggle -> Deep Charts & Patterns
+            // Progressive Disclosure Toggle -> Deep Charts & Condition Details
             MindButton(
               key: const ValueKey<String>('patterns-more-details-btn'),
               text: _showMoreDetails
@@ -508,6 +458,56 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             const SizedBox(height: 16),
 
             if (_showMoreDetails) ...[
+              if (nonDefaultTracks.isNotEmpty ||
+                  conditionMarkers.isNotEmpty) ...[
+                MindCard(
+                  key: const ValueKey('insights-condition-tracks-card'),
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        strings.clinicalTracksSectionTitle,
+                        style: LabTheme.textStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: tokens.ink,
+                        ),
+                      ),
+                      if (nonDefaultTracks.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final track in nonDefaultTracks)
+                              MindBadge(
+                                label: track.localizedTitle(strings),
+                                backgroundColor: tokens.cardTint,
+                                textColor: tokens.ink,
+                              ),
+                          ],
+                        ),
+                      ],
+                      if (conditionMarkers.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        for (final line in conditionMarkers)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Text(
+                              '• $line',
+                              style: LabTheme.textStyle(
+                                fontSize: 13.5,
+                                color: tokens.ink2,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
               // 1. Time Horizon Filter + Quick Self-Care Tools Shortcut
               MindSegmented(
                 index: _rangeLabels

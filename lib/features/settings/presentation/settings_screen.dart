@@ -214,8 +214,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await prefs.remove(UnifiedBackupService.prefLastBackupJson);
     await prefs.remove(UnifiedBackupService.prefLastBackupCount);
     await prefs.remove(kDisplayComfortPrefKey);
+    await prefs.remove(kTextScaleTierPrefKey);
     ref.invalidate(aiConfigProvider);
     ref.invalidate(displayComfortProvider);
+    ref.invalidate(textScaleTierProvider);
 
     if (mounted) {
       setState(() {
@@ -489,6 +491,105 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onChanged: (val) => ref
                         .read(displayComfortProvider.notifier)
                         .setComfortMode(val),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          strings.textSizeLabel,
+                          style: TextStyle(
+                            fontSize: 13.0,
+                            fontWeight: FontWeight.w700,
+                            color: tokens.ink2,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Builder(
+                          builder: (context) {
+                            final currentTier = ref.watch(textScaleTierProvider);
+                            final items = <(TextScaleTier tier, String label)>[
+                              (TextScaleTier.normal, strings.normalTextLabel),
+                              (TextScaleTier.large, strings.largerTextLabel),
+                              (
+                                TextScaleTier.extraLarge,
+                                strings.biggestTextLabel,
+                              ),
+                            ];
+                            return Row(
+                              key: const ValueKey('settings-text-size-segmented'),
+                              children: [
+                                for (var i = 0; i < items.length; i++) ...[
+                                  if (i > 0) const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Semantics(
+                                      button: true,
+                                      selected: currentTier == items[i].$1,
+                                      label: items[i].$2,
+                                      child: MindPressable(
+                                        key: ValueKey(
+                                          'settings-text-tier-${items[i].$1.name}',
+                                        ),
+                                        onPressed: () {
+                                          HapticFeedback.selectionClick();
+                                          ref
+                                              .read(textScaleTierProvider.notifier)
+                                              .setTier(items[i].$1);
+                                        },
+                                        borderRadius: BorderRadius.circular(
+                                          tokens.buttonRadius,
+                                        ),
+                                        child: Container(
+                                          constraints: const BoxConstraints(
+                                            minHeight: 48,
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 10,
+                                          ),
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color: currentTier == items[i].$1
+                                                ? tokens.primary
+                                                : tokens.surface2,
+                                            borderRadius: BorderRadius.circular(
+                                              tokens.buttonRadius,
+                                            ),
+                                            border: Border.all(
+                                              color: currentTier == items[i].$1
+                                                  ? tokens.primary
+                                                  : tokens.line,
+                                            ),
+                                          ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              items[i].$2,
+                                              maxLines: 1,
+                                              style: TextStyle(
+                                                fontSize: 13.0,
+                                                fontWeight:
+                                                    currentTier == items[i].$1
+                                                    ? FontWeight.w700
+                                                    : FontWeight.w500,
+                                                color: currentTier == items[i].$1
+                                                    ? tokens.onPrimary
+                                                    : tokens.ink,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                   Divider(
                     height: MindTokens.hairline,

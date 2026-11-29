@@ -1250,10 +1250,10 @@ class AppStrings {
             ? 'Sur quoi souhaitez-vous porter votre attention ?'
             : 'What would help most right now?');
   String get onboardingFocusSubtitle => isArabic
-      ? 'اختار من خيار لـ 3 (اختياري). باش نرتبولك المساحة حسب حاجتك.'
+      ? 'اختار من 1 لـ 3 (اختياري).'
       : (isFrench
-            ? 'Choisissez 1 à 3 axes (facultatif) pour adapter vos repères dès l’accueil.'
-            : 'Pick 1 to 3 focus areas (optional) so your home space starts tailored to you.');
+            ? 'Choisissez 1 à 3 axes (facultatif).'
+            : 'Pick 1–3 areas (optional).');
   String get focusGoalStress => isArabic
       ? 'تهدئة التوتر والقلق'
       : (isFrench ? 'Apaiser le stress et l’anxiété' : 'Ease stress & anxiety');
@@ -5101,16 +5101,16 @@ class AppStrings {
       : (isFrench ? 'Mode Confort & Clarté' : 'Comfort & Clarity Mode');
 
   String get comfortModeSub => isArabic
-      ? 'خط أوضح وأكبر (+15%) وحدود أنقى لراحة العين في كل وقت'
+      ? 'خط أكبر وحدود أوضح للعين'
       : (isFrench
-            ? 'Texte agrandi (+15 %) et contours plus nets pour un confort de lecture optimal'
-            : 'Larger readable text (+15%) and crisper borders for tired eyes or brighter rooms');
+            ? 'Texte agrandi et contours nets'
+            : 'Larger text & clearer borders');
 
   String get comfortModeOnboardingHint => isArabic
-      ? 'تحب خط أكبر وتباين أوضح؟ تنجم تفعّلو بضغطة وحدة.'
+      ? 'جرّب خط أكبر بضغطة وحدة.'
       : (isFrench
-            ? 'Préférez-vous un texte plus grand et plus net ? Activez-le en un geste.'
-            : 'Prefer larger text and crisper contrast? Toggle anytime in 1 tap.');
+            ? 'Testez le grand texte en 1 geste.'
+            : 'Try larger text anytime in 1 tap.');
 
   // Phase 8.1 — Context-Aware Handoff Bridge (Check-In & Focus Plan -> Companion)
   String get companionBridgeTitle => isArabic
@@ -5756,6 +5756,18 @@ class AppStrings {
 
   String get largerTextLabel =>
       isArabic ? 'كتابة كبيرة' : (isFrench ? 'Grand texte' : 'Larger text');
+
+  String get biggestTextLabel =>
+      isArabic ? 'أكبر' : (isFrench ? 'Très grand' : 'Biggest');
+
+  String get textSizeLabel =>
+      isArabic ? 'حجم الخط' : (isFrench ? 'Taille du texte' : 'Text size');
+
+  String get textSizePreviewSample => isArabic
+      ? 'كتابة واضحة ومريحة للعين.'
+      : (isFrench
+            ? 'Facile à lire à tout moment.'
+            : 'Easy to read at any distance.');
 
   String get toolboxAndBodyNotesLabel => isArabic
       ? 'أدوات الهدوء والجسم'
