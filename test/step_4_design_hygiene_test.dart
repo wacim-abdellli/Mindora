@@ -12,7 +12,7 @@ import 'package:mind_forensics/app/theme/mind_tokens.dart';
 import 'package:mind_forensics/core/widgets/mind_pressable.dart';
 import 'package:mind_forensics/core/widgets/mood_face.dart';
 import 'package:mind_forensics/features/home/presentation/home_screen.dart';
-import 'package:mind_forensics/features/home/presentation/widgets/home_clinical_pulse_card.dart';
+import 'package:mind_forensics/features/home/presentation/widgets/daily_routine_card.dart';
 import 'package:mind_forensics/features/home/presentation/widgets/home_daily_check_in_card.dart';
 import 'package:mind_forensics/features/mind_trace/domain/mind_trace_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -185,7 +185,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byType(MoodFaceTile), findsNWidgets(6));
-      expect(find.byType(HomeClinicalPulseCard), findsOneWidget);
+      expect(find.byType(DailyRoutineCard), findsOneWidget);
     });
   });
 }

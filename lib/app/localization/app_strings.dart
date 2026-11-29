@@ -8241,6 +8241,34 @@ class AppStrings {
       ? 'محاور ومستوى المتابعة'
       : (isFrench ? 'Axes & niveau de suivi' : 'Care tracks & level');
 
+  // --- Phase 3: Unified Daily Routine Card ---
+  String routineStepProgress(int current, int total) {
+    if (isArabic) return 'الخطوة $current من $total';
+    if (isFrench) return 'Étape $current sur $total';
+    return 'Step $current of $total';
+  }
+
+  String get routineBackBtn =>
+      isArabic ? 'رجوع' : (isFrench ? 'Retour' : 'Back');
+
+  String get routineSkipStepBtn =>
+      isArabic ? 'تخطّي' : (isFrench ? 'Passer' : 'Skip');
+
+  String get routineFinishNowBtn =>
+      isArabic ? 'إنهاء' : (isFrench ? 'Terminer' : 'Finish');
+
+  String get routineReviewStepsBtn => isArabic
+      ? 'أسئلة اليوم'
+      : (isFrench ? 'Questions du jour' : 'Daily questions');
+
+  String get routineFinishMoodCta => isArabic
+      ? 'سجّل مزاجك'
+      : (isFrench ? 'Noter l’humeur' : 'Log mood');
+
+  String get routineAllSetTitle => isArabic
+      ? 'تسجّل لليوم'
+      : (isFrench ? 'Enregistré pour aujourd’hui' : 'Saved for today');
+
   // Helper factory
   static AppStrings of(BuildContext context) {
     final locale = Localizations.localeOf(context);

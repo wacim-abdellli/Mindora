@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mind_forensics/app/localization/app_strings.dart';
 import 'package:mind_forensics/core/widgets/mood_face.dart';
 import 'package:mind_forensics/features/home/presentation/home_screen.dart';
+import 'package:mind_forensics/features/home/presentation/widgets/daily_routine_card.dart';
 import 'package:mind_forensics/features/home/presentation/widgets/home_organic_exercise_art.dart';
 import 'package:mind_forensics/features/mind_trace/controllers/mind_trace_controller.dart';
 import 'package:mind_forensics/features/mind_trace/domain/mind_trace_model.dart';
@@ -18,8 +19,8 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  group('Home Screen Clean Single-Job & Clinical Pulse Layout Tests', () {
-    testWidgets('Renders clean Today Home with 6 MoodFace tiles, Clinical Pulse, and Breather card', (
+  group('Home Screen Clean Single-Job Unified Daily Routine Tests', () {
+    testWidgets('Renders clean Today Home with 1 unified DailyRoutineCard, 6 MoodFace tiles, and Breather card', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(1080, 2400);
@@ -35,9 +36,10 @@ void main() {
       expect(find.text('Mindora'), findsOneWidget);
       expect(find.textContaining(strings.defaultFriendName), findsNothing);
 
-      // Hero 2-tap MoodFace grid + Clinical Pulse + Breather card
+      // Single unified DailyRoutineCard + 6 MoodFace tiles + Breather card
+      expect(find.byType(DailyRoutineCard), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-daily-routine-card')), findsOneWidget);
       expect(find.byType(MoodFaceTile), findsNWidgets(6));
-      expect(find.byKey(const ValueKey('home-clinical-pulse-card')), findsOneWidget);
       expect(find.byType(HomeOrganicExerciseArt), findsOneWidget);
       expect(find.text(strings.takeOneMinuteBreather), findsOneWidget);
     });

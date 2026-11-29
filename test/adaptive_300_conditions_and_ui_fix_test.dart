@@ -159,7 +159,7 @@ void main() {
     );
 
     testWidgets(
-      'Interactive Done pill collapses HomeClinicalPulseCard cleanly, ProgressiveDetailsSheet Done closes without hanging, and Home hides +Add sleep CTA',
+      'Unified DailyRoutineCard completes step-by-step Bipolar ritual into collapsed summary, ProgressiveDetailsSheet Done closes without hanging, and Home hides +Add sleep CTA',
       (tester) async {
         final container = ProviderContainer();
         addTearDown(container.dispose);
@@ -209,14 +209,26 @@ void main() {
         const en = AppStrings('en');
         // Hero card must NOT render redundant "+ Add sleep, tags or a note"
         expect(find.text(en.addDetailsCta), findsNothing);
-        expect(find.byKey(const ValueKey('home-clinical-pulse-card')), findsOneWidget);
+        expect(find.byKey(const ValueKey('home-daily-routine-card')), findsOneWidget);
 
-        // Tap all Bipolar options -> interactive Done button unlocks
-        await tester.ensureVisible(find.byKey(const ValueKey('pulse-sleep-7to8')));
-        await tester.tap(find.byKey(const ValueKey('pulse-sleep-7to8')));
+        // Open step-by-step clinical questions from the unified summary card
+        final openBtn = find.byKey(const ValueKey('routine-open-questions-btn'));
+        expect(openBtn, findsOneWidget);
+        await tester.ensureVisible(openBtn);
+        await tester.tap(openBtn);
         await tester.pumpAndSettle();
-        await tester.ensureVisible(find.byKey(const ValueKey('pulse-energy-high')));
-        await tester.tap(find.byKey(const ValueKey('pulse-energy-high')));
+
+        await _saveShot(tester, repaintKey, '01_home_bipolar_ritual_light.png');
+
+        // Step through all Bipolar questions cleanly (1 question per screen -> auto-completes)
+        final sleepBtn = find.byKey(const ValueKey('pulse-sleep-7to8'));
+        await tester.ensureVisible(sleepBtn);
+        await tester.tap(sleepBtn);
+        await tester.pumpAndSettle();
+
+        final energyBtn = find.byKey(const ValueKey('pulse-energy-high'));
+        await tester.ensureVisible(energyBtn);
+        await tester.tap(energyBtn);
         await tester.pumpAndSettle();
 
         final routineBtn = find.byKey(const ValueKey('pulse-routine-yes'));
@@ -226,17 +238,8 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        // Capture full visual open state first
-        await _saveShot(tester, repaintKey, '01_home_bipolar_ritual_light.png');
-
-        final doneToggle = find.byKey(const ValueKey('pulse-done-toggle-btn'));
-        expect(doneToggle, findsOneWidget);
-        await tester.ensureVisible(doneToggle);
-        await tester.tap(doneToggle);
-        await tester.pumpAndSettle();
-
-        // Collapsed state shows "Saved · Edit" and hides individual sleep question rows
-        expect(find.text(en.ritualSavedCompactBtn), findsOneWidget);
+        // Done summary displays answered values cleanly and hides question option tiles
+        expect(find.byKey(const ValueKey('routine-done-summary')), findsOneWidget);
         expect(find.byKey(const ValueKey('pulse-sleep-7to8')), findsNothing);
         await _saveShot(tester, repaintKey, '02_home_ritual_collapsed_done.png');
 

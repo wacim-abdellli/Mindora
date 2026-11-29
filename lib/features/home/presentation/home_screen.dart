@@ -36,18 +36,16 @@ import '../../mind_trace/domain/mind_trace_model.dart';
 import '../../onboarding/domain/app_personalization_engine.dart';
 import '../../profile/controllers/profile_controller.dart';
 import '../../support/presentation/contextual_support_sheet.dart';
-import 'widgets/home_clinical_pulse_card.dart';
-import 'widgets/home_daily_check_in_card.dart';
+import 'widgets/daily_routine_card.dart';
 import 'widgets/home_organic_exercise_art.dart';
 import 'widgets/home_post_visit_focus_card.dart';
 import 'widgets/home_weekly_rhythm_card.dart';
 
 /// Single-job `Today` screen:
 /// 1. Warm greeting
-/// 2. 2-tap MoodFace + strength check-in (`<= 32 words` above the fold)
-/// 3. Non-punitive 7-day colored MoodFace strip
-/// 4. Optional active Doctor's Plan (only when present)
-/// 5. One calm 1-minute breather shortcut
+/// 2. Unified step-by-step `DailyRoutineCard` (mood + Illness x Care-Intensity)
+/// 3. Optional active Doctor's Plan (only when present)
+/// 4. Non-punitive 7-day colored MoodFace strip + compact 1-minute breather
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -57,8 +55,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen>
     with WidgetsBindingObserver {
-  int _selectedMoodIndex = 1; // Default Calm
-  double _moodIntensity = 6.0;
   final TextEditingController _todayNoteController = TextEditingController();
 
   @override
@@ -80,15 +76,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       );
     }
   }
-
-  final List<({String key, IconData icon})> _moodOptions = const [
-    (key: 'good', icon: Icons.wb_sunny_outlined),
-    (key: 'calm', icon: Icons.spa_outlined),
-    (key: 'anxious', icon: Icons.bolt_outlined),
-    (key: 'frustrated', icon: Icons.local_fire_department_outlined),
-    (key: 'heavy', icon: Icons.grain_outlined),
-    (key: 'restless', icon: Icons.air_outlined),
-  ];
 
   @override
   void dispose() {
@@ -433,28 +420,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
                 const SizedBox(height: 16),
 
-                // 1. HERO: 2-Tap MoodFace Check-In Card (Single Job!)
-                HomeDailyCheckInCard(
+                // 1. HERO: Unified Single-Flow Daily Routine Card (One Job!)
+                DailyRoutineCard(
                   tokens: tokens,
                   strings: strings,
                   isDark: isDark,
+                  plan: plan,
+                  profile: profile,
                   todayTrace: todayTrace,
                   traces: traces,
                   todayTraces: todayTraces,
                   isClinicAccount: authUser?.isClinicAccount == true,
-                  selectedMoodIndex: _selectedMoodIndex,
-                  moodIntensity: _moodIntensity,
+                  loggedDaysThisWeek: weekDaysLogged,
                   todayNoteController: _todayNoteController,
-                  moodOptions: _moodOptions,
-                  onMoodSelected: (idx) =>
-                      setState(() => _selectedMoodIndex = idx),
-                  onIntensityChanged: (val) =>
-                      setState(() => _moodIntensity = val),
-                  onSave: () => _saveQuickCheckIn(
-                    _moodOptions[_selectedMoodIndex].key,
-                    _moodIntensity.round(),
-                  ),
-                  onQuickSave: (
+                  onSaveMood: (
                     moodKey,
                     intensity, {
                     createNew = false,
@@ -467,8 +446,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     note: note,
                     isPrivate: isPrivate,
                   ),
-                  getMoodLabel: _getMoodLabel,
-                  getMoodColor: _getMoodColor,
+                  onUpdateTrace: _updateTodayClinicalPulse,
                   onBreatheTap: () => ContextualSupportSheet.show(
                     context,
                     initialChoice: SupportChoice.settle,
@@ -477,7 +455,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       _openCompanionForTrace(trace, strings),
                 ),
 
-                // 2. Active Doctor's Focus Plan (elevated directly beneath Check-In when active)
+                // 2. Active Doctor's Focus Plan (only when active)
                 if (activeFocusPlan != null &&
                     !activeFocusPlan.isDismissed) ...[
                   const SizedBox(height: 14),
@@ -494,21 +472,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
                 const SizedBox(height: 14),
 
-                // 3. Playful, condition-aware Daily Ritual (collapsed softly before mood check-in)
-                HomeClinicalPulseCard(
-                  tokens: tokens,
-                  strings: strings,
-                  plan: plan,
-                  profile: profile,
-                  loggedDaysThisWeek: weekDaysLogged,
-                  todayTrace: todayTrace,
-                  initiallyCollapsed: todayTrace == null,
-                  onUpdateTrace: _updateTodayClinicalPulse,
-                ),
-
-                const SizedBox(height: 14),
-
-                // 4. Gentle 7-Day Colored MoodFace Strip (taps jump directly to that day in My days)
+                // 3. Gentle 7-Day Colored MoodFace Strip (taps jump directly to that day in My days)
                 HomeWeeklyRhythmCard(
                   traces: traces,
                   tokens: tokens,
