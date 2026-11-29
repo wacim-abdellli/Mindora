@@ -157,6 +157,10 @@ class ClinicAutoSyncCoordinator {
     final trackIds = (inbox != null && inbox.assignedTrackIds.isNotEmpty)
         ? inbox.assignedTrackIds
         : account.assignedTrackIds;
+    final careTier = inbox?.assignedCareTier ?? account.assignedCareTier;
+    final trackMeds =
+        inbox?.trackMedicationCheck ?? account.trackMedicationCheck;
+    final simpleMode = inbox?.simpleModeEnabled ?? account.simpleModeEnabled;
     final conditionIds = {
       ...existing.selectedConditionIds,
       ...account.assignedConditionIds,
@@ -173,6 +177,10 @@ class ClinicAutoSyncCoordinator {
       careContext: 'regular_doctor',
       selectedConditionIds: conditionIds,
       selectedTrackIds: trackIds,
+      careIntensity: careTier,
+      careIntensityDoctorLocked: true,
+      trackMedicationCheck: trackMeds,
+      simpleModeEnabled: simpleMode,
       updatedAt: DateTime.now(),
     );
     await profileRepo.saveProfile(updatedProfile, userId: account.patientId);
@@ -322,11 +330,26 @@ class ClinicAutoSyncCoordinator {
     final keyManager = _ref.read(secureKeyManagerProvider);
     final profileRepo = LocalProfileRepository(keyManager: keyManager);
     final profile = await profileRepo.getProfile(userId: user.id);
-    if (profile.selectedTrackIds.join(',') !=
-        inbox.assignedTrackIds.join(',')) {
+    final nextTier = inbox.assignedCareTier ?? profile.careIntensity;
+    final nextTrackMeds =
+        inbox.trackMedicationCheck ?? profile.trackMedicationCheck;
+    final nextSimpleMode =
+        inbox.simpleModeEnabled ?? profile.simpleModeEnabled;
+    final hasChanged =
+        profile.selectedTrackIds.join(',') !=
+            inbox.assignedTrackIds.join(',') ||
+        profile.careIntensity != nextTier ||
+        profile.trackMedicationCheck != nextTrackMeds ||
+        profile.simpleModeEnabled != nextSimpleMode ||
+        !profile.careIntensityDoctorLocked;
+    if (hasChanged) {
       await profileRepo.saveProfile(
         profile.copyWith(
           selectedTrackIds: inbox.assignedTrackIds,
+          careIntensity: nextTier,
+          careIntensityDoctorLocked: true,
+          trackMedicationCheck: nextTrackMeds,
+          simpleModeEnabled: nextSimpleMode,
           updatedAt: DateTime.now(),
         ),
         userId: user.id,

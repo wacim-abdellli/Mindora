@@ -15,6 +15,7 @@ import '../../clinician/domain/post_visit_focus_model.dart';
 import '../../investigation/domain/case_model.dart';
 import '../../mind_trace/domain/mind_trace_model.dart';
 import '../../observatory/domain/symptom_report.dart';
+import '../../profile/domain/care_intensity_tier.dart';
 import '../../profile/domain/clinical_condition_catalog.dart';
 import '../../profile/domain/psychological_profile_model.dart';
 import '../../../app/localization/app_strings.dart';
@@ -367,6 +368,9 @@ class LocalClinicSimulatorRepository
     List<String> assignedTrackIds = const [],
     List<String> conditionIds = const [],
     List<String> customConditions = const [],
+    CareIntensityTier assignedCareTier = CareIntensityTier.steady,
+    bool trackMedicationCheck = false,
+    bool simpleModeEnabled = false,
     String? customTempPin,
     Duration inviteValidity = const Duration(hours: 24),
     DateTime? now,
@@ -472,6 +476,9 @@ class LocalClinicSimulatorRepository
       preferredLanguage: preferredLanguage,
       assignedTrackIds: effectiveTracks,
       assignedConditionIds: cleanConditionIds,
+      assignedCareTier: assignedCareTier,
+      trackMedicationCheck: trackMedicationCheck,
+      simpleModeEnabled: simpleModeEnabled,
       credentialHash: await AuthService.hashPasswordAsync(pin),
       requiresPinChange: true,
       status: ClinicAccountStatus.pendingFirstLogin,
@@ -524,11 +531,14 @@ class LocalClinicSimulatorRepository
     );
     await _saveDoctorPackets(doctorPackets);
 
-    // Seed assigned care tracks into patient inbox
+    // Seed assigned care tracks & care settings into patient inbox
     final inboxes = await _loadInboxes();
     inboxes[patientId] = ClinicPatientSyncInbox(
       patientId: patientId,
       assignedTrackIds: effectiveTracks,
+      assignedCareTier: assignedCareTier,
+      trackMedicationCheck: trackMedicationCheck,
+      simpleModeEnabled: simpleModeEnabled,
       updatedAt: timestamp,
     );
     await _saveInboxes(inboxes);
@@ -864,6 +874,12 @@ class LocalClinicSimulatorRepository
     inboxes[patientId] = ClinicPatientSyncInbox(
       patientId: patientId,
       assignedTrackIds: List<String>.from(trackIds),
+      assignedCareTier:
+          currentInbox?.assignedCareTier ?? account.assignedCareTier,
+      trackMedicationCheck:
+          currentInbox?.trackMedicationCheck ?? account.trackMedicationCheck,
+      simpleModeEnabled:
+          currentInbox?.simpleModeEnabled ?? account.simpleModeEnabled,
       activeFocusPlan: currentInbox?.activeFocusPlan,
       updatedAt: timestamp,
     );
@@ -876,6 +892,55 @@ class LocalClinicSimulatorRepository
         doctorId: doctorId,
         patientId: patientId,
         action: ClinicAuditAction.updatedTracks,
+        actorRole: 'clinician',
+        timestamp: timestamp,
+      ),
+    );
+    return updated;
+  }
+
+  @override
+  Future<ClinicPatientAccount> updateCareSettings({
+    required String doctorId,
+    required String patientId,
+    required List<String> trackIds,
+    required CareIntensityTier careTier,
+    required bool trackMedicationCheck,
+    required bool simpleModeEnabled,
+  }) async {
+    final accounts = await _loadAccounts();
+    final account = _assertDoctorOwnsPatient(accounts, doctorId, patientId);
+    final timestamp = DateTime.now();
+    final updated = account.copyWith(
+      assignedTrackIds: List<String>.from(trackIds),
+      assignedCareTier: careTier,
+      trackMedicationCheck: trackMedicationCheck,
+      simpleModeEnabled: simpleModeEnabled,
+      updatedAt: timestamp,
+    );
+    accounts[patientId] = updated;
+    await _saveAccounts(accounts);
+
+    final inboxes = await _loadInboxes();
+    final currentInbox = inboxes[patientId];
+    inboxes[patientId] = ClinicPatientSyncInbox(
+      patientId: patientId,
+      assignedTrackIds: List<String>.from(trackIds),
+      assignedCareTier: careTier,
+      trackMedicationCheck: trackMedicationCheck,
+      simpleModeEnabled: simpleModeEnabled,
+      activeFocusPlan: currentInbox?.activeFocusPlan,
+      updatedAt: timestamp,
+    );
+    await _saveInboxes(inboxes);
+
+    await _appendAudit(
+      ClinicAuditEntry(
+        id: _uuid.v4(),
+        clinicId: updated.clinicId,
+        doctorId: doctorId,
+        patientId: patientId,
+        action: ClinicAuditAction.updatedCareSettings,
         actorRole: 'clinician',
         timestamp: timestamp,
       ),
@@ -1110,6 +1175,11 @@ class LocalClinicSimulatorRepository
       patientId: patientId,
       assignedTrackIds:
           existing?.assignedTrackIds ?? account.assignedTrackIds,
+      assignedCareTier: existing?.assignedCareTier ?? account.assignedCareTier,
+      trackMedicationCheck:
+          existing?.trackMedicationCheck ?? account.trackMedicationCheck,
+      simpleModeEnabled:
+          existing?.simpleModeEnabled ?? account.simpleModeEnabled,
       activeFocusPlan: plan.copyWith(isDismissed: false),
       updatedAt: timestamp,
     );

@@ -1,5 +1,6 @@
 import '../../../app/localization/app_strings.dart';
 import '../../onboarding/domain/app_personalization_engine.dart';
+import '../../profile/domain/care_intensity_tier.dart';
 import '../../profile/domain/clinical_condition_catalog.dart';
 import '../../profile/domain/psychological_profile_model.dart';
 import 'mind_trace_model.dart';
@@ -30,6 +31,9 @@ enum AdaptiveMetricKind {
   routineAnchor,
   urgeWave,
   daySpark,
+  panicEpisodes,
+  nightmares,
+  medicationTaken,
 }
 
 class AdaptiveMetricOption {
@@ -713,37 +717,305 @@ abstract final class AdaptiveTrackingEngine {
     ],
   );
 
-  /// Deterministically resolves the top 2–3 visual daily ritual metrics
-  /// for the user's selected condition tracks and time of day.
+  static const AdaptiveMetricSpec panicEpisodesSpec = AdaptiveMetricSpec(
+    kind: AdaptiveMetricKind.panicEpisodes,
+    style: AdaptiveMetricVisualStyle.pillRow,
+    enTitle: 'Any panic waves today?',
+    frTitle: 'Des crises de panique aujourd’hui ?',
+    arTitle: 'جاتك نوبة هلع اليوم؟',
+    enClinicianLabel: 'Panic episodes',
+    frClinicianLabel: 'Épisodes de panique',
+    arClinicianLabel: 'نوبات الهلع',
+    options: [
+      AdaptiveMetricOption(
+        key: 'none',
+        widgetKey: 'pulse-panic-none',
+        en: 'None',
+        fr: 'Aucune',
+        ar: 'لا، الحمد لله',
+        numericValue: 0,
+        level1to4: 1,
+      ),
+      AdaptiveMetricOption(
+        key: 'one',
+        widgetKey: 'pulse-panic-one',
+        en: '1 wave',
+        fr: '1 crise',
+        ar: 'مرّة وحدة',
+        numericValue: 1,
+        level1to4: 3,
+      ),
+      AdaptiveMetricOption(
+        key: 'multiple',
+        widgetKey: 'pulse-panic-multi',
+        en: '2 or more',
+        fr: '2 ou plus',
+        ar: 'مرتين أو أكثر',
+        numericValue: 2,
+        level1to4: 4,
+      ),
+    ],
+  );
+
+  static const AdaptiveMetricSpec nightmaresSpec = AdaptiveMetricSpec(
+    kind: AdaptiveMetricKind.nightmares,
+    style: AdaptiveMetricVisualStyle.bubbleMeter,
+    enTitle: 'How were your dreams last night?',
+    frTitle: 'Comment étaient vos rêves cette nuit ?',
+    arTitle: 'كيفاش كانت أحلامك البارح؟',
+    enClinicianLabel: 'Nightmares & sleep safety',
+    frClinicianLabel: 'Cauchemars',
+    arClinicianLabel: 'الكوابيس والأحلام',
+    options: [
+      AdaptiveMetricOption(
+        key: 'none',
+        widgetKey: 'pulse-nightmare-none',
+        en: 'Calm',
+        fr: 'Calmes',
+        ar: 'هادية',
+        numericValue: 0,
+        level1to4: 1,
+      ),
+      AdaptiveMetricOption(
+        key: 'disturbed',
+        widgetKey: 'pulse-nightmare-disturbed',
+        en: 'Restless',
+        fr: 'Agités',
+        ar: 'مقلقة شوية',
+        numericValue: 1,
+        level1to4: 2,
+      ),
+      AdaptiveMetricOption(
+        key: 'vivid',
+        widgetKey: 'pulse-nightmare-vivid',
+        en: 'Vivid',
+        fr: 'Intenses',
+        ar: 'كوابيس قوية',
+        numericValue: 2,
+        level1to4: 4,
+      ),
+    ],
+  );
+
+  static const AdaptiveMetricSpec medicationTakenSpec = AdaptiveMetricSpec(
+    kind: AdaptiveMetricKind.medicationTaken,
+    style: AdaptiveMetricVisualStyle.pillRow,
+    enTitle: 'Took your planned medication?',
+    frTitle: 'Avez-vous pris vos médicaments prévus ?',
+    arTitle: 'خذيت دواك المبرمج اليوم؟',
+    enClinicianLabel: 'Medication check',
+    frClinicianLabel: 'Prise des médicaments',
+    arClinicianLabel: 'أخذ الدواء',
+    options: [
+      AdaptiveMetricOption(
+        key: 'yes',
+        widgetKey: 'pulse-med-yes',
+        en: 'Yes',
+        fr: 'Oui',
+        ar: 'إيه',
+        level1to4: 1,
+      ),
+      AdaptiveMetricOption(
+        key: 'not_yet',
+        widgetKey: 'pulse-med-not-yet',
+        en: 'Not yet',
+        fr: 'Pas encore',
+        ar: 'مازال',
+        level1to4: 3,
+      ),
+      AdaptiveMetricOption(
+        key: 'not_scheduled',
+        widgetKey: 'pulse-med-none',
+        en: 'None today',
+        fr: 'Aucun prévu',
+        ar: 'ما فمّاش اليوم',
+        level1to4: 1,
+      ),
+    ],
+  );
+
+  /// Resolves the active care intensity tier cleanly from override, profile, or plan.
+  static CareIntensityTier resolveEffectiveCareTier(
+    PsychologicalProfileModel? profile, {
+    AppPersonalizationPlan? plan,
+    CareIntensityTier? override,
+  }) =>
+      override ??
+      profile?.careIntensity ??
+      plan?.careIntensity ??
+      CareIntensityTier.steady;
+
+  /// Deterministically resolves the visual daily ritual metrics for the user's
+  /// active [ClinicalTrack]s, [CareIntensityTier], and time of day.
   static List<AdaptiveMetricSpec> buildDailyRitual({
     required PsychologicalProfileModel? profile,
     required AppPersonalizationPlan plan,
     required MindTraceModel? todayTrace,
     required int hour,
+    CareIntensityTier? careTierOverride,
   }) {
     final tracks = plan.activeTracks.isNotEmpty
         ? plan.activeTracks
         : ClinicalConditionCatalog.resolveTracks(profile);
+    final tier = resolveEffectiveCareTier(
+      profile,
+      plan: plan,
+      override: careTierOverride,
+    );
     final isMorning = hour >= 5 && hour < 14;
     final hasSleep = todayTrace?.sleepHours != null;
+    final includeMeds = profile?.trackMedicationCheck == true;
 
+    final maxItems = tier == CareIntensityTier.watchful ? 4 : 3;
     final result = <AdaptiveMetricSpec>[];
     void addUnique(AdaptiveMetricSpec spec) {
       if (result.any((s) => s.kind == spec.kind)) return;
-      if (result.length < 3) result.add(spec);
+      if (result.length < maxItems) result.add(spec);
     }
 
-    // 1. Critical clinical priority rules first (e.g., Bipolar sleep protection;
-    // keep Sleep stably visible all day so tapping it never hides it mid-interaction)
+    if (tier == CareIntensityTier.closerCare) {
+      if (isMorning) {
+        addUnique(sleepHoursSpec);
+        if (tracks.contains(ClinicalTrack.traumaStress)) {
+          addUnique(nightmaresSpec);
+          addUnique(traumaGroundedSpec);
+        }
+        if (tracks.contains(ClinicalTrack.bipolarCycling)) {
+          addUnique(motorEnergySpec);
+          addUnique(routineAnchorSpec);
+        }
+        if (tracks.contains(ClinicalTrack.sleepWake)) {
+          addUnique(sleepQualitySpec);
+          addUnique(motorEnergySpec);
+        }
+        if (tracks.contains(ClinicalTrack.perceptualGrounding)) {
+          addUnique(sensoryLoadSpec);
+          addUnique(traumaGroundedSpec);
+        }
+        if (tracks.contains(ClinicalTrack.depressiveSpectrum)) {
+          addUnique(motorEnergySpec);
+          addUnique(anhedoniaSparkSpec);
+        }
+        if (tracks.contains(ClinicalTrack.anxietyPanic)) {
+          addUnique(anxietyTensionSpec);
+          addUnique(panicEpisodesSpec);
+        }
+        if (tracks.contains(ClinicalTrack.obsessiveCompulsive)) {
+          addUnique(loopLoadSpec);
+          addUnique(anxietyTensionSpec);
+        }
+        if (tracks.contains(ClinicalTrack.neurodevelopmental)) {
+          addUnique(focusFlowSpec);
+          addUnique(sensoryLoadSpec);
+        }
+        if (tracks.contains(ClinicalTrack.emotionRegulation)) {
+          addUnique(emotionWaveSpec);
+          addUnique(anxietyTensionSpec);
+        }
+        if (tracks.contains(ClinicalTrack.dissociativeSomatic)) {
+          addUnique(bodyPresenceSpec);
+          addUnique(traumaGroundedSpec);
+        }
+        if (tracks.contains(ClinicalTrack.urgeHabitRecovery)) {
+          addUnique(urgeWaveSpec);
+          addUnique(routineAnchorSpec);
+        }
+        if (result.length < 3) {
+          addUnique(motorEnergySpec);
+          addUnique(anxietyTensionSpec);
+        }
+      } else {
+        if (tracks.contains(ClinicalTrack.bipolarCycling)) {
+          addUnique(motorEnergySpec);
+          addUnique(routineAnchorSpec);
+          addUnique(!hasSleep ? sleepHoursSpec : daySparkSpec);
+        }
+        if (tracks.contains(ClinicalTrack.anxietyPanic)) {
+          addUnique(anxietyTensionSpec);
+          addUnique(panicEpisodesSpec);
+          addUnique(daySparkSpec);
+        }
+        if (tracks.contains(ClinicalTrack.traumaStress)) {
+          addUnique(traumaGroundedSpec);
+          addUnique(
+            todayTrace?.nightmareLevel == null
+                ? nightmaresSpec
+                : anxietyTensionSpec,
+          );
+          addUnique(routineAnchorSpec);
+        }
+        if (tracks.contains(ClinicalTrack.depressiveSpectrum)) {
+          addUnique(anhedoniaSparkSpec);
+          addUnique(motorEnergySpec);
+          addUnique(daySparkSpec);
+        }
+        if (tracks.contains(ClinicalTrack.obsessiveCompulsive)) {
+          addUnique(loopLoadSpec);
+          addUnique(urgeResponseSpec);
+          addUnique(anxietyTensionSpec);
+        }
+        if (tracks.contains(ClinicalTrack.perceptualGrounding)) {
+          addUnique(sensoryLoadSpec);
+          addUnique(traumaGroundedSpec);
+          addUnique(routineAnchorSpec);
+        }
+        if (tracks.contains(ClinicalTrack.sleepWake)) {
+          addUnique(routineAnchorSpec);
+          addUnique(anxietyTensionSpec);
+          addUnique(!hasSleep ? sleepHoursSpec : daySparkSpec);
+        }
+        if (tracks.contains(ClinicalTrack.neurodevelopmental)) {
+          addUnique(focusFlowSpec);
+          addUnique(sensoryLoadSpec);
+          addUnique(routineAnchorSpec);
+        }
+        if (tracks.contains(ClinicalTrack.emotionRegulation)) {
+          addUnique(emotionWaveSpec);
+          addUnique(urgeResponseSpec);
+          addUnique(daySparkSpec);
+        }
+        if (tracks.contains(ClinicalTrack.dissociativeSomatic)) {
+          addUnique(bodyPresenceSpec);
+          addUnique(anxietyTensionSpec);
+          addUnique(traumaGroundedSpec);
+        }
+        if (tracks.contains(ClinicalTrack.urgeHabitRecovery)) {
+          addUnique(urgeWaveSpec);
+          addUnique(urgeResponseSpec);
+          addUnique(routineAnchorSpec);
+        }
+        if (result.isEmpty || result.length < 3) {
+          addUnique(anxietyTensionSpec);
+          addUnique(motorEnergySpec);
+          addUnique(daySparkSpec);
+        }
+        if (includeMeds &&
+            !result.any((s) => s.kind == AdaptiveMetricKind.medicationTaken)) {
+          if (result.length < maxItems) {
+            result.add(medicationTakenSpec);
+          } else {
+            result[maxItems - 1] = medicationTakenSpec;
+          }
+        }
+      }
+      return result.take(maxItems).toList(growable: false);
+    }
+
+    // 1. Critical clinical priority rules first (steady & watchful)
     if (tracks.contains(ClinicalTrack.bipolarCycling)) {
       addUnique(sleepHoursSpec);
       addUnique(motorEnergySpec);
       addUnique(routineAnchorSpec);
+      if (tier == CareIntensityTier.watchful && isMorning) {
+        addUnique(sleepQualitySpec);
+      }
     }
 
     if (tracks.contains(ClinicalTrack.sleepWake)) {
       addUnique(sleepHoursSpec);
-      if (isMorning) addUnique(sleepQualitySpec);
+      if (isMorning || tier == CareIntensityTier.watchful) {
+        addUnique(sleepQualitySpec);
+      }
     }
 
     if (tracks.contains(ClinicalTrack.perceptualGrounding)) {
@@ -755,7 +1027,9 @@ abstract final class AdaptiveTrackingEngine {
     if (tracks.contains(ClinicalTrack.depressiveSpectrum)) {
       if (isMorning || !hasSleep) addUnique(sleepHoursSpec);
       addUnique(anhedoniaSparkSpec);
-      if (isMorning) addUnique(motorEnergySpec);
+      if (isMorning || tier == CareIntensityTier.watchful) {
+        addUnique(motorEnergySpec);
+      }
     }
 
     if (tracks.contains(ClinicalTrack.obsessiveCompulsive)) {
@@ -766,11 +1040,17 @@ abstract final class AdaptiveTrackingEngine {
 
     if (tracks.contains(ClinicalTrack.anxietyPanic)) {
       addUnique(anxietyTensionSpec);
+      if (tier == CareIntensityTier.watchful) {
+        addUnique(panicEpisodesSpec);
+      }
       if (isMorning && !hasSleep) addUnique(sleepHoursSpec);
     }
 
     if (tracks.contains(ClinicalTrack.traumaStress)) {
       addUnique(traumaGroundedSpec);
+      if (tier == CareIntensityTier.watchful) {
+        addUnique(nightmaresSpec);
+      }
       if (isMorning && !hasSleep) addUnique(sleepHoursSpec);
     }
 
@@ -795,7 +1075,7 @@ abstract final class AdaptiveTrackingEngine {
       addUnique(urgeResponseSpec);
     }
 
-    // 2. General baseline fallback / filler (clean max 2 morning / 3 evening)
+    // 2. General baseline fallback / filler
     if (isMorning) {
       if (result.isEmpty) {
         addUnique(sleepHoursSpec);
@@ -803,25 +1083,45 @@ abstract final class AdaptiveTrackingEngine {
       } else if (result.length == 1) {
         addUnique(hasSleep ? motorEnergySpec : sleepHoursSpec);
       }
-      if (plan.showRoutineAnchorQuestion && result.length < 3) {
+      if ((plan.showRoutineAnchorQuestion ||
+              tier == CareIntensityTier.watchful) &&
+          result.length < maxItems) {
         addUnique(routineAnchorSpec);
+      }
+      if (tier == CareIntensityTier.watchful && result.length < 3) {
+        addUnique(anxietyTensionSpec);
       }
     } else {
       if (result.isEmpty) {
         addUnique(anxietyTensionSpec);
         if (!hasSleep) addUnique(sleepHoursSpec);
+        if (tier == CareIntensityTier.watchful) {
+          addUnique(motorEnergySpec);
+        }
         addUnique(daySparkSpec);
-      } else if (result.length < 3) {
+      } else if (result.length < maxItems) {
         if (!hasSleep && plan.prioritizeSleepPulse) {
           addUnique(sleepHoursSpec);
         }
-        if (result.length < 3) {
+        if (tier == CareIntensityTier.watchful && result.length < 3) {
+          addUnique(motorEnergySpec);
+        }
+        if (result.length < maxItems) {
           addUnique(daySparkSpec);
         }
       }
     }
 
-    return result.take(3).toList(growable: false);
+    if (includeMeds &&
+        !result.any((s) => s.kind == AdaptiveMetricKind.medicationTaken)) {
+      if (result.length < maxItems) {
+        result.add(medicationTakenSpec);
+      } else {
+        result[maxItems - 1] = medicationTakenSpec;
+      }
+    }
+
+    return result.take(maxItems).toList(growable: false);
   }
 
   /// Checks whether the user already logged a value for [kind] today.
@@ -858,6 +1158,15 @@ abstract final class AdaptiveTrackingEngine {
             trace.contextTags.any(
               (t) => t == 'high_workload' || t == 'physical_movement' || t == 'social_connection',
             ),
+      AdaptiveMetricKind.panicEpisodes =>
+        trace.panicEpisodes != null ||
+            (dyn['track_panic_episodes'] ?? '').isNotEmpty,
+      AdaptiveMetricKind.nightmares =>
+        trace.nightmareLevel != null ||
+            (dyn['track_nightmares'] ?? '').isNotEmpty,
+      AdaptiveMetricKind.medicationTaken =>
+        (trace.medicationTaken ?? '').isNotEmpty ||
+            (dyn['track_medication_taken'] ?? '').isNotEmpty,
     };
   }
 
@@ -901,6 +1210,18 @@ abstract final class AdaptiveTrackingEngine {
             (opt.contextTag != null &&
                 trace.contextTags.contains(opt.contextTag)) ||
             (trace.behavioralResponse ?? '').trim() == opt.en,
+      AdaptiveMetricKind.panicEpisodes =>
+        dyn['track_panic_episodes'] == opt.key ||
+            (trace.panicEpisodes != null &&
+                opt.numericValue != null &&
+                trace.panicEpisodes == opt.numericValue!.round()),
+      AdaptiveMetricKind.nightmares =>
+        dyn['track_nightmares'] == opt.key ||
+            (trace.nightmareLevel != null &&
+                opt.numericValue != null &&
+                trace.nightmareLevel == opt.numericValue!.round()),
+      AdaptiveMetricKind.medicationTaken =>
+        (trace.medicationTaken ?? dyn['track_medication_taken']) == opt.key,
     };
   }
 
@@ -1034,6 +1355,27 @@ abstract final class AdaptiveTrackingEngine {
           contextTags: tags,
           updatedAt: now,
         );
+      case AdaptiveMetricKind.panicEpisodes:
+        dyn['track_panic_episodes'] = opt.key;
+        return base.copyWith(
+          panicEpisodes: opt.numericValue?.round(),
+          dynamicAnswers: dyn,
+          updatedAt: now,
+        );
+      case AdaptiveMetricKind.nightmares:
+        dyn['track_nightmares'] = opt.key;
+        return base.copyWith(
+          nightmareLevel: opt.numericValue?.round(),
+          dynamicAnswers: dyn,
+          updatedAt: now,
+        );
+      case AdaptiveMetricKind.medicationTaken:
+        dyn['track_medication_taken'] = opt.key;
+        return base.copyWith(
+          medicationTaken: opt.key,
+          dynamicAnswers: dyn,
+          updatedAt: now,
+        );
     }
   }
 
@@ -1081,8 +1423,17 @@ abstract final class AdaptiveTrackingEngine {
       addIfPresent(anhedoniaSparkSpec, 'track_anhedonia');
     }
     if (tracks.contains(ClinicalTrack.traumaStress) ||
-        dyn.containsKey('track_felt_safety')) {
+        dyn.containsKey('track_felt_safety') ||
+        dyn.containsKey('track_nightmares')) {
       addIfPresent(traumaGroundedSpec, 'track_felt_safety');
+      addIfPresent(nightmaresSpec, 'track_nightmares');
+    }
+    if (tracks.contains(ClinicalTrack.anxietyPanic) ||
+        dyn.containsKey('track_panic_episodes')) {
+      addIfPresent(panicEpisodesSpec, 'track_panic_episodes');
+    }
+    if (dyn.containsKey('track_medication_taken')) {
+      addIfPresent(medicationTakenSpec, 'track_medication_taken');
     }
     if (tracks.contains(ClinicalTrack.neurodevelopmental) ||
         dyn.containsKey('track_focus_flow') ||

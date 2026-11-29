@@ -15,11 +15,14 @@ import '../../../../core/widgets/mind_button.dart';
 import '../../../../core/widgets/mind_card.dart';
 import '../../../../core/widgets/mind_pressable.dart';
 import '../../../../core/widgets/mind_qr_code.dart';
+import '../../../../core/widgets/mind_segmented.dart';
 import '../../../../core/widgets/mind_sheet.dart';
+import '../../../../core/widgets/mind_switch.dart';
 import '../../../../core/widgets/mind_toast.dart';
 import '../../../auth/controllers/auth_controller.dart';
 import '../../../clinic_sync/controllers/clinic_sync_providers.dart';
 import '../../../clinic_sync/domain/clinic_account_models.dart';
+import '../../../profile/domain/care_intensity_tier.dart';
 import '../../../profile/domain/clinical_condition_catalog.dart';
 import '../../../profile/presentation/widgets/clinical_condition_search_sheet.dart';
 import '../../controllers/clinician_providers.dart';
@@ -76,6 +79,9 @@ class _CreatePatientAccountSheetState
   final List<String> _customConditions = <String>[];
   bool _showAllTracks = false;
   String _conditionQuery = '';
+  CareIntensityTier _careTier = CareIntensityTier.steady;
+  bool _trackMedicationCheck = false;
+  bool _simpleModeEnabled = false;
 
   bool _isSubmitting = false;
   String? _errorMsg;
@@ -218,6 +224,9 @@ class _CreatePatientAccountSheetState
             assignedTrackIds: _selectedTracks.toList(growable: false),
             conditionIds: _selectedConditionIds.toList(growable: false),
             customConditions: List<String>.from(_customConditions),
+            assignedCareTier: _careTier,
+            trackMedicationCheck: _trackMedicationCheck,
+            simpleModeEnabled: _simpleModeEnabled,
           );
 
       ref.invalidate(clinicianRosterProvider);
@@ -689,6 +698,67 @@ class _CreatePatientAccountSheetState
             );
           },
         ),
+        const SizedBox(height: 16),
+        Text(
+          strings.careLevelLabel,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: tokens.ink2,
+          ),
+        ),
+        const SizedBox(height: 8),
+        MindSegmented(
+          key: const ValueKey('admin-create-care-tier-segmented'),
+          index: _careTier.index,
+          labels: [
+            strings.careTierSteadyLabel,
+            strings.careTierWatchfulLabel,
+            strings.careTierCloserCareLabel,
+          ],
+          onChanged: (idx) {
+            HapticFeedback.selectionClick();
+            setState(() => _careTier = CareIntensityTier.values[idx]);
+          },
+        ),
+        const SizedBox(height: 6),
+        Text(
+          _careTier.localizedSubtitle(strings),
+          style: TextStyle(
+            fontSize: 12.5,
+            color: tokens.ink2,
+            height: 1.3,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          decoration: BoxDecoration(
+            color: tokens.surface2,
+            borderRadius: BorderRadius.circular(tokens.buttonRadius),
+            border: Border.all(color: tokens.line, width: MindTokens.hairline),
+          ),
+          child: Column(
+            children: [
+              _switchSettingRow(
+                tokens: tokens,
+                switchKey: const ValueKey('admin-create-med-check-switch'),
+                title: strings.dailyMedicationCheckLabel,
+                subtitle: strings.dailyMedicationCheckHint,
+                value: _trackMedicationCheck,
+                onChanged: (v) => setState(() => _trackMedicationCheck = v),
+              ),
+              Divider(height: 1, color: tokens.line),
+              _switchSettingRow(
+                tokens: tokens,
+                switchKey: const ValueKey('admin-create-simple-mode-switch'),
+                title: strings.simpleModeForPatientLabel,
+                subtitle: strings.simpleModeForPatientHint,
+                value: _simpleModeEnabled,
+                onChanged: (v) => setState(() => _simpleModeEnabled = v),
+              ),
+            ],
+          ),
+        ),
         if (_errorMsg != null) ...[
           const SizedBox(height: 12),
           Text(
@@ -871,6 +941,57 @@ class _CreatePatientAccountSheetState
             ),
             const SizedBox(width: 6),
             Icon(Icons.close_rounded, size: 15, color: tokens.accentInk),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _switchSettingRow({
+    required MindTokens tokens,
+    required Key switchKey,
+    required String title,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: tokens.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: tokens.ink2,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            MindSwitch(
+              key: switchKey,
+              value: value,
+              semanticLabel: title,
+              onChanged: onChanged,
+            ),
           ],
         ),
       ),

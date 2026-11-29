@@ -18,6 +18,7 @@ import '../../../core/widgets/mind_pressable.dart';
 import '../../../core/widgets/mind_segmented.dart';
 import '../../../core/widgets/mind_sheet.dart';
 import '../../../core/widgets/mind_skeleton.dart';
+import '../../../core/widgets/mind_switch.dart';
 import '../../../core/widgets/mind_toast.dart';
 import '../../../core/widgets/smooth_spline_chart.dart';
 import '../../clinic_sync/controllers/clinic_sync_providers.dart';
@@ -31,6 +32,7 @@ import '../../mind_trace/domain/affect_taxonomy.dart';
 import '../../mind_trace/domain/daily_context_tags.dart';
 import '../../mind_trace/domain/mind_trace_model.dart';
 import '../../observatory/domain/default_symptom_library.dart';
+import '../../profile/domain/care_intensity_tier.dart';
 import '../../profile/domain/clinical_condition_catalog.dart';
 import '../../profile/domain/psychological_profile_model.dart';
 import '../../track/presentation/widgets/track_mood_utils.dart';
@@ -2996,9 +2998,31 @@ class _ClinicianPatientDetailScreenState
             const SizedBox(height: 6),
             Text(
               '${MindFormatters.ltrIsolate(account.loginIdentifier)} · '
-              '${strings.localizedAgeRange(account.ageRange)} · $langLabel',
+              '${strings.localizedAgeRange(account.ageRange)} · $langLabel · '
+              '${account.assignedCareTier.localizedLabel(strings)}',
               style: TextStyle(fontSize: 13, color: tokens.ink2),
             ),
+            if (account.trackMedicationCheck || account.simpleModeEnabled) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  if (account.trackMedicationCheck)
+                    MindBadge(
+                      label: strings.dailyMedicationCheckLabel,
+                      backgroundColor: tokens.surface2,
+                      textColor: tokens.ink2,
+                    ),
+                  if (account.simpleModeEnabled)
+                    MindBadge(
+                      label: strings.simpleModeForPatientLabel,
+                      backgroundColor: tokens.surface2,
+                      textColor: tokens.ink2,
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -3098,56 +3122,166 @@ class _ClinicianPatientDetailScreenState
     AppStrings strings,
   ) async {
     final selected = Set<String>.from(account.assignedTrackIds);
+    var selectedTier = account.assignedCareTier;
+    var trackMeds = account.trackMedicationCheck;
+    var simpleMode = account.simpleModeEnabled;
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogCtx) => StatefulBuilder(
         builder: (dialogCtx, setDialogState) => MindDialog(
-          title: strings.editCareTracksBtn,
-          content: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: ClinicalTrack.values.map((track) {
-              final isSelected = selected.contains(track.id);
-              return MindPressable(
-                semanticLabel: track.localizedTitle(strings),
-                selected: isSelected,
-                onPressed: () => setDialogState(() {
-                  if (isSelected) {
-                    selected.remove(track.id);
-                  } else {
-                    selected.add(track.id);
-                  }
-                }),
-                borderRadius: BorderRadius.circular(tokens.chipRadius),
-                child: Container(
-                  constraints: const BoxConstraints(
-                    minWidth: 48,
-                    minHeight: 48,
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected ? tokens.cardTint : tokens.surface2,
-                    borderRadius: BorderRadius.circular(tokens.chipRadius),
-                    border: Border.all(
-                      color: isSelected ? tokens.primary : tokens.line,
-                      width: isSelected ? 1.5 : MindTokens.hairline,
-                    ),
-                  ),
-                  child: Text(
-                    track.localizedTitle(strings),
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight:
-                          isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: tokens.ink,
-                    ),
+          title: strings.editCarePlanDialogTitle,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                strings.careLevelLabel,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: tokens.ink2,
+                ),
+              ),
+              const SizedBox(height: 8),
+              MindSegmented(
+                key: const ValueKey('dossier-edit-care-tier-segmented'),
+                index: selectedTier.index,
+                labels: [
+                  strings.careTierSteadyLabel,
+                  strings.careTierWatchfulLabel,
+                  strings.careTierCloserCareLabel,
+                ],
+                onChanged: (idx) => setDialogState(
+                  () => selectedTier = CareIntensityTier.values[idx],
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                selectedTier.localizedSubtitle(strings),
+                style: TextStyle(fontSize: 12.5, color: tokens.ink2),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                decoration: BoxDecoration(
+                  color: tokens.surface2,
+                  borderRadius: BorderRadius.circular(tokens.buttonRadius),
+                  border: Border.all(
+                    color: tokens.line,
+                    width: MindTokens.hairline,
                   ),
                 ),
-              );
-            }).toList(),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              strings.dailyMedicationCheckLabel,
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: tokens.ink,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          MindSwitch(
+                            key: const ValueKey('dossier-edit-med-check-switch'),
+                            value: trackMeds,
+                            semanticLabel: strings.dailyMedicationCheckLabel,
+                            onChanged: (v) =>
+                                setDialogState(() => trackMeds = v),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Divider(height: 1, color: tokens.line),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              strings.simpleModeForPatientLabel,
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: tokens.ink,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          MindSwitch(
+                            key: const ValueKey(
+                              'dossier-edit-simple-mode-switch',
+                            ),
+                            value: simpleMode,
+                            semanticLabel: strings.simpleModeForPatientLabel,
+                            onChanged: (v) =>
+                                setDialogState(() => simpleMode = v),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: ClinicalTrack.values.map((track) {
+                  final isSelected = selected.contains(track.id);
+                  return MindPressable(
+                    semanticLabel: track.localizedTitle(strings),
+                    selected: isSelected,
+                    onPressed: () => setDialogState(() {
+                      if (isSelected) {
+                        selected.remove(track.id);
+                      } else {
+                        selected.add(track.id);
+                      }
+                    }),
+                    borderRadius: BorderRadius.circular(tokens.chipRadius),
+                    child: Container(
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isSelected ? tokens.cardTint : tokens.surface2,
+                        borderRadius: BorderRadius.circular(tokens.chipRadius),
+                        border: Border.all(
+                          color: isSelected ? tokens.primary : tokens.line,
+                          width: isSelected ? 1.5 : MindTokens.hairline,
+                        ),
+                      ),
+                      child: Text(
+                        track.localizedTitle(strings),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: tokens.ink,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
           ),
           cancelLabel: strings.cancelBtn,
           confirmLabel: strings.saveChangesBtn,
@@ -3157,10 +3291,13 @@ class _ClinicianPatientDetailScreenState
       ),
     );
     if (saved != true || !mounted) return;
-    await ref.read(clinicAuthRepositoryProvider).updateAssignedTracks(
+    await ref.read(clinicAuthRepositoryProvider).updateCareSettings(
           doctorId: account.doctorId,
           patientId: account.patientId,
           trackIds: selected.toList(growable: false),
+          careTier: selectedTier,
+          trackMedicationCheck: trackMeds,
+          simpleModeEnabled: simpleMode,
         );
     ref.invalidate(_dossierClinicAccountProvider(account.patientId));
     ref.invalidate(clinicDoctorAccountsProvider);

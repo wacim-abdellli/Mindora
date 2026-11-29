@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../clinician/domain/clinician_models.dart';
 import '../../clinician/domain/post_visit_focus_model.dart';
+import '../../profile/domain/care_intensity_tier.dart';
 
 /// Account lifecycle status managed by the Clinic Admin (Doctor).
 enum ClinicAccountStatus {
@@ -59,6 +60,9 @@ class ClinicPatientAccount {
     this.preferredLanguage = 'en',
     this.assignedTrackIds = const [],
     this.assignedConditionIds = const [],
+    this.assignedCareTier = CareIntensityTier.steady,
+    this.trackMedicationCheck = false,
+    this.simpleModeEnabled = false,
     required this.credentialHash,
     this.requiresPinChange = true,
     this.status = ClinicAccountStatus.pendingFirstLogin,
@@ -79,6 +83,9 @@ class ClinicPatientAccount {
   final String preferredLanguage;
   final List<String> assignedTrackIds;
   final List<String> assignedConditionIds;
+  final CareIntensityTier assignedCareTier;
+  final bool trackMedicationCheck;
+  final bool simpleModeEnabled;
   final String credentialHash;
   final bool requiresPinChange;
   final ClinicAccountStatus status;
@@ -112,6 +119,9 @@ class ClinicPatientAccount {
     String? preferredLanguage,
     List<String>? assignedTrackIds,
     List<String>? assignedConditionIds,
+    CareIntensityTier? assignedCareTier,
+    bool? trackMedicationCheck,
+    bool? simpleModeEnabled,
     String? credentialHash,
     bool? requiresPinChange,
     ClinicAccountStatus? status,
@@ -132,6 +142,9 @@ class ClinicPatientAccount {
       preferredLanguage: preferredLanguage ?? this.preferredLanguage,
       assignedTrackIds: assignedTrackIds ?? this.assignedTrackIds,
       assignedConditionIds: assignedConditionIds ?? this.assignedConditionIds,
+      assignedCareTier: assignedCareTier ?? this.assignedCareTier,
+      trackMedicationCheck: trackMedicationCheck ?? this.trackMedicationCheck,
+      simpleModeEnabled: simpleModeEnabled ?? this.simpleModeEnabled,
       credentialHash: credentialHash ?? this.credentialHash,
       requiresPinChange: requiresPinChange ?? this.requiresPinChange,
       status: status ?? this.status,
@@ -155,6 +168,9 @@ class ClinicPatientAccount {
         'preferredLanguage': preferredLanguage,
         'assignedTrackIds': assignedTrackIds,
         'assignedConditionIds': assignedConditionIds,
+        'assignedCareTier': assignedCareTier.name,
+        'trackMedicationCheck': trackMedicationCheck,
+        'simpleModeEnabled': simpleModeEnabled,
         'credentialHash': credentialHash,
         'requiresPinChange': requiresPinChange,
         'status': status.name,
@@ -184,6 +200,10 @@ class ClinicPatientAccount {
               ?.map((e) => e.toString())
               .toList(growable: false) ??
           const [],
+      assignedCareTier:
+          CareIntensityTier.fromString(json['assignedCareTier'] as String?),
+      trackMedicationCheck: json['trackMedicationCheck'] as bool? ?? false,
+      simpleModeEnabled: json['simpleModeEnabled'] as bool? ?? false,
       credentialHash: json['credentialHash'] as String? ?? '',
       requiresPinChange: json['requiresPinChange'] as bool? ?? true,
       status: ClinicAccountStatus.fromString(json['status'] as String?),
@@ -389,6 +409,7 @@ enum ClinicAuditAction {
   pausedAccount,
   resumedAccount,
   updatedTracks,
+  updatedCareSettings,
   pushedFocusPlan,
   patientQrLogin,
   patientPinLogin,
@@ -470,23 +491,32 @@ class ClinicSyncStatus {
   }
 }
 
-/// Container for doctor-to-patient auto-delivered items (tracks + focus plan).
+/// Container for doctor-to-patient auto-delivered items (tracks + care settings + focus plan).
 class ClinicPatientSyncInbox {
   const ClinicPatientSyncInbox({
     required this.patientId,
     required this.assignedTrackIds,
+    this.assignedCareTier,
+    this.trackMedicationCheck,
+    this.simpleModeEnabled,
     this.activeFocusPlan,
     this.updatedAt,
   });
 
   final String patientId;
   final List<String> assignedTrackIds;
+  final CareIntensityTier? assignedCareTier;
+  final bool? trackMedicationCheck;
+  final bool? simpleModeEnabled;
   final PostVisitFocusPlan? activeFocusPlan;
   final DateTime? updatedAt;
 
   Map<String, dynamic> toJson() => {
         'patientId': patientId,
         'assignedTrackIds': assignedTrackIds,
+        'assignedCareTier': assignedCareTier?.name,
+        'trackMedicationCheck': trackMedicationCheck,
+        'simpleModeEnabled': simpleModeEnabled,
         'activeFocusPlan': activeFocusPlan?.toJson(),
         'updatedAt': updatedAt?.toIso8601String(),
       };
@@ -498,6 +528,11 @@ class ClinicPatientSyncInbox {
               ?.map((e) => e.toString())
               .toList(growable: false) ??
           const [],
+      assignedCareTier: json['assignedCareTier'] != null
+          ? CareIntensityTier.fromString(json['assignedCareTier'] as String?)
+          : null,
+      trackMedicationCheck: json['trackMedicationCheck'] as bool?,
+      simpleModeEnabled: json['simpleModeEnabled'] as bool?,
       activeFocusPlan: json['activeFocusPlan'] != null
           ? PostVisitFocusPlan.fromJson(
               json['activeFocusPlan'] as Map<String, dynamic>,

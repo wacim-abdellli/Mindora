@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../profile/controllers/profile_controller.dart';
+import '../../profile/domain/care_intensity_tier.dart';
 import '../../profile/domain/clinical_condition_catalog.dart';
 import '../../profile/domain/psychological_profile_model.dart';
 
@@ -26,6 +27,8 @@ class AppPersonalizationPlan {
     required this.isMinimalExplorationMode,
     required this.primaryNextActionKey,
     this.activeTracks = const {ClinicalTrack.generalWellness},
+    this.careIntensity = CareIntensityTier.steady,
+    this.recommendSimpleMode = false,
   });
 
   final bool isClinician;
@@ -36,6 +39,8 @@ class AppPersonalizationPlan {
   final bool emphasizeCalmTools;
   final bool isMinimalExplorationMode;
   final Set<ClinicalTrack> activeTracks;
+  final CareIntensityTier careIntensity;
+  final bool recommendSimpleMode;
 
   /// One of `'clinician_workspace'`, `'doctor_visit_ready'`,
   /// `'morning_sleep_pulse'`, `'calm_breather'`, or `'daily_checkin'`.
@@ -127,6 +132,11 @@ abstract final class AppPersonalizationEngine {
       isMinimalExplorationMode: onlyExploring,
       primaryNextActionKey: nextAction,
       activeTracks: tracks,
+      careIntensity: profile.careIntensity,
+      recommendSimpleMode:
+          recommendComfortMode ||
+          profile.careIntensity == CareIntensityTier.closerCare ||
+          profile.simpleModeEnabled,
     );
   }
 }

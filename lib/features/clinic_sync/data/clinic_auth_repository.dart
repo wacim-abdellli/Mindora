@@ -3,6 +3,7 @@ import '../../clinician/domain/post_visit_focus_model.dart';
 import '../../investigation/domain/case_model.dart';
 import '../../mind_trace/domain/mind_trace_model.dart';
 import '../../observatory/domain/symptom_report.dart';
+import '../../profile/domain/care_intensity_tier.dart';
 import '../../profile/domain/psychological_profile_model.dart';
 import '../domain/clinic_account_models.dart';
 
@@ -24,6 +25,9 @@ abstract class ClinicAuthRepository {
     List<String> assignedTrackIds = const [],
     List<String> conditionIds = const [],
     List<String> customConditions = const [],
+    CareIntensityTier assignedCareTier = CareIntensityTier.steady,
+    bool trackMedicationCheck = false,
+    bool simpleModeEnabled = false,
     String? customTempPin,
     Duration inviteValidity = const Duration(hours: 24),
     DateTime? now,
@@ -58,6 +62,15 @@ abstract class ClinicAuthRepository {
     required String doctorId,
     required String patientId,
     required List<String> trackIds,
+  });
+
+  Future<ClinicPatientAccount> updateCareSettings({
+    required String doctorId,
+    required String patientId,
+    required List<String> trackIds,
+    required CareIntensityTier careTier,
+    required bool trackMedicationCheck,
+    required bool simpleModeEnabled,
   });
 
   Future<ClinicPatientAccount> changePatientPin({

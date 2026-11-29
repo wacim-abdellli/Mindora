@@ -1,3 +1,4 @@
+import 'care_intensity_tier.dart';
 import 'condition_type.dart';
 import 'diagnostic_status.dart';
 
@@ -84,6 +85,11 @@ class PsychologicalProfileModel {
     this.conditions = const [],
     this.selectedConditionIds = const [],
     this.selectedTrackIds = const [],
+    this.careIntensity = CareIntensityTier.steady,
+    this.careIntensityDoctorLocked = false,
+    this.trackMedicationCheck = false,
+    this.simpleModeEnabled = false,
+    this.textScaleTier = 'normal',
 
     // Section 3: Symptoms and Difficulties
     this.selectedSymptoms = const [],
@@ -150,6 +156,11 @@ class PsychologicalProfileModel {
   final List<UserConditionEntry> conditions;
   final List<String> selectedConditionIds;
   final List<String> selectedTrackIds;
+  final CareIntensityTier careIntensity;
+  final bool careIntensityDoctorLocked;
+  final bool trackMedicationCheck;
+  final bool simpleModeEnabled;
+  final String textScaleTier; // 'normal' | 'large' | 'extraLarge'
 
   // Section 3: Symptoms and Difficulties
   final List<String> selectedSymptoms;
@@ -183,6 +194,14 @@ class PsychologicalProfileModel {
 
   final DateTime updatedAt;
   final DateTime? createdAt;
+
+  static String _sanitizeTextScaleTier(String? raw) {
+    return switch ((raw ?? '').trim()) {
+      'large' => 'large',
+      'extraLarge' => 'extraLarge',
+      _ => 'normal',
+    };
+  }
 
   static PsychologicalProfileModel empty({String userId = 'local_user'}) =>
       PsychologicalProfileModel(
@@ -277,6 +296,11 @@ class PsychologicalProfileModel {
     List<UserConditionEntry>? conditions,
     List<String>? selectedConditionIds,
     List<String>? selectedTrackIds,
+    CareIntensityTier? careIntensity,
+    bool? careIntensityDoctorLocked,
+    bool? trackMedicationCheck,
+    bool? simpleModeEnabled,
+    String? textScaleTier,
     List<String>? selectedSymptoms,
     String? symptomNotes,
     String? symptomsAndExperiences,
@@ -323,6 +347,13 @@ class PsychologicalProfileModel {
       conditions: conditions ?? this.conditions,
       selectedConditionIds: selectedConditionIds ?? this.selectedConditionIds,
       selectedTrackIds: selectedTrackIds ?? this.selectedTrackIds,
+      careIntensity: careIntensity ?? this.careIntensity,
+      careIntensityDoctorLocked:
+          careIntensityDoctorLocked ?? this.careIntensityDoctorLocked,
+      trackMedicationCheck:
+          trackMedicationCheck ?? this.trackMedicationCheck,
+      simpleModeEnabled: simpleModeEnabled ?? this.simpleModeEnabled,
+      textScaleTier: textScaleTier ?? this.textScaleTier,
       selectedSymptoms: selectedSymptoms ?? this.selectedSymptoms,
       symptomNotes: symptomNotes ?? this.symptomNotes,
       symptomsAndExperiences:
@@ -368,6 +399,11 @@ class PsychologicalProfileModel {
         'conditions': conditions.map((c) => c.toJson()).toList(),
         'selectedConditionIds': selectedConditionIds,
         'selectedTrackIds': selectedTrackIds,
+        'careIntensity': careIntensity.name,
+        'careIntensityDoctorLocked': careIntensityDoctorLocked,
+        'trackMedicationCheck': trackMedicationCheck,
+        'simpleModeEnabled': simpleModeEnabled,
+        'textScaleTier': textScaleTier,
         'selectedSymptoms': selectedSymptoms,
         'symptomNotes': symptomNotes,
         'symptomsAndExperiences': symptomsAndExperiences,
@@ -436,6 +472,13 @@ class PsychologicalProfileModel {
               ?.map((e) => e.toString())
               .toList() ??
           const [],
+      careIntensity:
+          CareIntensityTier.fromString(json['careIntensity'] as String?),
+      careIntensityDoctorLocked:
+          json['careIntensityDoctorLocked'] as bool? ?? false,
+      trackMedicationCheck: json['trackMedicationCheck'] as bool? ?? false,
+      simpleModeEnabled: json['simpleModeEnabled'] as bool? ?? false,
+      textScaleTier: _sanitizeTextScaleTier(json['textScaleTier'] as String?),
       selectedSymptoms: (json['selectedSymptoms'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??

@@ -30,6 +30,10 @@ class MindTraceModel {
     this.racingThoughts,
     this.intrusiveThoughts,
     this.emotionalDisconnection,
+    this.panicEpisodes,
+    this.nightmareLevel,
+    this.medicationTaken,
+    this.routineSlot,
     this.symptomsAndExperiences,
     this.situation,
     this.behavioralResponse,
@@ -62,6 +66,10 @@ class MindTraceModel {
   final int? racingThoughts; // 1 - 10
   final int? intrusiveThoughts; // 1 - 10
   final int? emotionalDisconnection; // 1 - 10
+  final int? panicEpisodes; // 0 - 10
+  final int? nightmareLevel; // 0 - 3
+  final String? medicationTaken; // 'yes' | 'not_yet' | 'not_scheduled'
+  final String? routineSlot; // 'morning' | 'evening' | 'moment'
   final String? symptomsAndExperiences;
   final String? situation;
   final String? behavioralResponse;
@@ -160,6 +168,14 @@ class MindTraceModel {
     bool clearIntrusiveThoughts = false,
     int? emotionalDisconnection,
     bool clearEmotionalDisconnection = false,
+    int? panicEpisodes,
+    bool clearPanicEpisodes = false,
+    int? nightmareLevel,
+    bool clearNightmareLevel = false,
+    String? medicationTaken,
+    bool clearMedicationTaken = false,
+    String? routineSlot,
+    bool clearRoutineSlot = false,
     String? symptomsAndExperiences,
     bool clearSymptomsAndExperiences = false,
     String? situation,
@@ -213,6 +229,14 @@ class MindTraceModel {
       emotionalDisconnection: clearEmotionalDisconnection
           ? null
           : (emotionalDisconnection ?? this.emotionalDisconnection),
+      panicEpisodes:
+          clearPanicEpisodes ? null : (panicEpisodes ?? this.panicEpisodes),
+      nightmareLevel:
+          clearNightmareLevel ? null : (nightmareLevel ?? this.nightmareLevel),
+      medicationTaken: clearMedicationTaken
+          ? null
+          : (medicationTaken ?? this.medicationTaken),
+      routineSlot: clearRoutineSlot ? null : (routineSlot ?? this.routineSlot),
       symptomsAndExperiences: clearSymptomsAndExperiences
           ? null
           : (symptomsAndExperiences ?? this.symptomsAndExperiences),
@@ -255,6 +279,10 @@ class MindTraceModel {
         'racingThoughts': racingThoughts,
         'intrusiveThoughts': intrusiveThoughts,
         'emotionalDisconnection': emotionalDisconnection,
+        'panicEpisodes': panicEpisodes,
+        'nightmareLevel': nightmareLevel,
+        'medicationTaken': medicationTaken,
+        'routineSlot': routineSlot,
         'symptomsAndExperiences': symptomsAndExperiences,
         'situation': situation,
         'behavioralResponse': behavioralResponse,
@@ -307,6 +335,10 @@ class MindTraceModel {
       intrusiveThoughts: _clampOptionalInt(json['intrusiveThoughts'], 0, 10),
       emotionalDisconnection:
           _clampOptionalInt(json['emotionalDisconnection'], 0, 10),
+      panicEpisodes: _clampOptionalInt(json['panicEpisodes'], 0, 10),
+      nightmareLevel: _clampOptionalInt(json['nightmareLevel'], 0, 3),
+      medicationTaken: json['medicationTaken'] as String?,
+      routineSlot: json['routineSlot'] as String?,
       symptomsAndExperiences: json['symptomsAndExperiences'] as String?,
       situation: json['situation'] as String?,
       behavioralResponse: json['behavioralResponse'] as String?,

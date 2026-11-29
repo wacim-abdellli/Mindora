@@ -184,6 +184,9 @@ class ClinicalConsentScope {
     'track_presence',
     'track_urge_wave',
     'track_day_spark',
+    'track_panic_episodes',
+    'track_nightmares',
+    'track_medication_taken',
   };
 
   /// Enforces consent boundaries consistently on any [MindTraceModel].
@@ -214,6 +217,9 @@ class ClinicalConsentScope {
         clearEnergyLevel: true,
         clearAnxietyLevel: true,
         clearPhysicalTension: true,
+        clearPanicEpisodes: true,
+        clearNightmareLevel: true,
+        clearMedicationTaken: true,
         dynamicAnswers: includePersonalNotes ? cleaned.dynamicAnswers : const {},
         contextTags: const [],
       );

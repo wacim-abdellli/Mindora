@@ -8183,6 +8183,64 @@ class AppStrings {
             ? 'Tester la connexion patient ici'
             : 'Test patient login on this device');
 
+  // --- Phase 2: Care Intensity & Daily Medication / Simple Mode Controls ---
+  String get careLevelLabel => isArabic
+      ? 'مستوى المتابعة'
+      : (isFrench ? 'Niveau de suivi' : 'Care level');
+
+  String get careTierSteadyLabel =>
+      isArabic ? 'مستقر' : (isFrench ? 'Stable' : 'Steady');
+
+  String get careTierWatchfulLabel =>
+      isArabic ? 'متابع' : (isFrench ? 'Vigilant' : 'Watchful');
+
+  String get careTierCloserCareLabel =>
+      isArabic ? 'رعاية أقرب' : (isFrench ? 'Suivi rapproché' : 'Closer care');
+
+  String get careTierSteadySubtitle => isArabic
+      ? 'متابعة خفيفة (2 إلى 3 اختيارات سريعة)'
+      : (isFrench
+            ? 'Rythme léger (2 à 3 choix rapides)'
+            : 'Light daily rhythm (2–3 quick taps)');
+
+  String get careTierWatchfulSubtitle => isArabic
+      ? 'تركيز أدق على المؤشرات المهمة (3 إلى 4 اختيارات)'
+      : (isFrench
+            ? 'Suivi ciblé des repères clés (3 à 4 choix)'
+            : 'Closer focus on key signs (3–4 taps)');
+
+  String get careTierCloserCareSubtitle => isArabic
+      ? 'متابعة قصيرة صباحاً ومساءً (حد أقصى 3 لكل فترة)'
+      : (isFrench
+            ? 'Courts repères matin et soir (max 3 chacun)'
+            : 'Short morning & evening check-ins (max 3 each)');
+
+  String get dailyMedicationCheckLabel => isArabic
+      ? 'متابعة أخذ الدواء اليومي'
+      : (isFrench
+            ? 'Suivi quotidien des médicaments'
+            : 'Daily medication check');
+
+  String get dailyMedicationCheckHint => isArabic
+      ? 'اختيار بسيط إيه / مازال بدون أسماء أدوية أو جرعات'
+      : (isFrench
+            ? 'Simple oui / pas encore — sans noms ni doses'
+            : 'Simple yes / not yet — never logs drug names or doses');
+
+  String get simpleModeForPatientLabel => isArabic
+      ? 'الوضع البسيط (بطاقات كبيرة)'
+      : (isFrench ? 'Mode Simple (grandes cartes)' : 'Simple Mode (large cards)');
+
+  String get simpleModeForPatientHint => isArabic
+      ? 'مناسب لـ 65+ أو فترات التعب'
+      : (isFrench
+            ? 'Utile dès 65 ans ou en phase intense'
+            : 'Helpful for 65+ or intense phases');
+
+  String get editCarePlanDialogTitle => isArabic
+      ? 'محاور ومستوى المتابعة'
+      : (isFrench ? 'Axes & niveau de suivi' : 'Care tracks & level');
+
   // Helper factory
   static AppStrings of(BuildContext context) {
     final locale = Localizations.localeOf(context);
