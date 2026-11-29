@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/localization/app_strings.dart';
 import '../../../app/router/app_router.dart';
+import '../../../app/theme/display_comfort_controller.dart';
 import '../../../app/theme/lab_theme.dart';
 import '../../../app/theme/mind_tokens.dart';
 import '../../../app/theme/theme_controller.dart';
@@ -20,6 +21,7 @@ import '../../../core/safety/support_button.dart';
 import '../../../core/security/encrypted_storage_helper.dart';
 import '../../../core/security/secure_key_manager.dart';
 import '../../../core/widgets/ambient_scaffold.dart';
+import '../../../core/widgets/mind_button.dart';
 import '../../../core/widgets/mind_card.dart';
 import '../../../core/widgets/mind_page_container.dart';
 import '../../../core/widgets/mind_pressable.dart';
@@ -338,6 +340,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final authUser = ref.watch(authControllerProvider).user;
     final syncStatus = ref.watch(clinicSyncStatusProvider);
     final plan = ref.watch(appPersonalizationPlanProvider);
+    final simpleMode = ref.watch(simpleModeProvider);
     final traceAsync = ref.watch(mindTraceControllerProvider);
     final traces = traceAsync.value ?? [];
     final todayTraces = traces.todayTraces;
@@ -433,6 +436,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   isClinicAccount: authUser?.isClinicAccount == true,
                   loggedDaysThisWeek: weekDaysLogged,
                   todayNoteController: _todayNoteController,
+                  largeTargets: simpleMode,
                   onSaveMood: (
                     moodKey,
                     intensity, {
@@ -470,83 +474,96 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   ),
                 ],
 
-                const SizedBox(height: 14),
+                if (!simpleMode) ...[
+                  const SizedBox(height: 14),
 
-                // 3. Gentle 7-Day Colored MoodFace Strip (taps jump directly to that day in My days)
-                HomeWeeklyRhythmCard(
-                  traces: traces,
-                  tokens: tokens,
-                  strings: strings,
-                  isDark: isDark,
-                  getMoodColor: _getMoodColor,
-                  getMoodLabel: _getMoodLabel,
-                  onDayTap: (day, _) {
-                    final dateKey =
-                        '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
-                    GoRouter.maybeOf(
-                      context,
-                    )?.go('${AppRouter.track}?date=$dateKey');
-                  },
-                ),
-
-                const SizedBox(height: 14),
-
-                // 4. Calm Support Card (opens direct breathing before check-in; full calming toolkit after)
-                MindCard(
-                  onTap: () {
-                    HapticFeedback.mediumImpact();
-                    ContextualSupportSheet.show(
-                      context,
-                      initialChoice: todayTrace == null
-                          ? SupportChoice.settle
-                          : null,
-                    );
-                  },
-                  semanticLabel: todayTrace == null
-                      ? strings.takeOneMinuteBreather
-                      : strings.contextualSupportTitle,
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      const HomeOrganicExerciseArt(size: 56),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              todayTrace == null
-                                  ? strings.takeOneMinuteBreather
-                                  : strings.contextualSupportTitle,
-                              style: LabTheme.textStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: tokens.ink,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              todayTrace == null
-                                  ? strings.breathingTitle
-                                  : strings.homeSupportCardSub,
-                              style: LabTheme.textStyle(
-                                fontSize: 13.5,
-                                color: tokens.ink2,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(
-                        CupertinoIcons.chevron_forward,
-                        size: 16,
-                        color: tokens.ink2,
-                      ),
-                    ],
+                  // 3. Gentle 7-Day Colored MoodFace Strip (taps jump directly to that day in My days)
+                  HomeWeeklyRhythmCard(
+                    traces: traces,
+                    tokens: tokens,
+                    strings: strings,
+                    isDark: isDark,
+                    getMoodColor: _getMoodColor,
+                    getMoodLabel: _getMoodLabel,
+                    onDayTap: (day, _) {
+                      final dateKey =
+                          '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+                      GoRouter.maybeOf(
+                        context,
+                      )?.go('${AppRouter.track}?date=$dateKey');
+                    },
                   ),
-                ),
-                const SizedBox(height: 16),
-                const Center(child: EmergencyHelpLink()),
+
+                  const SizedBox(height: 14),
+
+                  // 4. Calm Support Card (opens direct breathing before check-in; full calming toolkit after)
+                  MindCard(
+                    onTap: () {
+                      HapticFeedback.mediumImpact();
+                      ContextualSupportSheet.show(
+                        context,
+                        initialChoice: todayTrace == null
+                            ? SupportChoice.settle
+                            : null,
+                      );
+                    },
+                    semanticLabel: todayTrace == null
+                        ? strings.takeOneMinuteBreather
+                        : strings.contextualSupportTitle,
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        const HomeOrganicExerciseArt(size: 56),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                todayTrace == null
+                                    ? strings.takeOneMinuteBreather
+                                    : strings.contextualSupportTitle,
+                                style: LabTheme.textStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: tokens.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                todayTrace == null
+                                    ? strings.breathingTitle
+                                    : strings.homeSupportCardSub,
+                                style: LabTheme.textStyle(
+                                  fontSize: 13.5,
+                                  color: tokens.ink2,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          CupertinoIcons.chevron_forward,
+                          size: 16,
+                          color: tokens.ink2,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Center(child: EmergencyHelpLink()),
+                ] else ...[
+                  const SizedBox(height: 16),
+                  MindButton(
+                    key: const ValueKey<String>('home-simple-crisis-btn'),
+                    text: strings.simpleModeCrisisBtn,
+                    leadingIcon: CupertinoIcons.shield_lefthalf_fill,
+                    variant: MindButtonVariant.soft,
+                    size: MindButtonSize.lg,
+                    isFullWidth: true,
+                    onPressed: () => SupportModalSheet.show(context),
+                  ),
+                ],
               ],
             ),
             ),

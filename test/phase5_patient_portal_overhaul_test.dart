@@ -666,22 +666,23 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
 
         final now = DateTime.now();
+        final todayAfternoon = DateTime(now.year, now.month, now.day, 14, 0);
         final traces = [
           MindTraceModel(
             id: 't_now1',
-            date: now,
+            date: todayAfternoon,
             overallMood: 'good',
             moodIntensity: 7,
-            createdAt: now,
-            updatedAt: now,
+            createdAt: todayAfternoon,
+            updatedAt: todayAfternoon,
           ),
           MindTraceModel(
             id: 't_now2',
-            date: now.subtract(const Duration(hours: 2)),
+            date: todayAfternoon.subtract(const Duration(hours: 2)),
             overallMood: 'calm',
             moodIntensity: 6,
-            createdAt: now,
-            updatedAt: now,
+            createdAt: todayAfternoon,
+            updatedAt: todayAfternoon,
           ),
           MindTraceModel(
             id: 't_old1',

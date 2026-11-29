@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const String kDisplayComfortPrefKey = 'mf_display_comfort_v1';
 const String kTextScaleTierPrefKey = 'mf_text_scale_tier_v1';
+const String kSimpleModePrefKey = 'mf_simple_mode_v1';
 
 /// Readability text-scaling tiers (Phase 4/5): Normal `1.0x`, Large `1.15x`,
 /// Biggest `1.30x` (clamped with OS accessibility scale up to `2.0x`).
@@ -43,6 +44,13 @@ final displayComfortProvider =
 final textScaleTierProvider =
     NotifierProvider<TextScaleTierController, TextScaleTier>(
   TextScaleTierController.new,
+);
+
+/// Overridden at app startup so Dual-Density Simple Mode renders from Frame 1.
+final initialSimpleModeProvider = Provider<bool>((ref) => false);
+
+final simpleModeProvider = NotifierProvider<SimpleModeController, bool>(
+  SimpleModeController.new,
 );
 
 /// Controls universal Comfort & Clarity Mode (+15% or +30% clamped readable
@@ -124,4 +132,32 @@ class TextScaleTierController extends Notifier<TextScaleTier> {
       // Best-effort local persistence; in-memory state remains responsive.
     }
   }
+}
+
+/// Controls Version C Simple Mode: giant >= 64dp routine options on Today,
+/// 3-tab bottom bar (Today, My days, Me), zero secondary clutter, and prominent crisis access.
+class SimpleModeController extends Notifier<bool> {
+  static Future<bool> loadInitial() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(kSimpleModePrefKey) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  bool build() => ref.watch(initialSimpleModeProvider);
+
+  Future<void> setSimpleMode(bool enabled) async {
+    state = enabled;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(kSimpleModePrefKey, enabled);
+    } catch (_) {
+      // Best-effort local persistence; in-memory state remains responsive.
+    }
+  }
+
+  Future<void> toggle() => setSimpleMode(!state);
 }

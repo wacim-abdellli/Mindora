@@ -34,6 +34,7 @@ Future<void> bootstrapMindoraApp({MindoraEdition? edition}) async {
   final initialThemeMode = await ThemeController.loadInitialThemeMode();
   final initialComfortMode = await DisplayComfortController.loadInitial();
   final initialTextScaleTier = await TextScaleTierController.loadInitial();
+  final initialSimpleMode = await SimpleModeController.loadInitial();
   final initialLocale = await LocaleController.loadInitialLocale();
   runApp(
     ProviderScope(
@@ -41,6 +42,7 @@ Future<void> bootstrapMindoraApp({MindoraEdition? edition}) async {
         initialThemeModeProvider.overrideWithValue(initialThemeMode),
         initialComfortModeProvider.overrideWithValue(initialComfortMode),
         initialTextScaleTierProvider.overrideWithValue(initialTextScaleTier),
+        initialSimpleModeProvider.overrideWithValue(initialSimpleMode),
         initialLocaleProvider.overrideWithValue(initialLocale),
       ],
       child: const MindForensicsApp(),

@@ -207,6 +207,9 @@ class ClinicAutoSyncCoordinator {
           .read(themeControllerProvider.notifier)
           .setTheme(ThemeMode.light);
     }
+    if (simpleMode) {
+      await _ref.read(simpleModeProvider.notifier).setSimpleMode(true);
+    }
   }
 
   static String _pendingSyncKey(String patientId) =>
@@ -354,6 +357,11 @@ class ClinicAutoSyncCoordinator {
         ),
         userId: user.id,
       );
+      if (inbox.simpleModeEnabled != null) {
+        await _ref
+            .read(simpleModeProvider.notifier)
+            .setSimpleMode(inbox.simpleModeEnabled!);
+      }
     }
 
     if (inbox.activeFocusPlan != null) {

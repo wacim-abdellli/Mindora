@@ -43,6 +43,7 @@ import '../../mind_trace/controllers/mind_trace_controller.dart';
 import '../../observatory/controllers/observatory_controllers.dart';
 import '../../observatory/data/local_symptom_repository.dart';
 import '../../observatory/presentation/inner_observatory_screen.dart';
+import '../../onboarding/domain/app_personalization_engine.dart';
 import '../../profile/controllers/profile_controller.dart';
 import '../../profile/presentation/psychological_profile_screen.dart';
 
@@ -215,9 +216,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await prefs.remove(UnifiedBackupService.prefLastBackupCount);
     await prefs.remove(kDisplayComfortPrefKey);
     await prefs.remove(kTextScaleTierPrefKey);
+    await prefs.remove(kSimpleModePrefKey);
     ref.invalidate(aiConfigProvider);
     ref.invalidate(displayComfortProvider);
     ref.invalidate(textScaleTierProvider);
+    ref.invalidate(simpleModeProvider);
 
     if (mounted) {
       setState(() {
@@ -590,6 +593,77 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       ],
                     ),
+                  ),
+                  Divider(
+                    height: MindTokens.hairline,
+                    thickness: MindTokens.hairline,
+                    indent: 56,
+                    color: tokens.line,
+                  ),
+                  Builder(
+                    builder: (context) {
+                      final simpleMode = ref.watch(simpleModeProvider);
+                      final plan = ref.watch(appPersonalizationPlanProvider);
+                      return Column(
+                        children: [
+                          if (plan.recommendSimpleMode && !simpleMode)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
+                              child: Container(
+                                key: const ValueKey(
+                                  'settings-simple-mode-suggestion',
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: tokens.cardTint,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: tokens.line),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        strings.simpleModeSuggestionLabel,
+                                        style: TextStyle(
+                                          fontSize: 13.0,
+                                          fontWeight: FontWeight.w600,
+                                          color: tokens.ink,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    MindButton(
+                                      text: strings.turnOnSimpleModeBtn,
+                                      variant: MindButtonVariant.soft,
+                                      onPressed: () {
+                                        ref
+                                            .read(simpleModeProvider.notifier)
+                                            .setSimpleMode(true);
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          _buildSwitchRow(
+                            tokens: tokens,
+                            switchKey: const ValueKey(
+                              'settings-simple-mode-switch',
+                            ),
+                            icon: CupertinoIcons.rectangle_3_offgrid,
+                            title: strings.simpleModeForPatientLabel,
+                            subtitle: strings.simpleModeForPatientHint,
+                            value: simpleMode,
+                            onChanged: (val) => ref
+                                .read(simpleModeProvider.notifier)
+                                .setSimpleMode(val),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                   Divider(
                     height: MindTokens.hairline,
@@ -1230,6 +1304,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _buildSwitchRow({
     required MindTokens tokens,
+    Key? switchKey,
     required IconData icon,
     required String title,
     required String subtitle,
@@ -1279,6 +1354,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(width: 8),
           MindSwitch(
+            key: switchKey,
             value: value,
             semanticLabel: title,
             onChanged: onChanged,

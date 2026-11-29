@@ -5769,6 +5769,20 @@ class AppStrings {
             ? 'Facile à lire à tout moment.'
             : 'Easy to read at any distance.');
 
+  // --- Phase 5: Simple Mode (Dual-Density Apple Mode) ---
+  String get simpleModeSuggestionLabel => isArabic
+      ? 'تفضل شاشة أوضح وأزرار أكبر؟'
+      : (isFrench
+            ? 'Préférez-vous des boutons plus grands ?'
+            : 'Prefer bigger buttons & fewer tabs?');
+
+  String get turnOnSimpleModeBtn =>
+      isArabic ? 'تفعيل' : (isFrench ? 'Activer' : 'Turn on');
+
+  String get simpleModeCrisisBtn => isArabic
+      ? 'مساعدة وأرقام الطوارئ'
+      : (isFrench ? 'Aide & numéros d’urgence' : 'Help & crisis lines');
+
   String get toolboxAndBodyNotesLabel => isArabic
       ? 'أدوات الهدوء والجسم'
       : (isFrench ? 'Outils de calme et corps' : 'Calm & body tools');

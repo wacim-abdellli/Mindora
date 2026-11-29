@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../localization/app_strings.dart';
+import '../theme/display_comfort_controller.dart';
 import '../theme/lab_theme.dart';
 import '../theme/mind_motion.dart';
 import '../theme/mind_tokens.dart';
@@ -32,38 +33,50 @@ class ScaffoldWithNavBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final strings = ref.watch(appStringsProvider);
-    final currentIndex = navigationShell.currentIndex;
+    final simpleMode = ref.watch(simpleModeProvider);
+    final currentBranch = navigationShell.currentIndex;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final width = MediaQuery.sizeOf(context).width;
     final isExpanded = MindBreakpoints.isExpanded(width);
 
-    final tabs = [
+    final allTabs = [
       (
+        branchIndex: 0,
         icon: CupertinoIcons.sun_max,
         activeIcon: CupertinoIcons.sun_max_fill,
         label: strings.navToday,
       ),
       (
+        branchIndex: 1,
         icon: CupertinoIcons.calendar,
         activeIcon: CupertinoIcons.calendar_today,
         label: strings.navMyDays,
       ),
       (
+        branchIndex: 2,
         icon: CupertinoIcons.chat_bubble,
         activeIcon: CupertinoIcons.chat_bubble_fill,
         label: strings.navTalk,
       ),
       (
+        branchIndex: 3,
         icon: CupertinoIcons.chart_bar,
         activeIcon: CupertinoIcons.chart_bar_fill,
         label: strings.navPatterns,
       ),
       (
+        branchIndex: 4,
         icon: CupertinoIcons.person,
         activeIcon: CupertinoIcons.person_fill,
         label: strings.navMe,
       ),
     ];
+
+    final tabs = simpleMode
+        ? [allTabs[0], allTabs[1], allTabs[4]]
+        : allTabs;
+    final matchedIdx = tabs.indexWhere((t) => t.branchIndex == currentBranch);
+    final selectedTabIndex = matchedIdx >= 0 ? matchedIdx : 0;
 
     if (isExpanded) {
       return Scaffold(
@@ -81,8 +94,9 @@ class ScaffoldWithNavBar extends ConsumerWidget {
                       child: IntrinsicHeight(
                         child: NavigationRail(
                           key: const ValueKey<String>('patient-nav-rail'),
-                          selectedIndex: currentIndex,
-                          onDestinationSelected: _onTap,
+                          selectedIndex: selectedTabIndex,
+                          onDestinationSelected: (idx) =>
+                              _onTap(tabs[idx].branchIndex),
                           extended: width >= 1140,
                           backgroundColor: tokens.surface,
                           indicatorColor: tokens.navCapsuleFill,
@@ -179,13 +193,14 @@ class ScaffoldWithNavBar extends ConsumerWidget {
                       children: [
                         for (var i = 0; i < tabs.length; i++)
                           _buildNavItem(
-                            index: i,
-                            currentIndex: currentIndex,
+                            index: tabs[i].branchIndex,
+                            currentIndex: currentBranch,
                             icon: tabs[i].icon,
                             activeIcon: tabs[i].activeIcon,
                             label: tabs[i].label,
                             tokens: tokens,
                             reduceMotion: reduceMotion,
+                            minHeight: simpleMode ? 60 : 54,
                           ),
                       ],
                     ),
@@ -207,6 +222,7 @@ class ScaffoldWithNavBar extends ConsumerWidget {
     required String label,
     required MindTokens tokens,
     required bool reduceMotion,
+    double minHeight = 54,
   }) {
     final isSelected = index == currentIndex;
     final duration = reduceMotion ? Duration.zero : MindMotion.fast;
@@ -221,7 +237,7 @@ class ScaffoldWithNavBar extends ConsumerWidget {
             behavior: HitTestBehavior.opaque,
             onTap: () => _onTap(index),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 54),
+              constraints: BoxConstraints(minHeight: minHeight),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
                 child: Column(
