@@ -271,6 +271,18 @@ class MindTraceModel {
         'updatedAt': updatedAt.toIso8601String(),
       };
 
+  static int? _clampOptionalInt(dynamic raw, int min, int max) {
+    final value = (raw as num?)?.toInt();
+    if (value == null) return null;
+    return value.clamp(min, max).toInt();
+  }
+
+  static double? _clampOptionalSleepHours(dynamic raw) {
+    final value = (raw as num?)?.toDouble();
+    if (value == null || value.isNaN || value.isInfinite) return null;
+    return value.clamp(0.0, 24.0).toDouble();
+  }
+
   factory MindTraceModel.fromJson(Map<String, dynamic> json) {
     return MindTraceModel(
       id: json['id'] as String? ?? '',
@@ -281,17 +293,20 @@ class MindTraceModel {
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      moodIntensity: (json['moodIntensity'] as num?)?.toInt() ?? 5,
-      energyLevel: (json['energyLevel'] as num?)?.toInt(),
-      anxietyLevel: (json['anxietyLevel'] as num?)?.toInt(),
-      sleepHours: (json['sleepHours'] as num?)?.toDouble(),
-      sleepQuality: (json['sleepQuality'] as num?)?.toInt(),
-      concentrationLevel: (json['concentrationLevel'] as num?)?.toInt(),
-      mentalClarity: (json['mentalClarity'] as num?)?.toInt(),
-      physicalTension: (json['physicalTension'] as num?)?.toInt(),
-      racingThoughts: (json['racingThoughts'] as num?)?.toInt(),
-      intrusiveThoughts: (json['intrusiveThoughts'] as num?)?.toInt(),
-      emotionalDisconnection: (json['emotionalDisconnection'] as num?)?.toInt(),
+      moodIntensity: ((json['moodIntensity'] as num?)?.toInt() ?? 5)
+          .clamp(0, 10)
+          .toInt(),
+      energyLevel: _clampOptionalInt(json['energyLevel'], 0, 10),
+      anxietyLevel: _clampOptionalInt(json['anxietyLevel'], 0, 10),
+      sleepHours: _clampOptionalSleepHours(json['sleepHours']),
+      sleepQuality: _clampOptionalInt(json['sleepQuality'], 1, 5),
+      concentrationLevel: _clampOptionalInt(json['concentrationLevel'], 0, 10),
+      mentalClarity: _clampOptionalInt(json['mentalClarity'], 0, 10),
+      physicalTension: _clampOptionalInt(json['physicalTension'], 0, 10),
+      racingThoughts: _clampOptionalInt(json['racingThoughts'], 0, 10),
+      intrusiveThoughts: _clampOptionalInt(json['intrusiveThoughts'], 0, 10),
+      emotionalDisconnection:
+          _clampOptionalInt(json['emotionalDisconnection'], 0, 10),
       symptomsAndExperiences: json['symptomsAndExperiences'] as String?,
       situation: json['situation'] as String?,
       behavioralResponse: json['behavioralResponse'] as String?,

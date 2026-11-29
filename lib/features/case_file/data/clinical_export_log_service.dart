@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/diagnostics/app_diagnostics.dart';
 import '../../../core/security/encrypted_storage_helper.dart';
 import '../../../core/security/secure_key_manager.dart';
 import '../domain/clinical_export_record.dart';
@@ -21,7 +22,7 @@ class ClinicalExportLogService {
   Future<List<ClinicalExportRecord>> getRecords() async {
     final prefs = await SharedPreferences.getInstance();
     final cipher = await _keyManager.getCipherForUser('clinical_exports');
-    final raw = await EncryptedStorageHelper.readAndMigrate(
+    final raw = await EncryptedStorageHelper.readAndMigrateRecoverable(
       prefs: prefs,
       key: _prefKey,
       cipher: cipher,
@@ -30,13 +31,23 @@ class ClinicalExportLogService {
 
     try {
       final decoded = jsonDecode(raw) as List<dynamic>;
-      final list = decoded
-          .whereType<Map<String, dynamic>>()
-          .map((item) => ClinicalExportRecord.fromJson(item))
-          .toList();
+      final list = <ClinicalExportRecord>[];
+      for (final item in decoded.whereType<Map<String, dynamic>>()) {
+        try {
+          list.add(ClinicalExportRecord.fromJson(item));
+        } catch (e) {
+          AppDiagnostics.recordWarning('clinical_export_item_parse', e);
+        }
+      }
       list.sort((a, b) => b.exportedAt.compareTo(a.exportedAt));
       return list;
-    } catch (_) {
+    } catch (e) {
+      await EncryptedStorageHelper.snapshotCorruptRaw(
+        prefs: prefs,
+        key: _prefKey,
+        rawJson: raw,
+        reason: e,
+      );
       return [];
     }
   }

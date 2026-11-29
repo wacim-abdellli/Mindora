@@ -13,6 +13,7 @@ import '../../../app/router/app_router.dart';
 import '../../../app/theme/lab_theme.dart';
 import '../../../app/theme/mind_tokens.dart';
 import '../../../app/theme/theme_controller.dart';
+import '../../../core/diagnostics/app_diagnostics.dart';
 import '../../../core/safety/crisis_keywords.dart';
 import '../../../core/safety/safety_interceptor.dart';
 import '../../../core/safety/support_button.dart';
@@ -154,7 +155,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         }),
         cipher: cipher,
       );
-    } catch (_) {}
+    } catch (e) {
+      AppDiagnostics.recordWarning('last_checkin_cache_write', e);
+    }
 
     if (mounted) {
       showMindToast(context, strings.checkInSavedSnackbar);

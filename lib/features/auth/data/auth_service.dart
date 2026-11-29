@@ -1,7 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -116,6 +119,41 @@ class AuthService {
     final saltB64 = base64Url.encode(salt);
     final keyB64 = base64Url.encode(derivedKey);
     return '$kPbkdf2Prefix\$$iterations\$$saltB64\$$keyB64';
+  }
+
+  static bool get _useSynchronousPbkdf2 {
+    if (kIsWeb) return true;
+    try {
+      return Platform.environment.containsKey('FLUTTER_TEST');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Offloads PBKDF2-HMAC-SHA256 hashing to a background isolate so UI frames
+  /// never freeze on slower mobile devices during onboarding or PIN setup.
+  static Future<String> hashPasswordAsync(
+    String password, {
+    int iterations = kPbkdf2Iterations,
+  }) async {
+    if (_useSynchronousPbkdf2) {
+      return hashPassword(password, iterations: iterations);
+    }
+    return Isolate.run(() => hashPassword(password, iterations: iterations));
+  }
+
+  /// Background-isolate variant of [verifyPasswordWithMigration].
+  static Future<({bool isValid, bool needsRehash})>
+      verifyPasswordWithMigrationAsync(
+    String password,
+    String storedRecord,
+  ) async {
+    if (_useSynchronousPbkdf2) {
+      return verifyPasswordWithMigration(password, storedRecord);
+    }
+    return Isolate.run(
+      () => verifyPasswordWithMigration(password, storedRecord),
+    );
   }
 
   /// Verifies a password against a stored record with support for:

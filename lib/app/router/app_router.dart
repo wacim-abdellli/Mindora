@@ -8,6 +8,7 @@ import '../../features/clinician/data/clinician_auth_service.dart';
 import '../../features/clinician/presentation/clinician_auth_screen.dart';
 import '../../features/clinician/presentation/clinician_patient_detail_screen.dart';
 import '../../features/clinician/presentation/clinician_shell_screen.dart';
+import '../../core/diagnostics/app_diagnostics.dart';
 import '../../features/auth/domain/auth_user.dart';
 import '../../features/auth/presentation/auth_screen.dart';
 import '../../features/auth/presentation/clinic_welcome_screen.dart';
@@ -114,7 +115,9 @@ class AppRouter {
       bool isClinicUser = false;
       try {
         isClinicUser = AuthUser.fromJson(rawUser).isClinicAccount;
-      } catch (_) {}
+      } catch (e) {
+        AppDiagnostics.recordWarning('router_user_decode', e);
+      }
       final target = isClinicUser ? clinicWelcome : onboarding;
       if (matchedLocation != target && !isGoingToAuth) {
         return target;

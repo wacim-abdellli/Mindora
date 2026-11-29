@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/diagnostics/app_diagnostics.dart';
 import '../../../core/security/encrypted_storage_helper.dart';
 import '../../../core/security/local_data_cipher.dart';
 import '../../../core/security/secure_key_manager.dart';
@@ -31,6 +32,8 @@ class BackupOperationResult {
     this.tracesCount = 0,
     this.sessionsCount = 0,
     this.memoriesCount = 0,
+    this.skippedCount = 0,
+    this.warnings = const [],
     this.timestamp,
     this.rawJson,
   });
@@ -40,6 +43,8 @@ class BackupOperationResult {
   final int tracesCount;
   final int sessionsCount;
   final int memoriesCount;
+  final int skippedCount;
+  final List<String> warnings;
   final DateTime? timestamp;
   final String? rawJson;
 
@@ -212,6 +217,8 @@ class UnifiedBackupService {
       int restoredTraces = 0;
       int restoredSessions = 0;
       int restoredMemories = 0;
+      int skippedCount = 0;
+      final warnings = <String>[];
 
       // 1. Restore Mind Traces (deduplicated by ID)
       if (data['traces'] is List) {
@@ -227,7 +234,11 @@ class UnifiedBackupService {
               await traceRepo.saveTrace(trace);
               restoredTraces++;
             }
-          } catch (_) {}
+          } catch (e) {
+            skippedCount++;
+            warnings.add('Skipped 1 damaged check-in record.');
+            AppDiagnostics.recordWarning('backup_restore_trace', e);
+          }
         }
         _ref.invalidate(mindTraceControllerProvider);
       }
@@ -246,7 +257,11 @@ class UnifiedBackupService {
               await caseRepo.saveCase(caseModel);
               restoredSessions++;
             }
-          } catch (_) {}
+          } catch (e) {
+            skippedCount++;
+            warnings.add('Skipped 1 damaged conversation record.');
+            AppDiagnostics.recordWarning('backup_restore_case', e);
+          }
         }
         _ref.invalidate(savedCasesProvider);
         _ref.invalidate(activeCaseControllerProvider);
@@ -266,7 +281,11 @@ class UnifiedBackupService {
               await memoryRepo.saveMemory(memory);
               restoredMemories++;
             }
-          } catch (_) {}
+          } catch (e) {
+            skippedCount++;
+            warnings.add('Skipped 1 damaged memory entry.');
+            AppDiagnostics.recordWarning('backup_restore_memory', e);
+          }
         }
         _ref.invalidate(journalMemoryControllerProvider);
       }
@@ -280,7 +299,11 @@ class UnifiedBackupService {
           );
           await profileRepo.saveProfile(profile);
           _ref.invalidate(profileControllerProvider);
-        } catch (_) {}
+        } catch (e) {
+          skippedCount++;
+          warnings.add('Skipped damaged profile section.');
+          AppDiagnostics.recordWarning('backup_restore_profile', e);
+        }
       }
 
       // 5. Restore Journey state if present
@@ -293,7 +316,11 @@ class UnifiedBackupService {
           );
           await journeyRepo.saveJourneyState(journey);
           _ref.invalidate(journeyControllerProvider);
-        } catch (_) {}
+        } catch (e) {
+          skippedCount++;
+          warnings.add('Skipped damaged journey progress section.');
+          AppDiagnostics.recordWarning('backup_restore_journey', e);
+        }
       }
 
       // 6. Restore Symptom reports & Custom symptoms if present
@@ -304,7 +331,11 @@ class UnifiedBackupService {
         for (final item in rawCustom) {
           try {
             await symptomRepo.saveCustomSymptom(SymptomEntry.fromJson(item));
-          } catch (_) {}
+          } catch (e) {
+            skippedCount++;
+            warnings.add('Skipped 1 damaged symptom definition.');
+            AppDiagnostics.recordWarning('backup_restore_custom_symptom', e);
+          }
         }
       }
       if (data['symptomReports'] is List) {
@@ -319,21 +350,32 @@ class UnifiedBackupService {
             if (!existingIds.contains(report.id)) {
               await symptomRepo.saveReport(report);
             }
-          } catch (_) {}
+          } catch (e) {
+            skippedCount++;
+            warnings.add('Skipped 1 damaged symptom log.');
+            AppDiagnostics.recordWarning('backup_restore_symptom_report', e);
+          }
         }
         _ref.invalidate(symptomReportsControllerProvider);
         _ref.invalidate(symptomListControllerProvider);
       }
 
+      final summaryMessage = skippedCount == 0
+          ? 'Data successfully restored and verified.'
+          : 'Restored data with $skippedCount skipped damaged item(s).';
+
       return BackupOperationResult(
         success: true,
-        message: 'Data successfully restored and verified.',
+        message: summaryMessage,
         tracesCount: restoredTraces,
         sessionsCount: restoredSessions,
         memoriesCount: restoredMemories,
+        skippedCount: skippedCount,
+        warnings: warnings,
         timestamp: DateTime.now(),
       );
     } catch (e) {
+      AppDiagnostics.recordWarning('backup_restore_outer', e);
       return BackupOperationResult(
         success: false,
         message: 'Restoration failed: $e',
@@ -349,7 +391,7 @@ class UnifiedBackupService {
     final keyManager = _ref.read(secureKeyManagerProvider);
     final cipher = await keyManager.getCipherForUser(userId);
 
-    return await EncryptedStorageHelper.readAndMigrate(
+    return await EncryptedStorageHelper.readAndMigrateRecoverable(
       prefs: prefs,
       key: prefLastBackupJson,
       cipher: cipher,

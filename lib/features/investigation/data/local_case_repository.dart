@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/diagnostics/app_diagnostics.dart';
 import '../../../core/security/encrypted_storage_helper.dart';
 import '../../../core/security/secure_key_manager.dart';
 import '../domain/case_model.dart';
@@ -43,7 +44,7 @@ class LocalCaseRepository implements CaseRepository {
     final prefs = await SharedPreferences.getInstance();
     final cipher = await _keyManager.getCipherForUser(userId);
 
-    String? rawJson = await EncryptedStorageHelper.readAndMigrate(
+    String? rawJson = await EncryptedStorageHelper.readAndMigrateRecoverable(
       prefs: prefs,
       key: _storageKey,
       cipher: cipher,
@@ -54,7 +55,7 @@ class LocalCaseRepository implements CaseRepository {
         _storageKey != _legacyKeyCases &&
         (userId == null || userId == 'local_user')) {
       final legacyCipher = await _keyManager.getCipherForUser(null);
-      rawJson = await EncryptedStorageHelper.readAndMigrate(
+      rawJson = await EncryptedStorageHelper.readAndMigrateRecoverable(
         prefs: prefs,
         key: _legacyKeyCases,
         cipher: legacyCipher,
@@ -63,15 +64,48 @@ class LocalCaseRepository implements CaseRepository {
 
     if (rawJson != null && rawJson.isNotEmpty) {
       try {
-        final decoded = jsonDecode(rawJson) as List<dynamic>;
-        for (final item in decoded) {
-          if (item is Map<String, dynamic>) {
-            final model = CaseModel.fromJson(item);
-            cache[model.id] = model;
+        final decoded = jsonDecode(rawJson);
+        if (decoded is! List) {
+          await EncryptedStorageHelper.snapshotCorruptRaw(
+            prefs: prefs,
+            key: _storageKey,
+            rawJson: rawJson,
+          );
+        } else {
+          var skippedBad = false;
+          for (final item in decoded) {
+            try {
+              if (item is Map<String, dynamic>) {
+                final model = CaseModel.fromJson(item);
+                cache[model.id] = model;
+              } else if (item is Map) {
+                final model = CaseModel.fromJson(
+                  Map<String, dynamic>.from(item),
+                );
+                cache[model.id] = model;
+              } else {
+                skippedBad = true;
+              }
+            } catch (e) {
+              skippedBad = true;
+              AppDiagnostics.recordWarning('case_item_parse', e);
+            }
+          }
+          if (skippedBad) {
+            await EncryptedStorageHelper.snapshotCorruptRaw(
+              prefs: prefs,
+              key: _storageKey,
+              rawJson: rawJson,
+            );
           }
         }
-      } catch (_) {
-        // Fallback to empty cache on corrupted data
+      } catch (e) {
+        await EncryptedStorageHelper.snapshotCorruptRaw(
+          prefs: prefs,
+          key: _storageKey,
+          rawJson: rawJson,
+          reason: e,
+        );
       }
     }
     _cache = cache;
@@ -84,7 +118,7 @@ class LocalCaseRepository implements CaseRepository {
     final prefs = await SharedPreferences.getInstance();
     final cipher = await _keyManager.getCipherForUser(userId);
     final list = _cache!.values.map((c) => c.toJson()).toList();
-    await EncryptedStorageHelper.writeEncrypted(
+    await EncryptedStorageHelper.writeEncryptedSafe(
       prefs: prefs,
       key: _storageKey,
       plaintext: jsonEncode(list),

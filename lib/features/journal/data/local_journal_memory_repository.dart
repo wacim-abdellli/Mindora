@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/diagnostics/app_diagnostics.dart';
 import '../../../core/security/encrypted_storage_helper.dart';
 import '../../../core/security/secure_key_manager.dart';
 import '../domain/journal_memory_model.dart';
@@ -54,7 +55,7 @@ class LocalJournalMemoryRepository implements JournalMemoryRepository {
     final prefs = await SharedPreferences.getInstance();
     final cipher = await _keyManager.getCipherForUser(userId);
 
-    var raw = await EncryptedStorageHelper.readAndMigrate(
+    var raw = await EncryptedStorageHelper.readAndMigrateRecoverable(
       prefs: prefs,
       key: _storageKey,
       cipher: cipher,
@@ -62,7 +63,7 @@ class LocalJournalMemoryRepository implements JournalMemoryRepository {
 
     if ((raw == null || raw.isEmpty) && _storageKey != _legacyKey && (userId == null || userId == 'local_user')) {
       final legacyCipher = await _keyManager.getCipherForUser(null);
-      raw = await EncryptedStorageHelper.readAndMigrate(
+      raw = await EncryptedStorageHelper.readAndMigrateRecoverable(
         prefs: prefs,
         key: _legacyKey,
         cipher: legacyCipher,
@@ -73,13 +74,33 @@ class LocalJournalMemoryRepository implements JournalMemoryRepository {
 
     try {
       final decoded = jsonDecode(raw) as List<dynamic>;
-      final list = decoded
-          .map((item) => JournalMemoryModel.fromJson(item as Map<String, dynamic>))
-          .toList();
+      final list = <JournalMemoryModel>[];
+      var skippedBad = false;
+      for (final item in decoded) {
+        try {
+          list.add(JournalMemoryModel.fromJson(item as Map<String, dynamic>));
+        } catch (e) {
+          skippedBad = true;
+          AppDiagnostics.recordWarning('journal_memory_item_parse', e);
+        }
+      }
+      if (skippedBad) {
+        await EncryptedStorageHelper.snapshotCorruptRaw(
+          prefs: prefs,
+          key: _storageKey,
+          rawJson: raw,
+        );
+      }
       // Sort newest observations first
       list.sort((a, b) => b.lastObservedDate.compareTo(a.lastObservedDate));
       return list;
-    } catch (_) {
+    } catch (e) {
+      await EncryptedStorageHelper.snapshotCorruptRaw(
+        prefs: prefs,
+        key: _storageKey,
+        rawJson: raw,
+        reason: e,
+      );
       return [];
     }
   }
@@ -128,7 +149,7 @@ class LocalJournalMemoryRepository implements JournalMemoryRepository {
     final prefs = await SharedPreferences.getInstance();
     final cipher = await _keyManager.getCipherForUser(userId);
 
-    final raw = await EncryptedStorageHelper.readAndMigrate(
+    final raw = await EncryptedStorageHelper.readAndMigrateRecoverable(
       prefs: prefs,
       key: _suppressedKey,
       cipher: cipher,
@@ -138,7 +159,9 @@ class LocalJournalMemoryRepository implements JournalMemoryRepository {
       try {
         final decoded = jsonDecode(raw) as List<dynamic>;
         return decoded.map((e) => e.toString()).toSet();
-      } catch (_) {}
+      } catch (e) {
+        AppDiagnostics.recordWarning('suppressed_keys_parse', e);
+      }
     }
 
     // Fallback to legacy string list if present
@@ -152,7 +175,7 @@ class LocalJournalMemoryRepository implements JournalMemoryRepository {
     final cipher = await _keyManager.getCipherForUser(userId);
     final current = await getSuppressedKeys();
     current.add(dedupKey);
-    await EncryptedStorageHelper.writeEncrypted(
+    await EncryptedStorageHelper.writeEncryptedSafe(
       prefs: prefs,
       key: _suppressedKey,
       plaintext: jsonEncode(current.toList()),
@@ -173,7 +196,7 @@ class LocalJournalMemoryRepository implements JournalMemoryRepository {
     final prefs = await SharedPreferences.getInstance();
     final cipher = await _keyManager.getCipherForUser(userId);
     final raw = jsonEncode(memories.map((m) => m.toJson()).toList());
-    await EncryptedStorageHelper.writeEncrypted(
+    await EncryptedStorageHelper.writeEncryptedSafe(
       prefs: prefs,
       key: _storageKey,
       plaintext: raw,

@@ -20,6 +20,7 @@ enum ClinicAccountStatus {
 /// Specific clinic authentication and synchronization failure codes.
 enum ClinicAuthErrorCode {
   invalidCredentials,
+  tooManyAttempts,
   accountPaused,
   inviteExpired,
   inviteAlreadyUsed,

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/diagnostics/app_diagnostics.dart';
 import '../../../core/security/encrypted_storage_helper.dart';
 import '../../../core/security/local_data_cipher.dart';
 import '../../../core/security/secure_key_manager.dart';
@@ -58,7 +59,7 @@ class LocalSymptomRepository {
   Future<List<SymptomEntry>> getCustomSymptoms() async {
     final prefs = await SharedPreferences.getInstance();
     final cipher = await _getCipher();
-    var raw = await EncryptedStorageHelper.readAndMigrate(
+    var raw = await EncryptedStorageHelper.readAndMigrateRecoverable(
       prefs: prefs,
       key: _customSymptomsKey,
       cipher: cipher,
@@ -69,7 +70,7 @@ class LocalSymptomRepository {
         _customSymptomsKey != _legacyCustomSymptomsKey &&
         (userId == null || userId == 'local_user')) {
       final legacyCipher = await _keyManager.getCipherForUser(null);
-      raw = await EncryptedStorageHelper.readAndMigrate(
+      raw = await EncryptedStorageHelper.readAndMigrateRecoverable(
         prefs: prefs,
         key: _legacyCustomSymptomsKey,
         cipher: legacyCipher,
@@ -80,10 +81,22 @@ class LocalSymptomRepository {
 
     try {
       final List<dynamic> list = jsonDecode(raw) as List<dynamic>;
-      return list
-          .map((item) => SymptomEntry.fromJson(item as Map<String, dynamic>))
-          .toList();
-    } catch (_) {
+      final entries = <SymptomEntry>[];
+      for (final item in list) {
+        try {
+          entries.add(SymptomEntry.fromJson(item as Map<String, dynamic>));
+        } catch (e) {
+          AppDiagnostics.recordWarning('custom_symptom_item_parse', e);
+        }
+      }
+      return entries;
+    } catch (e) {
+      await EncryptedStorageHelper.snapshotCorruptRaw(
+        prefs: prefs,
+        key: _customSymptomsKey,
+        rawJson: raw,
+        reason: e,
+      );
       return [];
     }
   }
@@ -128,7 +141,7 @@ class LocalSymptomRepository {
   Future<List<SymptomReport>> getAllReports() async {
     final prefs = await SharedPreferences.getInstance();
     final cipher = await _getCipher();
-    var raw = await EncryptedStorageHelper.readAndMigrate(
+    var raw = await EncryptedStorageHelper.readAndMigrateRecoverable(
       prefs: prefs,
       key: _reportsKey,
       cipher: cipher,
@@ -139,7 +152,7 @@ class LocalSymptomRepository {
         _reportsKey != _legacyReportsKey &&
         (userId == null || userId == 'local_user')) {
       final legacyCipher = await _keyManager.getCipherForUser(null);
-      raw = await EncryptedStorageHelper.readAndMigrate(
+      raw = await EncryptedStorageHelper.readAndMigrateRecoverable(
         prefs: prefs,
         key: _legacyReportsKey,
         cipher: legacyCipher,
@@ -150,12 +163,32 @@ class LocalSymptomRepository {
 
     try {
       final List<dynamic> list = jsonDecode(raw) as List<dynamic>;
-      final reports = list
-          .map((item) => SymptomReport.fromJson(item as Map<String, dynamic>))
-          .toList();
+      final reports = <SymptomReport>[];
+      var skippedBad = false;
+      for (final item in list) {
+        try {
+          reports.add(SymptomReport.fromJson(item as Map<String, dynamic>));
+        } catch (e) {
+          skippedBad = true;
+          AppDiagnostics.recordWarning('symptom_report_item_parse', e);
+        }
+      }
+      if (skippedBad) {
+        await EncryptedStorageHelper.snapshotCorruptRaw(
+          prefs: prefs,
+          key: _reportsKey,
+          rawJson: raw,
+        );
+      }
       reports.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       return reports;
-    } catch (_) {
+    } catch (e) {
+      await EncryptedStorageHelper.snapshotCorruptRaw(
+        prefs: prefs,
+        key: _reportsKey,
+        rawJson: raw,
+        reason: e,
+      );
       return [];
     }
   }

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../diagnostics/app_diagnostics.dart';
 import 'local_data_cipher.dart';
 
 /// Central Secure Key and Platform Storage Coordinator.
@@ -33,6 +34,9 @@ class SecureKeyManager {
 
   static final Map<String, String> _memoryFallbackStore = {};
   static List<int>? _staticMasterKey;
+  static bool _hardwarePersistenceDegraded = false;
+
+  bool get isHardwarePersistenceDegraded => _hardwarePersistenceDegraded;
 
   static bool get _isTestEnvironment {
     if (kIsWeb) return false;
@@ -48,6 +52,7 @@ class SecureKeyManager {
   @visibleForTesting
   static void resetStaticCache() {
     _staticMasterKey = null;
+    _hardwarePersistenceDegraded = false;
     _memoryFallbackStore.clear();
   }
 
@@ -61,7 +66,9 @@ class SecureKeyManager {
         _memoryFallbackStore[key] = val;
         return val;
       }
-    } catch (_) {}
+    } catch (e) {
+      AppDiagnostics.recordWarning('secure_storage_read:$key', e);
+    }
     return _memoryFallbackStore[key];
   }
 
@@ -70,7 +77,18 @@ class SecureKeyManager {
     if (_isTestEnvironment) return;
     try {
       await _storage.write(key: key, value: value);
-    } catch (_) {}
+      _hardwarePersistenceDegraded = false;
+    } catch (e) {
+      AppDiagnostics.recordWarning('secure_storage_write_retry:$key', e);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      try {
+        await _storage.write(key: key, value: value);
+        _hardwarePersistenceDegraded = false;
+      } catch (retryError, stack) {
+        _hardwarePersistenceDegraded = true;
+        AppDiagnostics.recordError('secure_storage_write:$key', retryError, stack);
+      }
+    }
   }
 
   Future<void> _deleteSecure(String key) async {
@@ -78,7 +96,9 @@ class SecureKeyManager {
     if (_isTestEnvironment) return;
     try {
       await _storage.delete(key: key);
-    } catch (_) {}
+    } catch (e) {
+      AppDiagnostics.recordWarning('secure_storage_delete:$key', e);
+    }
   }
 
   /// Retrieves or initializes the 256-bit Master Encryption Key from platform secure storage.
@@ -154,7 +174,9 @@ class SecureKeyManager {
       if (secureKey != null && secureKey.trim().isNotEmpty) {
         return secureKey.trim();
       }
-    } catch (_) {}
+    } catch (e) {
+      AppDiagnostics.recordWarning('gemini_key_read', e);
+    }
 
     // Check legacy SharedPreferences slot for backward-compatibility
     final prefs = await SharedPreferences.getInstance();
@@ -163,7 +185,9 @@ class SecureKeyManager {
       try {
         await _writeSecure(keySecureGeminiApi, legacyKey);
         await prefs.remove(legacyPrefGeminiKey); // Purge plaintext copy
-      } catch (_) {}
+      } catch (e) {
+        AppDiagnostics.recordWarning('gemini_key_migrate', e);
+      }
       return legacyKey;
     }
 
@@ -198,7 +222,9 @@ class SecureKeyManager {
       if (secureKey != null && secureKey.trim().isNotEmpty) {
         return secureKey.trim();
       }
-    } catch (_) {}
+    } catch (e) {
+      AppDiagnostics.recordWarning('groq_key_read', e);
+    }
     return '';
   }
 
@@ -221,11 +247,14 @@ class SecureKeyManager {
   Future<void> wipeAllKeys() async {
     _cachedMasterKey = null;
     _staticMasterKey = null;
+    _hardwarePersistenceDegraded = false;
     _memoryFallbackStore.clear();
     if (_isTestEnvironment) return;
     try {
       await _storage.deleteAll();
-    } catch (_) {}
+    } catch (e) {
+      AppDiagnostics.recordWarning('secure_storage_wipe', e);
+    }
   }
 }
 

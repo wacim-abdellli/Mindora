@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../diagnostics/app_diagnostics.dart';
 import 'local_data_cipher.dart';
 
 /// Coordinator for transparent encryption at rest and safe legacy plaintext migration.
@@ -52,6 +53,44 @@ class EncryptedStorageHelper {
     await prefs.setString(key, encrypted);
   }
 
+  /// Preserves any existing encrypted payload under `${key}_bak_v1` before
+  /// replacing [key] with [plaintext], so failed migrations or partial writes
+  /// never erase the prior known-good record.
+  static Future<void> writeEncryptedSafe({
+    required SharedPreferences prefs,
+    required String key,
+    required String plaintext,
+    required LocalDataCipher cipher,
+  }) async {
+    final existing = prefs.getString(key);
+    if (existing != null && existing.isNotEmpty) {
+      await prefs.setString('${key}_bak_v1', existing);
+    }
+    await writeEncrypted(
+      prefs: prefs,
+      key: key,
+      plaintext: plaintext,
+      cipher: cipher,
+    );
+  }
+
+  /// Quarantines malformed JSON under `${key}_corrupt_snapshot_v1` without
+  /// overwriting user storage, allowing forensics recovery if needed.
+  static Future<void> snapshotCorruptRaw({
+    required SharedPreferences prefs,
+    required String key,
+    required String rawJson,
+    Object? reason,
+  }) async {
+    if (rawJson.isNotEmpty) {
+      await prefs.setString('${key}_corrupt_snapshot_v1', rawJson);
+    }
+    AppDiagnostics.recordStorageRecovery(
+      key,
+      reason ?? const FormatException('Malformed JSON payload'),
+    );
+  }
+
   /// Reads via [readAndMigrate] and recovers cleanly if platform keystore rotation
   /// (`resetOnError: true`) rendered an earlier ciphertext unreadable.
   ///
@@ -68,6 +107,7 @@ class EncryptedStorageHelper {
       debugPrint(
         'EncryptedStorageHelper: quarantined undecryptable key "$key": $e',
       );
+      AppDiagnostics.recordStorageRecovery(key, e);
       final stale = prefs.getString(key);
       if (stale != null && stale.isNotEmpty) {
         await prefs.setString('${key}_orphaned_v1', stale);

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/locale_controller.dart';
+import '../../../core/diagnostics/app_diagnostics.dart';
 import '../../../core/security/secure_key_manager.dart';
 import '../../auth/controllers/auth_controller.dart';
 import '../../clinic_sync/controllers/clinic_sync_providers.dart';
@@ -79,7 +80,11 @@ class MindTraceNotifier extends AsyncNotifier<List<MindTraceModel>> {
     unawaited(
       ref
           .read(clinicAutoSyncCoordinatorProvider)
-          .syncActivePatient(tracesOverride: fresh),
+          .syncActivePatient(tracesOverride: fresh)
+          .catchError((Object e) {
+        AppDiagnostics.recordWarning('trace_save_sync', e);
+        return null;
+      }),
     );
   }
 
@@ -92,7 +97,11 @@ class MindTraceNotifier extends AsyncNotifier<List<MindTraceModel>> {
     unawaited(
       ref
           .read(clinicAutoSyncCoordinatorProvider)
-          .syncActivePatient(tracesOverride: fresh),
+          .syncActivePatient(tracesOverride: fresh)
+          .catchError((Object e) {
+        AppDiagnostics.recordWarning('trace_update_sync', e);
+        return null;
+      }),
     );
   }
 
@@ -113,7 +122,11 @@ class MindTraceNotifier extends AsyncNotifier<List<MindTraceModel>> {
     unawaited(
       ref
           .read(clinicAutoSyncCoordinatorProvider)
-          .syncActivePatient(tracesOverride: fresh),
+          .syncActivePatient(tracesOverride: fresh)
+          .catchError((Object e) {
+        AppDiagnostics.recordWarning('trace_delete_sync', e);
+        return null;
+      }),
     );
   }
 

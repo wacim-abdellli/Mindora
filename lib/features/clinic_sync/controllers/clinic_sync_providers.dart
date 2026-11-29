@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/localization/locale_controller.dart';
 import '../../../app/theme/display_comfort_controller.dart';
 import '../../../app/theme/theme_controller.dart';
+import '../../../core/diagnostics/app_diagnostics.dart';
 import '../../../core/security/secure_key_manager.dart';
 import '../../auth/controllers/auth_controller.dart';
 import '../../auth/domain/auth_user.dart';
@@ -199,6 +201,36 @@ class ClinicAutoSyncCoordinator {
     }
   }
 
+  static String _pendingSyncKey(String patientId) =>
+      'mf_pending_clinic_sync_$patientId';
+
+  Future<void> markPendingSync(String patientId) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _pendingSyncKey(patientId),
+      DateTime.now().toIso8601String(),
+    );
+  }
+
+  Future<bool> hasPendingSync(String patientId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_pendingSyncKey(patientId));
+    return raw != null && raw.isNotEmpty;
+  }
+
+  Future<void> _clearPendingSync(String patientId) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_pendingSyncKey(patientId));
+  }
+
+  Future<void> retryPendingSyncIfNeeded({AuthUser? userOverride}) async {
+    final user = userOverride ?? _ref.read(authControllerProvider).user;
+    if (user == null || !user.isClinicAccount) return;
+    if (await hasPendingSync(user.id)) {
+      await syncActivePatient(userOverride: user);
+    }
+  }
+
   /// Syncs non-private patient data automatically to the assigned doctor.
   Future<ClinicianSyncPacket?> syncActivePatient({
     AuthUser? userOverride,
@@ -212,6 +244,7 @@ class ClinicAutoSyncCoordinator {
       return null;
     }
 
+    await markPendingSync(user.id);
     final statusNotifier = _ref.read(clinicSyncStatusProvider.notifier);
     statusNotifier.setSyncing();
 
@@ -247,18 +280,28 @@ class ClinicAutoSyncCoordinator {
             profile: profile,
           );
 
+      if (packet == null) {
+        if (_ref.mounted) {
+          statusNotifier.setSavedOffline();
+        }
+        return null;
+      }
+
       // Pull doctor updates (updated tracks or new focus plan)
       await pullInboxUpdates(userOverride: user);
+      await _clearPendingSync(user.id);
 
       if (!_ref.mounted) return packet;
-      statusNotifier.setSynced(packet?.generatedAt ?? DateTime.now());
+      statusNotifier.setSynced(packet.generatedAt);
       return packet;
     } on ClinicAuthException catch (e) {
+      AppDiagnostics.recordWarning('clinic_sync_auth', e);
       if (_ref.mounted) {
         statusNotifier.setError(e.message);
       }
       return null;
-    } catch (_) {
+    } catch (e) {
+      AppDiagnostics.recordWarning('clinic_sync_offline', e);
       if (_ref.mounted) {
         statusNotifier.setSavedOffline();
       }

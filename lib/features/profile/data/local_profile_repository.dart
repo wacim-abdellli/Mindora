@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/diagnostics/app_diagnostics.dart';
 import '../../../core/security/encrypted_storage_helper.dart';
 import '../../../core/security/secure_key_manager.dart';
 import '../domain/psychological_profile_model.dart';
@@ -32,7 +33,7 @@ class LocalProfileRepository implements ProfileRepository {
     final key = _getKey(userId);
     final cipher = await _keyManager.getCipherForUser(userId);
 
-    var raw = await EncryptedStorageHelper.readAndMigrate(
+    var raw = await EncryptedStorageHelper.readAndMigrateRecoverable(
       prefs: prefs,
       key: key,
       cipher: cipher,
@@ -41,7 +42,7 @@ class LocalProfileRepository implements ProfileRepository {
     // Fallback check to default profile if user-specific key is fresh
     if ((raw == null || raw.trim().isEmpty) && key != _defaultProfileKey) {
       final legacyCipher = await _keyManager.getCipherForUser(null);
-      final defaultRaw = await EncryptedStorageHelper.readAndMigrate(
+      final defaultRaw = await EncryptedStorageHelper.readAndMigrateRecoverable(
         prefs: prefs,
         key: _defaultProfileKey,
         cipher: legacyCipher,
@@ -51,7 +52,9 @@ class LocalProfileRepository implements ProfileRepository {
           final decoded = jsonDecode(defaultRaw) as Map<String, dynamic>;
           final model = PsychologicalProfileModel.fromJson(decoded);
           return model.copyWith(userId: userId);
-        } catch (_) {}
+        } catch (e) {
+          AppDiagnostics.recordWarning('profile_legacy_parse', e);
+        }
       }
     }
 
@@ -61,7 +64,13 @@ class LocalProfileRepository implements ProfileRepository {
     try {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
       return PsychologicalProfileModel.fromJson(decoded);
-    } catch (_) {
+    } catch (e) {
+      await EncryptedStorageHelper.snapshotCorruptRaw(
+        prefs: prefs,
+        key: key,
+        rawJson: raw,
+        reason: e,
+      );
       return PsychologicalProfileModel.empty(userId: userId ?? 'local_user');
     }
   }
@@ -79,7 +88,7 @@ class LocalProfileRepository implements ProfileRepository {
       userId: effectiveUser,
       updatedAt: DateTime.now(),
     );
-    await EncryptedStorageHelper.writeEncrypted(
+    await EncryptedStorageHelper.writeEncryptedSafe(
       prefs: prefs,
       key: key,
       plaintext: jsonEncode(updatedProfile.toJson()),

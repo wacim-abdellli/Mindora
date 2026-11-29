@@ -6,6 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/localization/app_strings.dart';
+import '../diagnostics/app_diagnostics.dart';
 import '../../app/theme/lab_theme.dart';
 import '../../app/theme/mind_tokens.dart';
 import '../widgets/mind_button.dart';
@@ -206,6 +207,8 @@ class GentleReminderService {
     try {
       await _ensureInitialized();
       await _plugin.cancel(id: _reminderNotificationId);
-    } catch (_) {}
+    } catch (e) {
+      AppDiagnostics.recordWarning('reminder_cancel', e);
+    }
   }
 }

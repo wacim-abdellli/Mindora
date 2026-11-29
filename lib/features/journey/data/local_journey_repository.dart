@@ -33,7 +33,7 @@ class LocalJourneyRepository implements JourneyRepository {
     final prefs = await SharedPreferences.getInstance();
     final cipher = await _keyManager.getCipherForUser(userId);
 
-    var raw = await EncryptedStorageHelper.readAndMigrate(
+    var raw = await EncryptedStorageHelper.readAndMigrateRecoverable(
       prefs: prefs,
       key: _prefJourneyKey,
       cipher: cipher,
@@ -44,7 +44,7 @@ class LocalJourneyRepository implements JourneyRepository {
         _prefJourneyKey != _legacyJourneyKey &&
         (userId == null || userId == 'local_user')) {
       final legacyCipher = await _keyManager.getCipherForUser(null);
-      raw = await EncryptedStorageHelper.readAndMigrate(
+      raw = await EncryptedStorageHelper.readAndMigrateRecoverable(
         prefs: prefs,
         key: _legacyJourneyKey,
         cipher: legacyCipher,
@@ -61,7 +61,13 @@ class LocalJourneyRepository implements JourneyRepository {
     try {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
       return JourneyStateModel.fromJson(decoded, defaultActivities);
-    } catch (_) {
+    } catch (e) {
+      await EncryptedStorageHelper.snapshotCorruptRaw(
+        prefs: prefs,
+        key: _prefJourneyKey,
+        rawJson: raw,
+        reason: e,
+      );
       return JourneyStateModel(
         activities: defaultActivities,
         updatedAt: DateTime.now(),
@@ -73,7 +79,7 @@ class LocalJourneyRepository implements JourneyRepository {
   Future<void> saveJourneyState(JourneyStateModel state) async {
     final prefs = await SharedPreferences.getInstance();
     final cipher = await _keyManager.getCipherForUser(userId);
-    await EncryptedStorageHelper.writeEncrypted(
+    await EncryptedStorageHelper.writeEncryptedSafe(
       prefs: prefs,
       key: _prefJourneyKey,
       plaintext: jsonEncode(state.toJson()),

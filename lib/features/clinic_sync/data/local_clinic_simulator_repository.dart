@@ -18,6 +18,7 @@ import '../../observatory/domain/symptom_report.dart';
 import '../../profile/domain/clinical_condition_catalog.dart';
 import '../../profile/domain/psychological_profile_model.dart';
 import '../../../app/localization/app_strings.dart';
+import '../../../core/diagnostics/app_diagnostics.dart';
 import '../domain/clinic_account_models.dart';
 import 'clinic_auth_repository.dart';
 
@@ -46,6 +47,38 @@ class LocalClinicSimulatorRepository
   static const String _auditKey = 'mf_clinic_sim_audit_v1';
   static const String _doctorPacketsKey = 'mf_clinic_sim_doctor_packets_v1';
   static const String _inboxKey = 'mf_clinic_sim_patient_inbox_v1';
+  static const String _pinThrottleKey = 'mf_clinic_sim_pin_throttle_v1';
+
+  static Duration? _cooldownForFailures(int failures) {
+    if (failures >= 10) return const Duration(minutes: 5);
+    if (failures >= 8) return const Duration(minutes: 2);
+    if (failures >= 5) return const Duration(seconds: 30);
+    return null;
+  }
+
+  Future<Map<String, dynamic>> _loadPinThrottle() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_pinThrottleKey);
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      return Map<String, dynamic>.from(jsonDecode(raw) as Map);
+    } catch (e) {
+      AppDiagnostics.recordWarning('clinic_pin_throttle_decode', e);
+      return {};
+    }
+  }
+
+  Future<void> _savePinThrottle(Map<String, dynamic> data) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_pinThrottleKey, jsonEncode(data));
+  }
+
+  Future<void> _clearPinThrottleForIdentifier(String normalizedId) async {
+    final map = await _loadPinThrottle();
+    if (map.remove(normalizedId) != null) {
+      await _savePinThrottle(map);
+    }
+  }
 
   Future<LocalDataCipher> _getCipher() =>
       _keyManager.getCipherForUser('clinic_directory_v1');
@@ -63,11 +96,21 @@ class LocalClinicSimulatorRepository
   Future<void> _writeEncryptedValue(String key, String plaintext) async {
     final prefs = await SharedPreferences.getInstance();
     final cipher = await _getCipher();
-    await EncryptedStorageHelper.writeEncrypted(
+    await EncryptedStorageHelper.writeEncryptedSafe(
       prefs: prefs,
       key: key,
       plaintext: plaintext,
       cipher: cipher,
+    );
+  }
+
+  Future<void> _snapshotCorrupt(String key, String raw, Object reason) async {
+    final prefs = await SharedPreferences.getInstance();
+    await EncryptedStorageHelper.snapshotCorruptRaw(
+      prefs: prefs,
+      key: key,
+      rawJson: raw,
+      reason: reason,
     );
   }
 
@@ -90,13 +133,24 @@ class LocalClinicSimulatorRepository
     if (raw == null || raw.isEmpty) return {};
     try {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      return decoded.map(
-        (k, v) => MapEntry(
-          k,
-          ClinicPatientAccount.fromJson(v as Map<String, dynamic>),
-        ),
-      );
-    } catch (_) {
+      final result = <String, ClinicPatientAccount>{};
+      var skipped = false;
+      for (final entry in decoded.entries) {
+        try {
+          result[entry.key] = ClinicPatientAccount.fromJson(
+            entry.value as Map<String, dynamic>,
+          );
+        } catch (e) {
+          skipped = true;
+          AppDiagnostics.recordWarning('clinic_account_parse:${entry.key}', e);
+        }
+      }
+      if (skipped) {
+        await _snapshotCorrupt(_accountsKey, raw, const FormatException('Partial corrupt clinic account'));
+      }
+      return result;
+    } catch (e) {
+      await _snapshotCorrupt(_accountsKey, raw, e);
       return {};
     }
   }
@@ -111,13 +165,19 @@ class LocalClinicSimulatorRepository
     if (raw == null || raw.isEmpty) return {};
     try {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      return decoded.map(
-        (k, v) => MapEntry(
-          k,
-          ClinicInviteTokenRecord.fromJson(v as Map<String, dynamic>),
-        ),
-      );
-    } catch (_) {
+      final result = <String, ClinicInviteTokenRecord>{};
+      for (final entry in decoded.entries) {
+        try {
+          result[entry.key] = ClinicInviteTokenRecord.fromJson(
+            entry.value as Map<String, dynamic>,
+          );
+        } catch (e) {
+          AppDiagnostics.recordWarning('clinic_token_parse:${entry.key}', e);
+        }
+      }
+      return result;
+    } catch (e) {
+      await _snapshotCorrupt(_tokensKey, raw, e);
       return {};
     }
   }
@@ -132,10 +192,17 @@ class LocalClinicSimulatorRepository
     if (raw == null || raw.isEmpty) return [];
     try {
       final list = jsonDecode(raw) as List<dynamic>;
-      return list
-          .map((e) => ClinicAuditEntry.fromJson(e as Map<String, dynamic>))
-          .toList();
-    } catch (_) {
+      final result = <ClinicAuditEntry>[];
+      for (final item in list) {
+        try {
+          result.add(ClinicAuditEntry.fromJson(item as Map<String, dynamic>));
+        } catch (e) {
+          AppDiagnostics.recordWarning('clinic_audit_parse', e);
+        }
+      }
+      return result;
+    } catch (e) {
+      await _snapshotCorrupt(_auditKey, raw, e);
       return [];
     }
   }
@@ -156,20 +223,34 @@ class LocalClinicSimulatorRepository
     if (raw == null || raw.isEmpty) return {};
     try {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      return decoded.map(
-        (docId, patientsMap) => MapEntry(
-          docId,
-          (patientsMap as Map<String, dynamic>).map(
-            (pid, recJson) => MapEntry(
-              pid,
-              ClinicianPatientRecord.fromJson(
-                recJson as Map<String, dynamic>,
-              ),
-            ),
-          ),
-        ),
-      );
-    } catch (_) {
+      final outer = <String, Map<String, ClinicianPatientRecord>>{};
+      var skipped = false;
+      for (final docEntry in decoded.entries) {
+        final inner = <String, ClinicianPatientRecord>{};
+        final patientsMap = docEntry.value;
+        if (patientsMap is Map<String, dynamic>) {
+          for (final patEntry in patientsMap.entries) {
+            try {
+              inner[patEntry.key] = ClinicianPatientRecord.fromJson(
+                patEntry.value as Map<String, dynamic>,
+              );
+            } catch (e) {
+              skipped = true;
+              AppDiagnostics.recordWarning(
+                'clinic_packet_parse:${patEntry.key}',
+                e,
+              );
+            }
+          }
+        }
+        outer[docEntry.key] = inner;
+      }
+      if (skipped) {
+        await _snapshotCorrupt(_doctorPacketsKey, raw, const FormatException('Partial corrupt doctor packet'));
+      }
+      return outer;
+    } catch (e) {
+      await _snapshotCorrupt(_doctorPacketsKey, raw, e);
       return {};
     }
   }
@@ -193,13 +274,19 @@ class LocalClinicSimulatorRepository
     if (raw == null || raw.isEmpty) return {};
     try {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      return decoded.map(
-        (pid, jsonMap) => MapEntry(
-          pid,
-          ClinicPatientSyncInbox.fromJson(jsonMap as Map<String, dynamic>),
-        ),
-      );
-    } catch (_) {
+      final result = <String, ClinicPatientSyncInbox>{};
+      for (final entry in decoded.entries) {
+        try {
+          result[entry.key] = ClinicPatientSyncInbox.fromJson(
+            entry.value as Map<String, dynamic>,
+          );
+        } catch (e) {
+          AppDiagnostics.recordWarning('clinic_inbox_parse:${entry.key}', e);
+        }
+      }
+      return result;
+    } catch (e) {
+      await _snapshotCorrupt(_inboxKey, raw, e);
       return {};
     }
   }
@@ -385,7 +472,7 @@ class LocalClinicSimulatorRepository
       preferredLanguage: preferredLanguage,
       assignedTrackIds: effectiveTracks,
       assignedConditionIds: cleanConditionIds,
-      credentialHash: AuthService.hashPassword(pin),
+      credentialHash: await AuthService.hashPasswordAsync(pin),
       requiresPinChange: true,
       status: ClinicAccountStatus.pendingFirstLogin,
       createdAt: timestamp,
@@ -481,11 +568,37 @@ class LocalClinicSimulatorRepository
       );
     }
 
+    final timestamp = now ?? DateTime.now();
+    final throttleMap = await _loadPinThrottle();
+    final rawEntry = throttleMap[normalizedId];
+    int existingFailures = 0;
+    if (rawEntry is Map) {
+      existingFailures = (rawEntry['failures'] as num?)?.toInt() ?? 0;
+      final lockedUntil = DateTime.tryParse(
+        rawEntry['lockedUntil'] as String? ?? '',
+      );
+      if (lockedUntil != null && timestamp.isBefore(lockedUntil)) {
+        throw const ClinicAuthException(
+          ClinicAuthErrorCode.tooManyAttempts,
+          'Too many incorrect attempts. Please wait before trying again.',
+        );
+      }
+    }
+
     final accounts = await _loadAccounts();
     final matches = accounts.values.where(
       (a) => a.loginIdentifier == normalizedId,
     );
     if (matches.isEmpty) {
+      final nextFailures = existingFailures + 1;
+      final cooldown = _cooldownForFailures(nextFailures);
+      throttleMap[normalizedId] = {
+        'failures': nextFailures,
+        'lockedUntil': cooldown != null
+            ? timestamp.add(cooldown).toIso8601String()
+            : null,
+      };
+      await _savePinThrottle(throttleMap);
       throw const ClinicAuthException(
         ClinicAuthErrorCode.invalidCredentials,
         'Incorrect login ID or PIN.',
@@ -499,21 +612,30 @@ class LocalClinicSimulatorRepository
       );
     }
 
-    final verified = AuthService.verifyPasswordWithMigration(
+    final verified = await AuthService.verifyPasswordWithMigrationAsync(
       cleanPin,
       account.credentialHash,
     );
     if (!verified.isValid) {
+      final nextFailures = existingFailures + 1;
+      final cooldown = _cooldownForFailures(nextFailures);
+      throttleMap[normalizedId] = {
+        'failures': nextFailures,
+        'lockedUntil': cooldown != null
+            ? timestamp.add(cooldown).toIso8601String()
+            : null,
+      };
+      await _savePinThrottle(throttleMap);
       throw const ClinicAuthException(
         ClinicAuthErrorCode.invalidCredentials,
         'Incorrect login ID or PIN.',
       );
     }
 
-    final timestamp = now ?? DateTime.now();
+    await _clearPinThrottleForIdentifier(normalizedId);
     final updated = account.copyWith(
       credentialHash: verified.needsRehash
-          ? AuthService.hashPassword(cleanPin)
+          ? await AuthService.hashPasswordAsync(cleanPin)
           : account.credentialHash,
       status: ClinicAccountStatus.active,
       updatedAt: timestamp,
@@ -663,13 +785,14 @@ class LocalClinicSimulatorRepository
     await _saveTokens(tokens);
 
     final updated = account.copyWith(
-      credentialHash: AuthService.hashPassword(pin),
+      credentialHash: await AuthService.hashPasswordAsync(pin),
       requiresPinChange: true,
       status: ClinicAccountStatus.pendingFirstLogin,
       updatedAt: timestamp,
     );
     accounts[patientId] = updated;
     await _saveAccounts(accounts);
+    await _clearPinThrottleForIdentifier(updated.loginIdentifier);
 
     await _appendAudit(
       ClinicAuditEntry(
@@ -795,7 +918,7 @@ class LocalClinicSimulatorRepository
         (account.requiresPinChange || !account.hasAcceptedSafetyNotice);
 
     if (!allowFirstLoginDirectPin) {
-      final verified = AuthService.verifyPasswordWithMigration(
+      final verified = await AuthService.verifyPasswordWithMigrationAsync(
         currentPin.trim(),
         account.credentialHash,
       );
@@ -809,7 +932,7 @@ class LocalClinicSimulatorRepository
 
     final timestamp = DateTime.now();
     final updated = account.copyWith(
-      credentialHash: AuthService.hashPassword(cleanNew),
+      credentialHash: await AuthService.hashPasswordAsync(cleanNew),
       requiresPinChange: false,
       updatedAt: timestamp,
     );

@@ -1,3 +1,6 @@
+import 'dart:ui' show PlatformDispatcher;
+
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -12,6 +15,7 @@ import 'app/theme/display_comfort_controller.dart';
 import 'app/theme/lab_theme.dart';
 import 'app/theme/mind_tokens.dart';
 import 'app/theme/theme_controller.dart';
+import 'core/diagnostics/app_diagnostics.dart';
 import 'core/notifications/gentle_reminder_service.dart';
 import 'core/security/lock_overlay.dart';
 import 'features/mind_trace/controllers/mind_trace_controller.dart';
@@ -23,6 +27,7 @@ Future<void> main() async {
 
 Future<void> bootstrapMindoraApp({MindoraEdition? edition}) async {
   WidgetsFlutterBinding.ensureInitialized();
+  _installGlobalErrorHandlers();
   if (edition != null) {
     AppEditionConfig.setMainEdition(edition);
   }
@@ -39,6 +44,47 @@ Future<void> bootstrapMindoraApp({MindoraEdition? edition}) async {
       child: const MindForensicsApp(),
     ),
   );
+}
+
+void _installGlobalErrorHandlers() {
+  FlutterError.onError = (FlutterErrorDetails details) {
+    AppDiagnostics.recordError(
+      'flutter_framework',
+      details.exception,
+      details.stack,
+    );
+    if (kDebugMode) {
+      FlutterError.presentError(details);
+    }
+  };
+
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    AppDiagnostics.recordError('platform_dispatcher', error, stack);
+    return true;
+  };
+
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    if (kDebugMode) {
+      return ErrorWidget(details.exception);
+    }
+    return Material(
+      color: MindTokens.light.bg,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            'Something went wrong on this screen. Try reopening Mindora.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: MindTokens.light.ink,
+            ),
+          ),
+        ),
+      ),
+    );
+  };
 }
 
 class MindForensicsApp extends ConsumerWidget {

@@ -7082,6 +7082,12 @@ class AppStrings {
             : (isFrench
                   ? 'Identifiant ou code PIN incorrect. Vérifiez et réessayez.'
                   : 'Incorrect login ID or PIN. Please check and try again.');
+      case ClinicAuthErrorCode.tooManyAttempts:
+        return isArabic
+            ? 'محاولات برشا غلط. استنّى شوية وعاود جرّب.'
+            : (isFrench
+                  ? 'Trop d’essais incorrects. Patientez quelques instants avant de réessayer.'
+                  : 'Too many wrong attempts. Please wait a moment before trying again.');
       case ClinicAuthErrorCode.accountPaused:
         return isArabic
             ? 'حسابك موقوف مؤقتاً من العيادة. اتصل بطبيبك.'

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../app/localization/app_strings.dart';
+import '../../../core/diagnostics/app_diagnostics.dart';
 import '../../../core/safety/crisis_keywords.dart';
 import '../../../core/security/secure_key_manager.dart';
 import '../../auth/controllers/auth_controller.dart';
@@ -518,7 +519,14 @@ class ActiveCaseController extends Notifier<AsyncValue<CaseModel?>> {
       state = AsyncValue.data(updated);
     }
     ref.invalidate(savedCasesProvider);
-    unawaited(ref.read(clinicAutoSyncCoordinatorProvider).syncActivePatient());
+    unawaited(
+      ref.read(clinicAutoSyncCoordinatorProvider).syncActivePatient().catchError(
+        (Object e) {
+          AppDiagnostics.recordWarning('case_update_sync', e);
+          return null;
+        },
+      ),
+    );
   }
 
   /// Deletes a case and clears the active session if currently open.
@@ -531,7 +539,14 @@ class ActiveCaseController extends Notifier<AsyncValue<CaseModel?>> {
     }
     ref.read(journalMemoryControllerProvider.notifier).handleEntryDeleted('case:$id');
     ref.invalidate(savedCasesProvider);
-    unawaited(ref.read(clinicAutoSyncCoordinatorProvider).syncActivePatient());
+    unawaited(
+      ref.read(clinicAutoSyncCoordinatorProvider).syncActivePatient().catchError(
+        (Object e) {
+          AppDiagnostics.recordWarning('case_delete_sync', e);
+          return null;
+        },
+      ),
+    );
   }
 
   /// Deletes all cases and resets the active session.
@@ -893,7 +908,13 @@ class ActiveCaseController extends Notifier<AsyncValue<CaseModel?>> {
           state = AsyncValue.data(updated);
           ref.invalidate(savedCasesProvider);
           unawaited(
-            ref.read(clinicAutoSyncCoordinatorProvider).syncActivePatient(),
+            ref
+                .read(clinicAutoSyncCoordinatorProvider)
+                .syncActivePatient()
+                .catchError((Object e) {
+                  AppDiagnostics.recordWarning('case_reply_sync', e);
+                  return null;
+                }),
           );
         }
       }
@@ -972,7 +993,13 @@ class ActiveCaseController extends Notifier<AsyncValue<CaseModel?>> {
           state = AsyncValue.data(updated);
           ref.invalidate(savedCasesProvider);
           unawaited(
-            ref.read(clinicAutoSyncCoordinatorProvider).syncActivePatient(),
+            ref
+                .read(clinicAutoSyncCoordinatorProvider)
+                .syncActivePatient()
+                .catchError((Object e) {
+                  AppDiagnostics.recordWarning('case_reply_sync', e);
+                  return null;
+                }),
           );
         }
       }
