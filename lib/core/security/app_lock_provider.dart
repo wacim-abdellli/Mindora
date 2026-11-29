@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/localization/app_strings.dart';
+import '../diagnostics/app_diagnostics.dart';
 import 'biometric_service.dart';
 
 /// State of the biometric app lock.
@@ -61,6 +62,22 @@ class AppLockNotifier extends Notifier<AppLockState> {
         state.isEnabled || await BiometricSecurityService.isBiometricEnabled();
     if (!enabled) {
       state = state.copyWith(isLocked: false, isInitialized: true);
+      return true;
+    }
+
+    final canAuth = await _securityService.canAuthenticate();
+    if (!canAuth) {
+      await BiometricSecurityService.setBiometricEnabled(false);
+      AppDiagnostics.recordWarning(
+        'biometric_hardware_unavailable',
+        StateError('OS authentication unavailable'),
+      );
+      state = const AppLockState(
+        isEnabled: false,
+        isLocked: false,
+        isInitialized: true,
+        isAuthenticating: false,
+      );
       return true;
     }
 

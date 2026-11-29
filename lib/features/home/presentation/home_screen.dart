@@ -55,10 +55,31 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with WidgetsBindingObserver {
   int _selectedMoodIndex = 1; // Default Calm
   double _moodIntensity = 6.0;
   final TextEditingController _todayNoteController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.read(currentDateKeyProvider.notifier).refreshIfRolledOver();
+      unawaited(
+        ref.read(clinicAutoSyncCoordinatorProvider)
+            .retryPendingSyncIfNeeded()
+            .catchError((Object e) {
+          AppDiagnostics.recordWarning('home_resume_sync', e);
+        }),
+      );
+    }
+  }
 
   final List<({String key, IconData icon})> _moodOptions = const [
     (key: 'good', icon: Icons.wb_sunny_outlined),
@@ -71,6 +92,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _todayNoteController.dispose();
     super.dispose();
   }

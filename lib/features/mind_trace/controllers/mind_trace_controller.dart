@@ -35,12 +35,7 @@ final mindTraceAiServiceProvider = Provider<MindTraceAiService>((ref) {
 class MindTraceNotifier extends AsyncNotifier<List<MindTraceModel>> {
   @override
   Future<List<MindTraceModel>> build() async {
-    final userId = ref.watch(authControllerProvider.select((s) => s.user?.id));
-    final keyManager = ref.watch(secureKeyManagerProvider);
-    final repo = LocalMindTraceRepository(
-      userId: userId,
-      keyManager: keyManager,
-    );
+    final repo = ref.watch(mindTraceRepositoryProvider);
     return repo.getAllTraces();
   }
 
@@ -172,11 +167,31 @@ extension MindTraceListX on List<MindTraceModel> {
   }
 }
 
+String formatLocalDateKey(DateTime dt) =>
+    '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+
+/// Holds the active local calendar day key (`YYYY-MM-DD`) so long-lived sessions
+/// or resume transitions across midnight roll over cleanly.
+class CurrentDateKeyNotifier extends Notifier<String> {
+  @override
+  String build() => formatLocalDateKey(DateTime.now());
+
+  void refreshIfRolledOver({DateTime? now}) {
+    final next = formatLocalDateKey(now ?? DateTime.now());
+    if (next != state) {
+      state = next;
+    }
+  }
+}
+
+final currentDateKeyProvider =
+    NotifierProvider<CurrentDateKeyNotifier, String>(
+  CurrentDateKeyNotifier.new,
+);
+
 /// Chronological intra-day moments recorded today (oldest -> newest).
 final todayTracesProvider = Provider<List<MindTraceModel>>((ref) {
-  final now = DateTime.now();
-  final todayKey =
-      '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  final todayKey = ref.watch(currentDateKeyProvider);
 
   return ref.watch(mindTraceControllerProvider.select((asyncVal) {
     final traces = asyncVal.value;
