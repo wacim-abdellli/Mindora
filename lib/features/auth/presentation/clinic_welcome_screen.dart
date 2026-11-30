@@ -38,8 +38,12 @@ class _ClinicWelcomeScreenState extends ConsumerState<ClinicWelcomeScreen> {
   bool _isSavingPin = false;
   bool _pinUpdated = false;
   bool _isCompleting = false;
+  bool _obscureCurrentPin = true;
+  bool _obscureNewPin = true;
+  bool _obscureConfirmPin = true;
   String? _pinError;
 
+  final GlobalKey<FormState> _pinFormKey = GlobalKey<FormState>();
   final TextEditingController _currentPinCtrl = TextEditingController();
   final TextEditingController _newPinCtrl = TextEditingController();
   final TextEditingController _confirmPinCtrl = TextEditingController();
@@ -285,66 +289,150 @@ class _ClinicWelcomeScreenState extends ConsumerState<ClinicWelcomeScreen> {
                       ),
                       if (_showChangePin) ...[
                         const SizedBox(height: 14),
-                        if (!isQrSession) ...[
-                          TextFormField(
-                            key: const ValueKey<String>(
-                              'welcome-current-pin-field',
+                        Form(
+                          key: _pinFormKey,
+                          child: AutofillGroup(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (!isQrSession) ...[
+                                  TextFormField(
+                                    key: const ValueKey<String>(
+                                      'welcome-current-pin-field',
+                                    ),
+                                    controller: _currentPinCtrl,
+                                    obscureText: _obscureCurrentPin,
+                                    keyboardType: TextInputType.visiblePassword,
+                                    autofillHints: const [AutofillHints.password],
+                                    textDirection: TextDirection.ltr,
+                                    textInputAction: TextInputAction.next,
+                                    decoration: InputDecoration(
+                                      labelText: strings.currentPinLabel,
+                                      suffixIcon: IconButton(
+                                        tooltip: strings.toggleVisibilityTooltip,
+                                        constraints: const BoxConstraints(
+                                          minWidth: 48,
+                                          minHeight: 48,
+                                        ),
+                                        icon: Icon(
+                                          _obscureCurrentPin
+                                              ? CupertinoIcons.eye
+                                              : CupertinoIcons.eye_slash,
+                                          size: 20,
+                                          color: tokens.ink2,
+                                        ),
+                                        onPressed: () => setState(
+                                          () => _obscureCurrentPin =
+                                              !_obscureCurrentPin,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                ],
+                                TextFormField(
+                                  key: const ValueKey<String>(
+                                    'welcome-new-pin-field',
+                                  ),
+                                  controller: _newPinCtrl,
+                                  obscureText: _obscureNewPin,
+                                  keyboardType: TextInputType.visiblePassword,
+                                  autofillHints: const [
+                                    AutofillHints.newPassword,
+                                  ],
+                                  textDirection: TextDirection.ltr,
+                                  textInputAction: TextInputAction.next,
+                                  decoration: InputDecoration(
+                                    labelText: strings.newPinLabel,
+                                    suffixIcon: IconButton(
+                                      tooltip: strings.toggleVisibilityTooltip,
+                                      constraints: const BoxConstraints(
+                                        minWidth: 48,
+                                        minHeight: 48,
+                                      ),
+                                      icon: Icon(
+                                        _obscureNewPin
+                                            ? CupertinoIcons.eye
+                                            : CupertinoIcons.eye_slash,
+                                        size: 20,
+                                        color: tokens.ink2,
+                                      ),
+                                      onPressed: () => setState(
+                                        () => _obscureNewPin = !_obscureNewPin,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                TextFormField(
+                                  key: const ValueKey<String>(
+                                    'welcome-confirm-pin-field',
+                                  ),
+                                  controller: _confirmPinCtrl,
+                                  obscureText: _obscureConfirmPin,
+                                  keyboardType: TextInputType.visiblePassword,
+                                  autofillHints: const [
+                                    AutofillHints.newPassword,
+                                  ],
+                                  textDirection: TextDirection.ltr,
+                                  textInputAction: TextInputAction.done,
+                                  onFieldSubmitted: (_) => _updatePin(
+                                    strings,
+                                    isQrSession: isQrSession,
+                                  ),
+                                  decoration: InputDecoration(
+                                    labelText: strings.confirmNewPinLabel,
+                                    suffixIcon: IconButton(
+                                      tooltip: strings.toggleVisibilityTooltip,
+                                      constraints: const BoxConstraints(
+                                        minWidth: 48,
+                                        minHeight: 48,
+                                      ),
+                                      icon: Icon(
+                                        _obscureConfirmPin
+                                            ? CupertinoIcons.eye
+                                            : CupertinoIcons.eye_slash,
+                                        size: 20,
+                                        color: tokens.ink2,
+                                      ),
+                                      onPressed: () => setState(
+                                        () => _obscureConfirmPin =
+                                            !_obscureConfirmPin,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                if (_pinError != null) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    _pinError!,
+                                    style: LabTheme.textStyle(
+                                      fontSize: 13,
+                                      color: tokens.safety,
+                                      fontWeight: FontWeight.w600,
+                                      isArabic:
+                                          Directionality.of(context) ==
+                                          TextDirection.rtl,
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: 12),
+                                MindButton(
+                                  key: const ValueKey<String>(
+                                    'welcome-save-pin-btn',
+                                  ),
+                                  text: strings.saveNewPinBtn,
+                                  variant: MindButtonVariant.secondary,
+                                  isFullWidth: true,
+                                  isLoading: _isSavingPin,
+                                  onPressed: () => _updatePin(
+                                    strings,
+                                    isQrSession: isQrSession,
+                                  ),
+                                ),
+                              ],
                             ),
-                            controller: _currentPinCtrl,
-                            obscureText: true,
-                            textDirection: TextDirection.ltr,
-                            textInputAction: TextInputAction.next,
-                            decoration: InputDecoration(
-                              labelText: strings.currentPinLabel,
-                            ),
                           ),
-                          const SizedBox(height: 10),
-                        ],
-                        TextFormField(
-                          key: const ValueKey<String>('welcome-new-pin-field'),
-                          controller: _newPinCtrl,
-                          obscureText: true,
-                          textDirection: TextDirection.ltr,
-                          textInputAction: TextInputAction.next,
-                          decoration: InputDecoration(
-                            labelText: strings.newPinLabel,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        TextFormField(
-                          key: const ValueKey<String>(
-                            'welcome-confirm-pin-field',
-                          ),
-                          controller: _confirmPinCtrl,
-                          obscureText: true,
-                          textDirection: TextDirection.ltr,
-                          textInputAction: TextInputAction.done,
-                          onFieldSubmitted: (_) =>
-                              _updatePin(strings, isQrSession: isQrSession),
-                          decoration: InputDecoration(
-                            labelText: strings.confirmNewPinLabel,
-                          ),
-                        ),
-                        if (_pinError != null) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            _pinError!,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: tokens.safety,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 12),
-                        MindButton(
-                          key: const ValueKey<String>('welcome-save-pin-btn'),
-                          text: strings.saveNewPinBtn,
-                          variant: MindButtonVariant.secondary,
-                          isFullWidth: true,
-                          isLoading: _isSavingPin,
-                          onPressed: () =>
-                              _updatePin(strings, isQrSession: isQrSession),
                         ),
                       ],
                     ],
@@ -355,7 +443,9 @@ class _ClinicWelcomeScreenState extends ConsumerState<ClinicWelcomeScreen> {
               MindButton(
                 key: const ValueKey<String>('clinic-welcome-start-btn'),
                 text: strings.enterAppBtn,
-                trailingIcon: CupertinoIcons.arrow_right,
+                trailingIcon: Directionality.of(context) == TextDirection.rtl
+                    ? CupertinoIcons.arrow_left
+                    : CupertinoIcons.arrow_right,
                 isFullWidth: true,
                 isLoading: _isCompleting,
                 onPressed: _continueToHome,

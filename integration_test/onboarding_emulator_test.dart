@@ -5,6 +5,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:mind_forensics/app/localization/app_strings.dart';
 import 'package:mind_forensics/app/router/app_router.dart';
 import 'package:mind_forensics/core/safety/support_button.dart';
+import 'package:mind_forensics/features/auth/domain/auth_user.dart';
+import 'package:mind_forensics/features/auth/presentation/auth_screen.dart';
 import 'package:mind_forensics/features/home/presentation/home_screen.dart';
 import 'package:mind_forensics/features/insights/presentation/insights_screen.dart';
 import 'package:mind_forensics/features/track/presentation/track_screen.dart';
@@ -14,10 +16,42 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  group('End-to-End 4-Step Options-First Onboarding & Navigation Scenarios', () {
-    testWidgets('Scenario 1: Complete 4-step onboarding, handoff to Home, and 5-tab navigation',
+  final demoUserJson = AuthUser(
+    id: 'emu_user_1',
+    codename: 'Nour',
+    authType: AuthType.anonymous,
+    createdAt: DateTime(2026, 11, 1),
+  ).toJson();
+
+  group('End-to-End 5-Step Options-First Onboarding & Navigation Scenarios', () {
+    testWidgets('Scenario 0: Unauthenticated boot routes safely to AuthScreen',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
+      AppRouter.enableFirstLaunchGating = true;
+      AppRouter.router.go(AppRouter.home);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          key: UniqueKey(),
+          child: const MindForensicsApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AuthScreen), findsOneWidget);
+      expect(find.byKey(const ValueKey('auth-login-submit-btn')), findsOneWidget);
+    });
+
+    testWidgets(
+        'Scenario 1: Complete 5-step onboarding, handoff to Home, and bottom tab navigation',
+        (tester) async {
+      const en = AppStrings('en');
+      const ar = AppStrings('ar');
+      SharedPreferences.setMockInitialValues({
+        'mf_auth_current_user': demoUserJson,
+        'mf_signed_out': false,
+        'mf_onboarding_completed': false,
+      });
       AppRouter.enableFirstLaunchGating = true;
       AppRouter.router.go(AppRouter.onboarding);
 
@@ -29,60 +63,70 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Step 1: Welcome + Live EN / FR / AR switch + calm SupportButton shield
-      expect(find.text('Every thought leaves a trace.'), findsOneWidget);
+      // Step 1: Welcome + Live EN / AR switch + calm SupportButton shield
+      expect(find.byKey(const ValueKey('onboarding_step_0')), findsOneWidget);
       expect(find.byType(SupportButton), findsOneWidget);
       expect(find.text('Crisis Support'), findsNothing);
 
-      await tester.tap(find.text('AR'));
+      await tester.tap(find.byKey(const ValueKey<String>('onboarding-lang-ar')));
       await tester.pumpAndSettle();
-      expect(find.text('كل فكرة تترك أثراً.'), findsOneWidget);
+      expect(find.text(ar.onboardingStartBtn), findsOneWidget);
 
-      await tester.tap(find.text('EN'));
+      await tester.tap(find.byKey(const ValueKey<String>('onboarding-lang-en')));
       await tester.pumpAndSettle();
-      expect(find.text('Every thought leaves a trace.'), findsOneWidget);
+      expect(find.text(en.onboardingStartBtn), findsOneWidget);
 
-      // Step 1 -> Step 2 (Focus choices, zero mandatory typing)
-      await tester.tap(find.text('Get Started'));
+      // Step 1 -> Step 2 (Age & safety + Under-18 safeguard)
+      await tester.tap(find.text(en.onboardingStartBtn));
       await tester.pumpAndSettle();
-      expect(find.text('Step 2 of 4'), findsOneWidget);
+      expect(find.text(en.stepProgressOf(2, 5)), findsOneWidget);
 
-      await tester.tap(find.text('Ease stress & anxiety'));
-      await tester.tap(find.text('Understand mood patterns'));
+      await tester.tap(find.text(en.ageUnder18));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Continue'));
-      await tester.pumpAndSettle();
+      expect(find.text(en.minorSupportNotice), findsOneWidget);
 
-      // Step 3: Comfort & safety + Under-18 safeguard
-      expect(find.text('Step 3 of 4'), findsOneWidget);
-      final strings = const AppStrings('en');
-      await tester.tap(find.text('Under 18'));
+      await tester.tap(find.text('25-44'));
       await tester.pumpAndSettle();
-      expect(find.text(strings.minorSupportNotice), findsOneWidget);
-
-      await tester.tap(find.text('25-34'));
-      await tester.pumpAndSettle();
-      expect(find.text(strings.minorSupportNotice), findsNothing);
-      await tester.tap(find.text('Seeing a specialist'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Continue'));
+      expect(find.text(en.minorSupportNotice), findsNothing);
+      await tester.tap(find.text(en.continueBtn));
       await tester.pumpAndSettle();
 
-      // Step 4: First daily check-in -> Save & Enter App
-      expect(find.text('Step 4 of 4'), findsOneWidget);
-      await tester.tap(find.text('Anxious'));
+      // Step 3: Goals (options-first, zero mandatory typing)
+      expect(find.text(en.stepProgressOf(3, 5)), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('onboarding-goal-calm_stress')),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('onboarding-goal-track_mood_sleep')),
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save & Enter App'));
+      await tester.tap(find.text(en.continueBtn));
+      await tester.pumpAndSettle();
+
+      // Step 4: Care context + Daily focus areas
+      expect(find.text(en.stepProgressOf(4, 5)), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('onboarding-care-regular_doctor')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(en.continueBtn));
+      await tester.pumpAndSettle();
+
+      // Step 5: Tailored summary + first daily check-in -> Save & Enter App
+      expect(find.text(en.stepProgressOf(5, 5)), findsOneWidget);
+      await tester.tap(find.text(en.plainMoodLabel('anxious')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(en.saveAndEnterBtn));
       await tester.pumpAndSettle();
 
       expect(find.byType(HomeScreen), findsOneWidget);
 
-      // Navigate across Track & Insights tabs
-      await tester.tap(find.text('Track'));
+      // Navigate across My days & Patterns bottom tabs
+      await tester.tap(find.text(en.navMyDays));
       await tester.pumpAndSettle();
       expect(find.byType(TrackScreen), findsOneWidget);
 
-      await tester.tap(find.text('Insights'));
+      await tester.tap(find.text(en.navPatterns));
       await tester.pumpAndSettle();
       expect(find.byType(InsightsScreen), findsOneWidget);
 
@@ -95,7 +139,12 @@ void main() {
 
     testWidgets('Scenario 2: Skip optional onboarding steps without forced check-in',
         (tester) async {
-      SharedPreferences.setMockInitialValues({});
+      const en = AppStrings('en');
+      SharedPreferences.setMockInitialValues({
+        'mf_auth_current_user': demoUserJson,
+        'mf_signed_out': false,
+        'mf_onboarding_completed': false,
+      });
       AppRouter.enableFirstLaunchGating = true;
       AppRouter.router.go(AppRouter.onboarding);
 
@@ -107,19 +156,23 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Get Started'));
+      await tester.tap(find.text(en.onboardingStartBtn));
       await tester.pumpAndSettle();
-      expect(find.text('Step 2 of 4'), findsOneWidget);
+      expect(find.text(en.stepProgressOf(2, 5)), findsOneWidget);
 
-      await tester.tap(find.text('Skip'));
+      await tester.tap(find.text(en.skipBtn));
       await tester.pumpAndSettle();
-      expect(find.text('Step 3 of 4'), findsOneWidget);
+      expect(find.text(en.stepProgressOf(3, 5)), findsOneWidget);
 
-      await tester.tap(find.text('Skip'));
+      await tester.tap(find.text(en.skipBtn));
       await tester.pumpAndSettle();
-      expect(find.text('Step 4 of 4'), findsOneWidget);
+      expect(find.text(en.stepProgressOf(4, 5)), findsOneWidget);
 
-      await tester.tap(find.text('Skip & Enter App'));
+      await tester.tap(find.text(en.skipBtn));
+      await tester.pumpAndSettle();
+      expect(find.text(en.stepProgressOf(5, 5)), findsOneWidget);
+
+      await tester.tap(find.text(en.skipBtn));
       await tester.pumpAndSettle();
 
       expect(find.byType(HomeScreen), findsOneWidget);
@@ -127,7 +180,10 @@ void main() {
 
     testWidgets('Scenario 3: Returning user lands directly on HomeScreen',
         (tester) async {
+      const en = AppStrings('en');
       SharedPreferences.setMockInitialValues({
+        'mf_auth_current_user': demoUserJson,
+        'mf_signed_out': false,
         'mf_onboarding_completed': true,
       });
       AppRouter.enableFirstLaunchGating = true;
@@ -142,7 +198,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(HomeScreen), findsOneWidget);
-      expect(find.text('Every thought leaves a trace.'), findsNothing);
+      expect(find.text(en.onboardingStartBtn), findsNothing);
     });
   });
 }

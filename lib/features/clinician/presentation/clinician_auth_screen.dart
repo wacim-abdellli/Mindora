@@ -275,79 +275,94 @@ class _ClinicianAuthScreenState extends ConsumerState<ClinicianAuthScreen> {
                             ),
                           ],
                           const SizedBox(height: 18),
-                          Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: TextField(
-                              key: const ValueKey<String>(
-                                'clinician-auth-pin-field',
-                              ),
-                              controller: _pinController,
-                              obscureText: _obscurePin,
-                              keyboardType: TextInputType.number,
-                              textInputAction: _isSetupMode
-                                  ? TextInputAction.next
-                                  : TextInputAction.done,
-                              onSubmitted: (_) {
-                                if (!_isSetupMode) _submit(strings);
-                              },
-                              style: LabTheme.textStyle(
-                                fontSize: 16,
-                                color: tokens.ink,
-                              ),
-                              decoration: InputDecoration(
-                                labelText: strings.clinicianPinFieldLabel,
-                                prefixIcon: Icon(
-                                  CupertinoIcons.lock,
-                                  size: 20,
-                                  color: tokens.ink2,
-                                ),
-                                suffixIcon: IconButton(
-                                  tooltip: strings.toggleVisibilityTooltip,
-                                  constraints: const BoxConstraints(
-                                    minWidth: 48,
-                                    minHeight: 48,
+                          Form(
+                            child: AutofillGroup(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  TextFormField(
+                                    key: const ValueKey<String>(
+                                      'clinician-auth-pin-field',
+                                    ),
+                                    controller: _pinController,
+                                    obscureText: _obscurePin,
+                                    textDirection: TextDirection.ltr,
+                                    keyboardType: TextInputType.number,
+                                    autofillHints: [
+                                      _isSetupMode
+                                          ? AutofillHints.newPassword
+                                          : AutofillHints.password,
+                                    ],
+                                    textInputAction: _isSetupMode
+                                        ? TextInputAction.next
+                                        : TextInputAction.done,
+                                    onFieldSubmitted: (_) {
+                                      if (!_isSetupMode) _submit(strings);
+                                    },
+                                    style: LabTheme.textStyle(
+                                      fontSize: 16,
+                                      color: tokens.ink,
+                                    ),
+                                    decoration: InputDecoration(
+                                      labelText: strings.clinicianPinFieldLabel,
+                                      prefixIcon: Icon(
+                                        CupertinoIcons.lock,
+                                        size: 20,
+                                        color: tokens.ink2,
+                                      ),
+                                      suffixIcon: IconButton(
+                                        tooltip: strings.toggleVisibilityTooltip,
+                                        constraints: const BoxConstraints(
+                                          minWidth: 48,
+                                          minHeight: 48,
+                                        ),
+                                        icon: Icon(
+                                          _obscurePin
+                                              ? CupertinoIcons.eye
+                                              : CupertinoIcons.eye_slash,
+                                          size: 20,
+                                          color: tokens.ink2,
+                                        ),
+                                        onPressed: () => setState(
+                                          () => _obscurePin = !_obscurePin,
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                  icon: Icon(
-                                    _obscurePin
-                                        ? CupertinoIcons.eye
-                                        : CupertinoIcons.eye_slash,
-                                    size: 20,
-                                    color: tokens.ink2,
-                                  ),
-                                  onPressed: () =>
-                                      setState(() => _obscurePin = !_obscurePin),
-                                ),
+                                  if (_isSetupMode) ...[
+                                    const SizedBox(height: 12),
+                                    TextFormField(
+                                      key: const ValueKey<String>(
+                                        'clinician-auth-confirm-pin-field',
+                                      ),
+                                      controller: _confirmPinController,
+                                      obscureText: _obscurePin,
+                                      textDirection: TextDirection.ltr,
+                                      keyboardType: TextInputType.number,
+                                      autofillHints: const [
+                                        AutofillHints.newPassword,
+                                      ],
+                                      textInputAction: TextInputAction.done,
+                                      onFieldSubmitted: (_) => _submit(strings),
+                                      style: LabTheme.textStyle(
+                                        fontSize: 16,
+                                        color: tokens.ink,
+                                      ),
+                                      decoration: InputDecoration(
+                                        labelText:
+                                            strings.clinicianConfirmPinLabel,
+                                        prefixIcon: Icon(
+                                          CupertinoIcons.checkmark_shield,
+                                          size: 20,
+                                          color: tokens.ink2,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ),
                           ),
-                          if (_isSetupMode) ...[
-                            const SizedBox(height: 12),
-                            Directionality(
-                              textDirection: TextDirection.ltr,
-                              child: TextField(
-                                key: const ValueKey<String>(
-                                  'clinician-auth-confirm-pin-field',
-                                ),
-                                controller: _confirmPinController,
-                                obscureText: _obscurePin,
-                                keyboardType: TextInputType.number,
-                                textInputAction: TextInputAction.done,
-                                onSubmitted: (_) => _submit(strings),
-                                style: LabTheme.textStyle(
-                                  fontSize: 16,
-                                  color: tokens.ink,
-                                ),
-                                decoration: InputDecoration(
-                                  labelText: strings.clinicianConfirmPinLabel,
-                                  prefixIcon: Icon(
-                                    CupertinoIcons.checkmark_shield,
-                                    size: 20,
-                                    color: tokens.ink2,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
                           const SizedBox(height: 18),
                           MindButton(
                             key: const ValueKey<String>(
@@ -366,7 +381,7 @@ class _ClinicianAuthScreenState extends ConsumerState<ClinicianAuthScreen> {
                             MindButton(
                               text: strings.unlockWithBiometricsBtn,
                               variant: MindButtonVariant.secondary,
-                              leadingIcon: Icons.fingerprint_rounded,
+                              leadingIcon: CupertinoIcons.lock_shield,
                               isFullWidth: true,
                               onPressed: () => _tryBiometricUnlock(strings),
                             ),

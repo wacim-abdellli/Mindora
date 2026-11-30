@@ -18,6 +18,7 @@ import '../../../core/widgets/ambient_scaffold.dart';
 import '../../../core/widgets/mind_badge.dart';
 import '../../../core/widgets/mind_button.dart';
 import '../../../core/widgets/mind_card.dart';
+import '../../../core/widgets/mind_page_container.dart';
 import '../../../core/widgets/mind_pressable.dart';
 import '../../../core/widgets/mind_strength_picker.dart';
 import '../../../core/widgets/mood_face.dart';
@@ -331,44 +332,51 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
     return AmbientScaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            _buildTopBar(tokens, strings, activeLocale),
-            if (_currentStep > 0)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(99),
-                  child: Container(
-                    height: 4,
-                    color: tokens.line,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: AnimatedFractionallySizedBox(
-                      duration: reduceMotion
-                          ? Duration.zero
-                          : MindMotion.standard,
-                      curve: MindMotion.iosCurve,
-                      widthFactor:
-                          (_currentStep / (_totalSteps - 1)).clamp(0.0, 1.0),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: tokens.primary,
-                          borderRadius: BorderRadius.circular(99),
+        child: MindPageContainer(
+          maxWidth: 560,
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              _buildTopBar(tokens, strings, activeLocale),
+              if (_currentStep > 0)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 6,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: Container(
+                      height: 4,
+                      color: tokens.line,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: AnimatedFractionallySizedBox(
+                        duration: reduceMotion
+                            ? Duration.zero
+                            : MindMotion.standard,
+                        curve: MindMotion.iosCurve,
+                        widthFactor:
+                            (_currentStep / (_totalSteps - 1)).clamp(0.0, 1.0),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: tokens.primary,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: reduceMotion ? Duration.zero : MindMotion.standard,
+                  switchInCurve: MindMotion.iosCurve,
+                  child: _buildActiveStep(tokens, strings),
+                ),
               ),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: reduceMotion ? Duration.zero : MindMotion.standard,
-                switchInCurve: MindMotion.iosCurve,
-                child: _buildActiveStep(tokens, strings),
-              ),
-            ),
-            _buildBottomBar(tokens, strings),
-          ],
+              _buildBottomBar(tokens, strings),
+            ],
+          ),
         ),
       ),
     );
@@ -404,20 +412,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
             ),
           ),
-          TextButton(
+          MindButton(
+            text: strings.skipBtn,
+            variant: MindButtonVariant.ghost,
+            size: MindButtonSize.md,
             onPressed: _skipCurrentStep,
-            style: TextButton.styleFrom(
-              minimumSize: const Size(56, 48),
-              foregroundColor: tokens.ink2,
-            ),
-            child: Text(
-              strings.skipBtn,
-              style: LabTheme.textStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w700,
-                color: tokens.ink2,
-              ),
-            ),
           ),
         ],
       ),
@@ -823,6 +822,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             children: _ageRanges.map((range) {
               final selected = _selectedAgeRange == range;
               return MindPressable(
+                selected: selected,
+                semanticLabel: _ageLabel(range, strings),
                 onPressed: () {
                   HapticFeedback.selectionClick();
                   setState(() => _selectedAgeRange = range);
@@ -868,7 +869,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
-                  Icon(Icons.visibility_outlined, size: 20, color: tokens.ink),
+                  Icon(CupertinoIcons.eye, size: 20, color: tokens.ink),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -878,6 +879,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         height: 1.4,
                         fontWeight: FontWeight.w600,
                         color: tokens.ink,
+                        isArabic:
+                            Directionality.of(context) == TextDirection.rtl,
                       ),
                     ),
                   ),
@@ -892,7 +895,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               borderColor: tokens.safety.withValues(alpha: 0.40),
               child: Row(
                 children: [
-                  Icon(Icons.shield_outlined, color: tokens.safety, size: 20),
+                  Icon(CupertinoIcons.shield, color: tokens.safety, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -902,6 +905,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         height: 1.45,
                         fontWeight: FontWeight.w600,
                         color: tokens.ink,
+                        isArabic:
+                            Directionality.of(context) == TextDirection.rtl,
                       ),
                     ),
                   ),
@@ -913,7 +918,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           MindCard(
             variant: MindCardVariant.flat,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
                   strings.onboardingCrisisSafetyNote,
@@ -921,20 +926,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     fontSize: 14.0,
                     height: 1.45,
                     color: tokens.ink2,
+                    isArabic: Directionality.of(context) == TextDirection.rtl,
                   ),
                 ),
-                const SizedBox(height: 8),
-                TextButton.icon(
+                const SizedBox(height: 12),
+                MindButton(
+                  text: strings.openCrisisResourcesLabel,
+                  leadingIcon: CupertinoIcons.phone,
+                  variant: MindButtonVariant.danger,
+                  size: MindButtonSize.md,
+                  isFullWidth: true,
                   onPressed: () => SupportModalSheet.show(context),
-                  icon: Icon(Icons.phone_in_talk_rounded, color: tokens.safety),
-                  label: Text(
-                    strings.openCrisisResourcesLabel,
-                    style: LabTheme.textStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: tokens.safety,
-                    ),
-                  ),
                 ),
               ],
             ),
@@ -1027,8 +1029,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                     Icon(
                       _selectedGoals.contains(goalKey)
-                          ? Icons.check_circle_rounded
-                          : Icons.circle_outlined,
+                          ? CupertinoIcons.check_mark_circled_solid
+                          : CupertinoIcons.circle,
                       size: 20,
                       color: _selectedGoals.contains(goalKey)
                           ? tokens.onPrimary
@@ -1137,7 +1139,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     decoration: InputDecoration(
                       hintText: strings.clinicCodeFieldHint,
                       prefixIcon: Icon(
-                        Icons.qr_code_outlined,
+                        CupertinoIcons.qrcode,
                         size: 20,
                         color: tokens.ink2,
                       ),
@@ -1254,15 +1256,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             }).toList(),
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
+          MindButton(
             key: const ValueKey('onboarding-search-300-conditions-btn'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(48, 48),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(tokens.buttonRadius),
-              ),
-              side: BorderSide(color: tokens.lineStrong),
-            ),
+            text: _selectedConditionIds.isEmpty
+                ? strings.search300ConditionsCta
+                : '${strings.search300ConditionsCta} (${_selectedConditionIds.length})',
+            leadingIcon: CupertinoIcons.search,
+            variant: MindButtonVariant.secondary,
+            size: MindButtonSize.md,
+            isFullWidth: true,
             onPressed: () async {
               final res = await ClinicalConditionSearchSheet.show(
                 context,
@@ -1280,17 +1282,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 });
               }
             },
-            icon: Icon(CupertinoIcons.search, size: 18, color: tokens.ink),
-            label: Text(
-              _selectedConditionIds.isEmpty
-                  ? strings.search300ConditionsCta
-                  : '${strings.search300ConditionsCta} (${_selectedConditionIds.length})',
-              style: LabTheme.textStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: tokens.ink,
-              ),
-            ),
           ),
         ],
       ),

@@ -564,14 +564,20 @@ class _EnterQrCodeDialogState extends State<_EnterQrCodeDialog> {
   Widget build(BuildContext context) {
     final strings = widget.strings;
     final tokens = widget.tokens;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     return MindDialog(
       title: strings.scanDoctorQrSheetTitle,
       icon: CupertinoIcons.qrcode,
-      content: TextField(
+      content: TextFormField(
         controller: _controller,
         minLines: 2,
         maxLines: 4,
-        style: LabTheme.textStyle(color: tokens.ink, fontSize: 14.5),
+        textDirection: TextDirection.ltr,
+        style: LabTheme.textStyle(
+          color: tokens.ink,
+          fontSize: 14.5,
+          isArabic: isRtl,
+        ),
         decoration: InputDecoration(
           hintText: '${ClinicInvitePayload.qrPrefix}...',
           suffixIcon: IconButton(
