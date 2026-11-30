@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,7 +75,7 @@ class _LockOverlayState extends ConsumerState<LockOverlay>
                   alignment: AlignmentDirectional.centerEnd,
                   child: MindBadge(
                     key: const ValueKey<String>('lock-overlay-lang-btn'),
-                    icon: Icons.language_rounded,
+                    icon: CupertinoIcons.globe,
                     label: AppLanguage.fromCode(strings.languageCode).shortCode,
                     onTap: () {
                       HapticFeedback.selectionClick();
@@ -114,7 +115,7 @@ class _LockOverlayState extends ConsumerState<LockOverlay>
                       ),
                     ),
                     child: Icon(
-                      Icons.lock_person_rounded,
+                      CupertinoIcons.lock_shield_fill,
                       size: 38,
                       color: tokens.primary,
                     ),
@@ -142,7 +143,7 @@ class _LockOverlayState extends ConsumerState<LockOverlay>
                   const SizedBox(height: 32),
                   MindButton(
                     text: strings.unlockWithBiometricsBtn,
-                    leadingIcon: Icons.lock_open_rounded,
+                    leadingIcon: CupertinoIcons.lock_open,
                     isFullWidth: true,
                     onPressed: () async {
                       HapticFeedback.mediumImpact();

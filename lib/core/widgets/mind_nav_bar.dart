@@ -132,17 +132,20 @@ class MindLargeTitleHeader extends StatelessWidget {
           final stackTrailing =
               trailing != null &&
               (constraints.maxWidth < 400 || textScale > 19.0);
-          final titleWidget = Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: LabTheme.textStyle(
-              fontSize: 30,
-              fontWeight: FontWeight.w700,
-              height: 1.14,
-              letterSpacing: -0.65,
-              color: tokens.ink,
-              isArabic: isRtl,
+          final titleWidget = Semantics(
+            header: true,
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: LabTheme.textStyle(
+                fontSize: 30,
+                fontWeight: FontWeight.w700,
+                height: 1.14,
+                letterSpacing: -0.65,
+                color: tokens.ink,
+                isArabic: isRtl,
+              ),
             ),
           );
 

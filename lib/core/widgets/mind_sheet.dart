@@ -15,6 +15,10 @@ Future<T?> showMindSheet<T>({
   bool scrollable = true,
   EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(18, 10, 18, 28),
   String? title,
+  String? subtitle,
+  IconData? headerIcon,
+  WidgetBuilder? footerBuilder,
+  double maxHeightFraction = 0.90,
 }) {
   final tokens = context.tokens;
   return showModalBottomSheet<T>(
@@ -31,6 +35,10 @@ Future<T?> showMindSheet<T>({
         scrollable: scrollable,
         padding: padding,
         title: title,
+        subtitle: subtitle,
+        headerIcon: headerIcon,
+        footer: footerBuilder?.call(sheetContext),
+        maxHeightFraction: maxHeightFraction,
         child: builder(sheetContext),
       );
     },
@@ -46,6 +54,10 @@ class MindSheet extends StatelessWidget {
     this.showCloseButton = false,
     this.scrollable = true,
     this.title,
+    this.subtitle,
+    this.headerIcon,
+    this.footer,
+    this.maxHeightFraction = 0.90,
     this.padding = const EdgeInsets.fromLTRB(18, 10, 18, 28),
   });
 
@@ -54,15 +66,22 @@ class MindSheet extends StatelessWidget {
   final bool showCloseButton;
   final bool scrollable;
   final String? title;
+  final String? subtitle;
+  final IconData? headerIcon;
+  final Widget? footer;
+  final double maxHeightFraction;
   final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final size = MediaQuery.sizeOf(context);
-    final maxHeight = size.height * 0.90;
+    final maxHeight = size.height * maxHeightFraction.clamp(0.45, 0.95);
     final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
     final isWide = size.width >= 840;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
+    final hasHeader = title != null || subtitle != null || headerIcon != null || showCloseButton;
 
     final sheet = Container(
       constraints: BoxConstraints(
@@ -84,70 +103,122 @@ class MindSheet extends StatelessWidget {
               : BorderSide.none,
         ),
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: padding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (showGrabHandle) ...[
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 5,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: tokens.lineStrong,
-                      borderRadius: BorderRadius.circular(9),
+      // Remove bottom keyboard viewInsets inside the sheet container because the
+      // outer Padding already lifts the entire sheet above the keyboard.
+      child: MediaQuery.removeViewInsets(
+        context: context,
+        removeBottom: true,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: padding,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (showGrabHandle) ...[
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 5,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: tokens.lineStrong,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
                     ),
                   ),
-                ),
-              ],
-              if (title != null || showCloseButton) ...[
-                Row(
-                  children: [
-                    if (title != null)
-                      Expanded(
-                        child: Text(
-                          title!,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                      )
-                    else
-                      const Spacer(),
-                    if (showCloseButton)
-                      IconButton(
-                        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                        constraints: const BoxConstraints(
-                          minWidth: 48,
-                          minHeight: 48,
-                        ),
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        icon: Container(
-                          width: 30,
-                          height: 30,
+                ],
+                if (hasHeader) ...[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      if (headerIcon != null) ...[
+                        Container(
+                          width: 38,
+                          height: 38,
                           decoration: BoxDecoration(
-                            color: tokens.surface2,
-                            shape: BoxShape.circle,
+                            color: tokens.primarySoft,
+                            borderRadius: BorderRadius.circular(11),
                           ),
                           alignment: Alignment.center,
                           child: Icon(
-                            CupertinoIcons.xmark,
-                            size: 16,
-                            color: tokens.ink2,
+                            headerIcon,
+                            size: 19,
+                            color: tokens.accentInk,
                           ),
                         ),
-                      ),
-                  ],
+                        const SizedBox(width: 12),
+                      ],
+                      if (title != null || subtitle != null)
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (title != null)
+                                  Text(
+                                    title!,
+                                    style: Theme.of(context).textTheme.headlineSmall,
+                                  ),
+                                if (subtitle != null) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    subtitle!,
+                                    style: TextStyle(
+                                      fontFamily: isRtl ? 'Noto Sans Arabic' : 'Inter',
+                                      fontSize: 13.0,
+                                      height: 1.4,
+                                      color: tokens.ink2,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        )
+                      else
+                        const Spacer(),
+                      if (showCloseButton)
+                        IconButton(
+                          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          icon: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: tokens.surface2,
+                              shape: BoxShape.circle,
+                            ),
+                            alignment: Alignment.center,
+                            child: Icon(
+                              CupertinoIcons.xmark,
+                              size: 16,
+                              color: tokens.ink2,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                Flexible(
+                  child: scrollable ? SingleChildScrollView(child: child) : child,
                 ),
-                const SizedBox(height: 8),
+                if (footer != null) ...[
+                  const SizedBox(height: 12),
+                  Container(height: MindTokens.hairline, color: tokens.line),
+                  const SizedBox(height: 12),
+                  footer!,
+                ],
               ],
-              Flexible(
-                child: scrollable ? SingleChildScrollView(child: child) : child,
-              ),
-            ],
+            ),
           ),
         ),
       ),

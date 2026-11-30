@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +7,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/localization/app_strings.dart';
 import '../../app/theme/lab_theme.dart';
 import '../../app/theme/mind_tokens.dart';
+import '../widgets/mind_button.dart';
 import '../widgets/mind_pressable.dart';
+import '../widgets/mind_sheet.dart';
 import '../widgets/mind_toast.dart';
 import 'safety_model.dart';
 
@@ -48,7 +51,7 @@ class SupportButton extends ConsumerWidget {
                 ),
               ),
               child: Icon(
-                Icons.shield_outlined,
+                CupertinoIcons.shield,
                 size: 20,
                 color: tokens.safety,
               ),
@@ -90,7 +93,7 @@ class EmergencyHelpLink extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                Icons.health_and_safety_outlined,
+                CupertinoIcons.heart_circle,
                 size: 18,
                 color: tokens.safety,
               ),
@@ -122,12 +125,11 @@ class SupportModalSheet extends ConsumerWidget {
 
   static Future<void> show(BuildContext context) {
     HapticFeedback.lightImpact();
-    return showModalBottomSheet<void>(
+    return showMindSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => const SupportModalSheet(),
+      scrollable: false,
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 22),
+      builder: (_) => const SupportModalSheet(),
     );
   }
 
@@ -186,187 +188,165 @@ class SupportModalSheet extends ConsumerWidget {
     final tokens = context.tokens;
     final strings = ref.watch(appStringsProvider);
     final resources = CrisisResource.tunisianResources;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
-    return SafeArea(
-      child: Container(
-        decoration: BoxDecoration(
-          color: tokens.surface,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(tokens.sheetRadius),
-          ),
-          border: Border.all(color: tokens.line, width: 1),
-        ),
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: tokens.safetySoft,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.shield_outlined,
-                    color: tokens.safety,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        strings.supportModalTitle,
-                        style: LabTheme.textStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 17,
-                          color: tokens.ink,
-                        ),
-                      ),
-                      Text(
-                        strings.supportModalSub,
-                        style: LabTheme.textStyle(
-                          fontSize: 13.0,
-                          color: tokens.ink2,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                  icon: Icon(Icons.close_rounded, size: 22, color: tokens.ink2),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              strings.supportModalBody,
-              style: LabTheme.textStyle(
-                fontSize: 14.5,
-                color: tokens.ink2,
-                height: 1.5,
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: tokens.safetySoft,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                CupertinoIcons.shield,
+                color: tokens.safety,
+                size: 22,
               ),
             ),
-            const SizedBox(height: 16),
-            Flexible(
-              child: ListView.separated(
-                shrinkWrap: true,
-                itemCount: resources.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
-                itemBuilder: (ctx, index) {
-                  final res = resources[index];
-                  final hasPhone = res.phone.isNotEmpty;
-
-                  return Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: tokens.surface2,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: tokens.line, width: 1),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.supportModalTitle,
+                      style: LabTheme.textStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 17,
+                        color: tokens.ink,
+                        isArabic: isRtl,
+                      ),
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                res.localizedName(strings),
-                                style: LabTheme.textStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
-                                  color: tokens.ink,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                res.localizedDescription(strings),
-                                style: LabTheme.textStyle(
-                                  fontSize: 13.5,
-                                  height: 1.4,
-                                  color: tokens.ink2,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        if (hasPhone)
-                          Semantics(
-                            button: true,
-                            label: '${res.localizedName(strings)} ${_formatPhone(res.phone)}',
-                            child: FilledButton.icon(
-                              style: FilledButton.styleFrom(
-                                backgroundColor: tokens.safety,
-                                foregroundColor: tokens.isDark
-                                    ? tokens.bg
-                                    : MindTokens.pureWhiteConstant,
-                                minimumSize: const Size(56, 52),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 12,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              icon: const Icon(Icons.phone_outlined, size: 17),
-                              label: Text(
-                                _formatPhone(res.phone),
-                                style: LabTheme.textStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 14.0,
-                                  color: tokens.isDark
-                                      ? tokens.bg
-                                      : MindTokens.pureWhiteConstant,
-                                ),
-                              ),
-                              onPressed: () =>
-                                  _makeCall(context, strings, res.phone),
-                            ),
-                          )
-                        else if (res.website != null)
-                          OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              side: BorderSide(color: tokens.lineStrong),
-                              minimumSize: const Size(48, 48),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 10,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
-                            onPressed: () =>
-                                _openWeb(context, strings, res.website!),
-                            child: Text(
-                              strings.infoBadge,
-                              style: LabTheme.textStyle(
-                                color: tokens.ink,
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                      ],
+                    Text(
+                      strings.supportModalSub,
+                      style: LabTheme.textStyle(
+                        fontSize: 13.0,
+                        color: tokens.ink2,
+                        isArabic: isRtl,
+                      ),
                     ),
-                  );
-                },
+                  ],
+                ),
               ),
+            ),
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: tokens.surface2,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  CupertinoIcons.xmark,
+                  size: 16,
+                  color: tokens.ink2,
+                ),
+              ),
+              onPressed: () => Navigator.of(context).pop(),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 12),
+        Text(
+          strings.supportModalBody,
+          style: LabTheme.textStyle(
+            fontSize: 14.5,
+            color: tokens.ink2,
+            height: 1.5,
+            isArabic: isRtl,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Flexible(
+          child: ListView.separated(
+            shrinkWrap: true,
+            itemCount: resources.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            itemBuilder: (ctx, index) {
+              final res = resources[index];
+              final hasPhone = res.phone.isNotEmpty;
+
+              return Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: tokens.surface2,
+                  borderRadius: BorderRadius.circular(tokens.tileRadius),
+                  border: Border.all(
+                    color: tokens.line,
+                    width: MindTokens.hairline,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            res.localizedName(strings),
+                            style: LabTheme.textStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                              color: tokens.ink,
+                              isArabic: isRtl,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            res.localizedDescription(strings),
+                            style: LabTheme.textStyle(
+                              fontSize: 13.5,
+                              height: 1.4,
+                              color: tokens.ink2,
+                              isArabic: isRtl,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    if (hasPhone)
+                      Semantics(
+                        button: true,
+                        label:
+                            '${res.localizedName(strings)} ${_formatPhone(res.phone)}',
+                        child: MindButton(
+                          text: _formatPhone(res.phone),
+                          leadingIcon: CupertinoIcons.phone,
+                          variant: MindButtonVariant.danger,
+                          size: MindButtonSize.md,
+                          onPressed: () =>
+                              _makeCall(context, strings, res.phone),
+                        ),
+                      )
+                    else if (res.website != null)
+                      MindButton(
+                        text: strings.infoBadge,
+                        variant: MindButtonVariant.secondary,
+                        size: MindButtonSize.md,
+                        onPressed: () =>
+                            _openWeb(context, strings, res.website!),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

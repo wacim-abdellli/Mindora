@@ -220,6 +220,24 @@ void main() {
             greaterThanOrEqualTo(4.5),
             reason: '$themeName safety on surface contrast',
           );
+          expect(
+            _contrastRatio(t.ink2, t.primarySoft),
+            greaterThanOrEqualTo(4.5),
+            reason: '$themeName ink2 on primarySoft contrast',
+          );
+          for (final mood in AppMood.values) {
+            final fg = t.moodForeground(mood);
+            expect(
+              _contrastRatio(fg, t.surface),
+              greaterThanOrEqualTo(4.5),
+              reason: '$themeName moodForeground(${mood.key}) on surface',
+            );
+            expect(
+              _contrastRatio(fg, t.surface2),
+              greaterThanOrEqualTo(4.5),
+              reason: '$themeName moodForeground(${mood.key}) on surface2',
+            );
+          }
         }
 
         // onMood on every mood color & highlight

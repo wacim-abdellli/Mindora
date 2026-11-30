@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/localization/app_strings.dart';
@@ -155,7 +155,7 @@ class _PrecisionEqualizerCapsule extends StatelessWidget {
               onPressed: selected > 1 ? () => onChanged(selected - 1) : null,
               child: Center(
                 child: Icon(
-                  Icons.remove_rounded,
+                  CupertinoIcons.minus,
                   size: 18,
                   color: selected > 1 ? tokens.ink : tokens.ink3,
                 ),
@@ -294,7 +294,7 @@ class _PrecisionEqualizerCapsule extends StatelessWidget {
               onPressed: selected < 10 ? () => onChanged(selected + 1) : null,
               child: Center(
                 child: Icon(
-                  Icons.add_rounded,
+                  CupertinoIcons.plus,
                   size: 18,
                   color: selected < 10 ? tokens.ink : tokens.ink3,
                 ),

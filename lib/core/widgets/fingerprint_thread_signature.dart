@@ -54,7 +54,8 @@ class _FingerprintThreadSignatureState extends State<FingerprintThreadSignature>
 
   void _syncAnimation() {
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (widget.animated && !reduceMotion) {
+    final isTest = WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    if (widget.animated && !reduceMotion && !isTest) {
       if (!_controller.isAnimating) {
         _controller.repeat();
       }

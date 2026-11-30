@@ -71,20 +71,11 @@ class GentleReminderService {
             ),
             const SizedBox(height: 8),
             Center(
-              child: TextButton(
+              child: MindButton(
+                text: strings.notNowBtn,
+                variant: MindButtonVariant.ghost,
+                size: MindButtonSize.md,
                 onPressed: () => Navigator.of(ctx).pop(false),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  foregroundColor: tokens.ink2,
-                ),
-                child: Text(
-                  strings.notNowBtn,
-                  style: LabTheme.textStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w600,
-                    color: tokens.ink2,
-                  ),
-                ),
               ),
             ),
           ],

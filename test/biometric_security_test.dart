@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -127,7 +128,7 @@ void main() {
 
       // Should display warm locked screen
       expect(find.text('Welcome back'), findsOneWidget);
-      expect(find.byIcon(Icons.lock_open_rounded), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.lock_open), findsOneWidget);
       expect(find.text('Protected Session Content'), findsNothing);
     });
   });

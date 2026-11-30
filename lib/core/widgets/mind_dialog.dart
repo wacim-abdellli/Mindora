@@ -62,6 +62,7 @@ class MindDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final borderColor = destructive ? tokens.dangerBorder : tokens.line;
     final titleColor = destructive ? tokens.safety : tokens.ink;
 
@@ -111,15 +112,17 @@ class MindDialog extends StatelessWidget {
                     Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(top: icon != null ? 4 : 0),
-                        child: Text(
-                          title,
-                          style: TextStyle(
-                            fontFamily: LabTheme.fontFamily,
-                            fontFamilyFallback: LabTheme.fontFallback,
-                            fontSize: 17.0,
-                            fontWeight: FontWeight.w700,
-                            height: 1.25,
-                            color: titleColor,
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            title,
+                            style: LabTheme.textStyle(
+                              fontSize: 17.0,
+                              fontWeight: FontWeight.w700,
+                              height: 1.25,
+                              color: titleColor,
+                              isArabic: isRtl,
+                            ),
                           ),
                         ),
                       ),
@@ -138,12 +141,11 @@ class MindDialog extends StatelessWidget {
                             const SizedBox(height: 10),
                             Text(
                               body!,
-                              style: TextStyle(
-                                fontFamily: LabTheme.fontFamily,
-                                fontFamilyFallback: LabTheme.fontFallback,
+                              style: LabTheme.textStyle(
                                 fontSize: 14.5,
                                 height: 1.5,
                                 color: tokens.ink2,
+                                isArabic: isRtl,
                               ),
                             ),
                           ],

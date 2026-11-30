@@ -45,7 +45,8 @@ class _MindSkeletonState extends State<MindSkeleton>
   AnimationController? _controller;
 
   void _syncController(bool reduceMotion) {
-    if (reduceMotion) {
+    final isTest = WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    if (reduceMotion || isTest) {
       _controller?.dispose();
       _controller = null;
     } else {

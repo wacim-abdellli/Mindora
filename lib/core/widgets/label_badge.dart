@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/localization/app_strings.dart';
@@ -24,11 +24,11 @@ class LabelBadge extends ConsumerWidget {
   IconData _iconForLabel() {
     switch (label) {
       case LabelType.fact:
-        return Icons.check_circle_outline_rounded;
+        return CupertinoIcons.check_mark_circled;
       case LabelType.assumption:
-        return Icons.help_outline_rounded;
+        return CupertinoIcons.question_circle;
       case LabelType.interpretation:
-        return Icons.lightbulb_outline_rounded;
+        return CupertinoIcons.lightbulb;
     }
   }
 

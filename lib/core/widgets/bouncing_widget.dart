@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
-/// Tactile spring-scale interactive wrapper.
+import 'mind_pressable.dart';
+
+/// Legacy compatibility wrapper delegating directly to [MindPressable].
 ///
-/// On tap down, scales the child down with haptic feedback,
-/// creating a physical, responsive hardware-like sensation.
-class BouncingWidget extends StatefulWidget {
+/// Gives existing callers keyboard focus, hover feedback, zero splash ripples,
+/// reduced-motion awareness, and unified spring scale motion without spawning
+/// a redundant [AnimationController].
+class BouncingWidget extends StatelessWidget {
   const BouncingWidget({
     super.key,
     required this.child,
@@ -24,79 +26,15 @@ class BouncingWidget extends StatefulWidget {
   final String? semanticLabel;
 
   @override
-  State<BouncingWidget> createState() => _BouncingWidgetState();
-}
-
-class _BouncingWidgetState extends State<BouncingWidget> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _scaleAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-      reverseDuration: widget.duration,
-      lowerBound: 0.0,
-      upperBound: 1.0,
-    );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: widget.scaleDown).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _onTapDown(TapDownDetails details) {
-    if (widget.onTap == null) return;
-    if (widget.enableHaptic) {
-      HapticFeedback.selectionClick();
-    }
-    if (!MediaQuery.disableAnimationsOf(context)) {
-      _controller.forward();
-    }
-  }
-
-  void _onTapUp(TapUpDetails details) {
-    if (widget.onTap == null) return;
-    if (_controller.value > 0) {
-      _controller.reverse();
-    }
-    widget.onTap?.call();
-  }
-
-  void _onTapCancel() {
-    if (_controller.value > 0) {
-      _controller.reverse();
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    return Semantics(
-      button: true,
-      enabled: widget.onTap != null,
-      label: widget.semanticLabel,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: _onTapDown,
-        onTapUp: _onTapUp,
-        onTapCancel: _onTapCancel,
-        child: AnimatedBuilder(
-          animation: _scaleAnimation,
-          builder: (context, child) => Transform.scale(
-            scale: reduceMotion ? 1.0 : _scaleAnimation.value,
-            child: child,
-          ),
-          child: widget.child,
-        ),
-      ),
+    return MindPressable(
+      onPressed: onTap,
+      enabled: onTap != null,
+      pressScale: scaleDown,
+      enableHaptic: enableHaptic,
+      semanticLabel: semanticLabel,
+      borderRadius: BorderRadius.circular(16),
+      child: child,
     );
   }
 }

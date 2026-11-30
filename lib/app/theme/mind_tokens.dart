@@ -418,11 +418,32 @@ class MindTokens extends ThemeExtension<MindTokens> {
   Color blobTintFor(Color accent) => tint(accent, tintBlob);
 
   /// Soft primary tint for subtle highlights & active pill fills.
-  Color get primarySoft => tint(primary, isDark ? 0.18 : 0.12);
+  Color get primarySoft => tint(primary, isDark ? 0.12 : 0.10);
 
   /// WCAG AA-verified text/icon accent foreground on [surface] / [bg] / [surface2]
   /// (`#0F766E` >= 5.2:1 in Daylight; `#2DD4BF` >= 10.1:1 in Obsidian Dark).
   Color get accentInk => isDark ? darkAccentInk : lightAccentInk;
+
+  /// WCAG AA-verified foreground text/icon color for [mood] on cards and wells.
+  ///
+  /// Raw Daylight mood fills (e.g., Good `#FFC93C`, Calm `#2DD4BF`) are reserved
+  /// for fills, borders, orbs, and chart strokes; this maps them to >= 4.9:1
+  /// foreground ink in Daylight while preserving vivid mood ink on Obsidian Dark.
+  Color moodForeground(AppMood mood) {
+    if (isDark) return moodColor(mood);
+    return switch (mood) {
+      AppMood.good => const Color(0xFF92400E),
+      AppMood.calm => const Color(0xFF0F766E),
+      AppMood.anxious => const Color(0xFF0369A1),
+      AppMood.frustrated => const Color(0xFFC2410C),
+      AppMood.heavy => const Color(0xFF475569),
+      AppMood.restless => const Color(0xFF854D0E),
+    };
+  }
+
+  /// Convenience wrapper around [moodForeground] for stored mood key strings.
+  Color moodForegroundByKey(String? key) =>
+      moodForeground(AppMood.fromKey(key));
 
   /// WCAG AA/AAA foreground text/icon color placed over [safety] fills.
   Color get onSafety => isDark ? darkOnSafety : lightOnSafety;

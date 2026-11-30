@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -307,7 +308,7 @@ void main() {
       await tester.tap(find.text('Trigger Toast'));
       await tester.pump();
       expect(find.text('Saved above sheet'), findsOneWidget);
-      expect(find.byIcon(Icons.check_circle_outline_rounded), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.check_mark_circled), findsOneWidget);
     });
 
     testWidgets('MindSheet constrains width to 600px on desktop viewports', (tester) async {

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/theme/lab_theme.dart';
@@ -24,17 +25,17 @@ void showMindToast(
     MindToastVariant.success => (
         tokens.success,
         tokens.onSuccess,
-        Icons.check_circle_outline_rounded,
+        CupertinoIcons.check_mark_circled,
       ),
     MindToastVariant.warning => (
         tokens.warning,
         tokens.onWarning,
-        Icons.info_outline_rounded,
+        CupertinoIcons.info,
       ),
     MindToastVariant.error => (
         tokens.safety,
         tokens.onSafety,
-        Icons.error_outline_rounded,
+        CupertinoIcons.exclamationmark_triangle,
       ),
   };
 
@@ -119,12 +120,11 @@ class _MindToastBody extends StatelessWidget {
           child: Text(
             message,
             textAlign: icon == null ? TextAlign.center : TextAlign.start,
-            style: TextStyle(
-              fontFamily: LabTheme.fontFamily,
-              fontFamilyFallback: LabTheme.fontFallback,
+            style: LabTheme.textStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: foregroundColor,
+              isArabic: Directionality.of(context) == TextDirection.rtl,
             ),
           ),
         ),

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -229,7 +230,7 @@ void main() {
 
       // Zero loud nav text label on wide screens; quiet shield icon only.
       expect(find.text('Crisis Support'), findsNothing);
-      expect(find.byIcon(Icons.shield_outlined), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.shield), findsOneWidget);
 
       final buttonSize = tester.getSize(find.byType(SupportButton));
       expect(buttonSize.width, greaterThanOrEqualTo(48));

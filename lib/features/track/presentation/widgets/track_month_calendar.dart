@@ -189,7 +189,9 @@ class TrackMonthCalendar extends StatelessWidget {
 
               if (isFuture) {
                 circleBg = Colors.transparent;
-                textColor = tokens.ink3.withValues(alpha: 0.42);
+                textColor = tokens.ink3.withValues(
+                  alpha: tokens.isDark ? 0.68 : 0.58,
+                );
                 circleBorder = null;
               } else if (isSelected) {
                 circleBg = isLogged ? moodFill : tokens.primary;
