@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,11 +27,13 @@ class ClinicalBriefPreviewSheet extends ConsumerStatefulWidget {
     required this.record,
     this.encryptedCode,
     this.activeFocusPlan,
+    this.showHeader = true,
   });
 
   final ClinicianPatientRecord record;
   final String? encryptedCode;
   final PostVisitFocusPlan? activeFocusPlan;
+  final bool showHeader;
 
   static Future<void> show(
     BuildContext context, {
@@ -38,15 +41,20 @@ class ClinicalBriefPreviewSheet extends ConsumerStatefulWidget {
     String? encryptedCode,
     PostVisitFocusPlan? activeFocusPlan,
   }) {
+    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      showGrabHandle: false,
+      title: strings.clinicalBriefTitle,
+      subtitle: strings.clinicalBriefSubtitle,
+      headerIcon: CupertinoIcons.doc_text,
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
       builder: (_) => ClinicalBriefPreviewSheet(
         record: record,
         encryptedCode: encryptedCode,
         activeFocusPlan: activeFocusPlan,
+        showHeader: false,
       ),
     );
   }
@@ -63,6 +71,7 @@ class _ClinicalBriefPreviewSheetState
   String? _errorText;
   bool _includeClinicianNotes = true;
   bool _isRendering = false;
+  int _renderSeq = 0;
   bool _isSaving = false;
   bool _isPrinting = false;
   bool _isSharing = false;
@@ -84,6 +93,7 @@ class _ClinicalBriefPreviewSheetState
   }
 
   Future<void> _render() async {
+    final seq = ++_renderSeq;
     setState(() {
       _isRendering = true;
       _errorText = null;
@@ -99,14 +109,14 @@ class _ClinicalBriefPreviewSheetState
         includeClinicianNotes: _includeClinicianNotes,
         activeFocusPlan: widget.activeFocusPlan,
       );
-      if (mounted) {
+      if (mounted && seq == _renderSeq) {
         setState(() {
           _result = res;
           _isRendering = false;
         });
       }
     } catch (_) {
-      if (mounted) {
+      if (mounted && seq == _renderSeq) {
         final strings = ref.read(appStringsProvider);
         setState(() {
           _errorText = strings.pdfExportFailedError;
@@ -118,7 +128,7 @@ class _ClinicalBriefPreviewSheetState
 
   Future<void> _savePdf(AppStrings strings) async {
     final res = _result;
-    if (res == null || _isSaving) return;
+    if (res == null || _isSaving || _isRendering) return;
     setState(() {
       _isSaving = true;
       _errorText = null;
@@ -152,7 +162,7 @@ class _ClinicalBriefPreviewSheetState
 
   Future<void> _printPdf(AppStrings strings) async {
     final res = _result;
-    if (res == null || _isPrinting) return;
+    if (res == null || _isPrinting || _isRendering) return;
     setState(() {
       _isPrinting = true;
       _errorText = null;
@@ -184,7 +194,7 @@ class _ClinicalBriefPreviewSheetState
 
   Future<void> _sharePdf(AppStrings strings) async {
     final res = _result;
-    if (res == null || _isSharing) return;
+    if (res == null || _isSharing || _isRendering) return;
     setState(() {
       _isSharing = true;
       _errorText = null;
@@ -244,44 +254,22 @@ class _ClinicalBriefPreviewSheetState
     final screenSize = MediaQuery.sizeOf(context);
     final isWide = screenSize.width >= 840;
 
-    final sheet = Container(
+    final sheet = ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: screenSize.height * 0.90,
+        maxHeight:
+            screenSize.height * (widget.showHeader ? 0.90 : 0.74),
         maxWidth: isWide ? 600 : double.infinity,
       ),
-      decoration: BoxDecoration(
-        color: tokens.surface,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(tokens.sheetRadius),
-        ),
-        border: Border(
-          top: BorderSide(color: tokens.line),
-          left: isWide ? BorderSide(color: tokens.line) : BorderSide.none,
-          right: isWide ? BorderSide(color: tokens.line) : BorderSide.none,
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 10),
-            Center(
-              child: Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: tokens.lineStrong,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.showHeader) ...[
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 12, 8),
+              padding: const EdgeInsets.only(bottom: 8),
               child: Row(
                 children: [
                   Icon(
-                    Icons.picture_as_pdf_outlined,
+                    CupertinoIcons.doc_text,
                     size: 20,
                     color: tokens.ink,
                   ),
@@ -318,171 +306,175 @@ class _ClinicalBriefPreviewSheetState
                       minHeight: 48,
                     ),
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close_rounded, color: tokens.ink2),
+                    icon: Icon(CupertinoIcons.xmark, color: tokens.ink2),
                   ),
                 ],
               ),
             ),
-            Divider(height: 1, color: tokens.line),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (_errorText != null) ...[
-                      MindBanner(
-                        body: _errorText!,
-                        tone: MindBannerTone.safety,
-                        actionLabel: strings.tryAgainBtn,
-                        onAction: _render,
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    if (_result == null && _isRendering)
-                      const Column(
-                        children: [
-                          MindSkeleton.card(height: 240),
-                          SizedBox(height: 12),
-                          MindSkeleton.line(width: 220),
-                        ],
-                      )
-                    else if (_result != null) ...[
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          MindBadge(
-                            key: const ValueKey<String>('pdf-page-count-badge'),
-                            icon: Icons.description_outlined,
-                            label: strings.pdfPagesBadge(_result!.pageCount),
-                            backgroundColor: tokens.primarySoft,
-                            textColor: tokens.ink,
-                          ),
-                          MindBadge(
-                            icon: Icons.verified_user_outlined,
-                            label: strings.confidentialRecordBadge,
-                          ),
-                        ],
-                      ),
-                      if (widget.record.clinicianNotes.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: tokens.surface2,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: tokens.line),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      strings.includeClinicianNotesToggle,
-                                      style: TextStyle(
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: tokens.ink,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      strings.includeClinicianNotesSub,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: tokens.ink2,
-                                        height: 1.3,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              MindSwitch(
-                                key: const ValueKey<String>(
-                                  'pdf-include-notes-switch',
-                                ),
-                                value: _includeClinicianNotes,
-                                semanticLabel:
-                                    strings.includeClinicianNotesToggle,
-                                onChanged: (val) {
-                                  setState(() => _includeClinicianNotes = val);
-                                  _render();
-                                },
-                              ),
-                            ],
-                          ),
+          ],
+          Divider(height: 1, color: tokens.line),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_errorText != null) ...[
+                    MindBanner(
+                      body: _errorText!,
+                      tone: MindBannerTone.safety,
+                      actionLabel: strings.tryAgainBtn,
+                      onAction: _render,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_result == null && _isRendering)
+                    const Column(
+                      children: [
+                        MindSkeleton.card(height: 240),
+                        SizedBox(height: 12),
+                        MindSkeleton.line(width: 220),
+                      ],
+                    )
+                  else if (_result != null) ...[
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        MindBadge(
+                          key: const ValueKey<String>('pdf-page-count-badge'),
+                          icon: CupertinoIcons.doc_plaintext,
+                          label: strings.pdfPagesBadge(_result!.pageCount),
+                          backgroundColor: tokens.primarySoft,
+                          textColor: tokens.ink,
+                        ),
+                        MindBadge(
+                          icon: CupertinoIcons.checkmark_shield,
+                          label: strings.confidentialRecordBadge,
                         ),
                       ],
+                    ),
+                    if (widget.record.clinicianNotes.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(
-                            tokens.inputRadius,
-                          ),
+                          color: tokens.surface2,
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: tokens.line),
                         ),
-                        clipBehavior: Clip.antiAlias,
-                        child: AspectRatio(
-                          aspectRatio: 595 / 842,
-                          child: Image.memory(
-                            _result!.previewPngBytes,
-                            fit: BoxFit.contain,
-                          ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    strings.includeClinicianNotesToggle,
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: tokens.ink,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    strings.includeClinicianNotesSub,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: tokens.ink2,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            MindSwitch(
+                              key: const ValueKey<String>(
+                                'pdf-include-notes-switch',
+                              ),
+                              value: _includeClinicianNotes,
+                              semanticLabel:
+                                  strings.includeClinicianNotesToggle,
+                              onChanged: (val) {
+                                setState(() => _includeClinicianNotes = val);
+                                _render();
+                              },
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 14),
-                      MindButton(
-                        key: const ValueKey<String>('pdf-share-btn'),
-                        text: strings.sharePdfBriefBtn,
-                        variant: MindButtonVariant.primary,
-                        leadingIcon: Icons.ios_share_rounded,
-                        isFullWidth: true,
-                        isLoading: _isSharing,
-                        onPressed: () => _sharePdf(strings),
-                      ),
-                      const SizedBox(height: 10),
-                      MindButton(
-                        key: const ValueKey<String>('pdf-save-btn'),
-                        text: strings.savePdfBriefBtn,
-                        variant: MindButtonVariant.secondary,
-                        leadingIcon: Icons.download_rounded,
-                        isFullWidth: true,
-                        isLoading: _isSaving,
-                        onPressed: () => _savePdf(strings),
-                      ),
-                      const SizedBox(height: 10),
-                      MindButton(
-                        key: const ValueKey<String>('pdf-print-btn'),
-                        text: strings.printPdfBtn,
-                        variant: MindButtonVariant.secondary,
-                        leadingIcon: Icons.print_outlined,
-                        isFullWidth: true,
-                        isLoading: _isPrinting,
-                        onPressed: () => _printPdf(strings),
-                      ),
-                      const SizedBox(height: 10),
-                      MindButton(
-                        key: const ValueKey<String>('pdf-copy-ehr-btn'),
-                        text: strings.copyClinicalTextBtn,
-                        variant: MindButtonVariant.soft,
-                        leadingIcon: Icons.copy_rounded,
-                        isFullWidth: true,
-                        onPressed: () => _copyText(strings),
-                      ),
                     ],
+                    const SizedBox(height: 12),
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(
+                          tokens.inputRadius,
+                        ),
+                        border: Border.all(color: tokens.line),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: AspectRatio(
+                        aspectRatio: 595 / 842,
+                        child: Image.memory(
+                          _result!.previewPngBytes,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    MindButton(
+                      key: const ValueKey<String>('pdf-share-btn'),
+                      text: strings.sharePdfBriefBtn,
+                      variant: MindButtonVariant.primary,
+                      leadingIcon: CupertinoIcons.share,
+                      isFullWidth: true,
+                      isLoading: _isSharing,
+                      onPressed:
+                          _isRendering ? null : () => _sharePdf(strings),
+                    ),
+                    const SizedBox(height: 10),
+                    MindButton(
+                      key: const ValueKey<String>('pdf-save-btn'),
+                      text: strings.savePdfBriefBtn,
+                      variant: MindButtonVariant.secondary,
+                      leadingIcon: CupertinoIcons.square_arrow_down,
+                      isFullWidth: true,
+                      isLoading: _isSaving,
+                      onPressed:
+                          _isRendering ? null : () => _savePdf(strings),
+                    ),
+                    const SizedBox(height: 10),
+                    MindButton(
+                      key: const ValueKey<String>('pdf-print-btn'),
+                      text: strings.printPdfBtn,
+                      variant: MindButtonVariant.secondary,
+                      leadingIcon: CupertinoIcons.printer,
+                      isFullWidth: true,
+                      isLoading: _isPrinting,
+                      onPressed:
+                          _isRendering ? null : () => _printPdf(strings),
+                    ),
+                    const SizedBox(height: 10),
+                    MindButton(
+                      key: const ValueKey<String>('pdf-copy-ehr-btn'),
+                      text: strings.copyClinicalTextBtn,
+                      variant: MindButtonVariant.soft,
+                      leadingIcon: CupertinoIcons.doc_on_clipboard,
+                      isFullWidth: true,
+                      onPressed:
+                          _isRendering ? null : () => _copyText(strings),
+                    ),
                   ],
-                ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
 

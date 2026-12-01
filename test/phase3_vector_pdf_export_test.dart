@@ -11,6 +11,7 @@ import 'package:mind_forensics/app/theme/lab_theme.dart';
 import 'package:mind_forensics/core/export/document_exporter.dart';
 import 'package:mind_forensics/core/security/secure_key_manager.dart';
 import 'package:mind_forensics/core/widgets/mind_banner.dart';
+import 'package:mind_forensics/core/widgets/mind_button.dart';
 import 'package:mind_forensics/features/clinic_sync/domain/clinic_account_models.dart';
 import 'package:mind_forensics/features/clinician/data/clinical_brief_pdf_service.dart';
 import 'package:mind_forensics/features/clinician/data/demo_clinical_cohort.dart';
@@ -536,6 +537,80 @@ void main() {
         expect(fakeExporter.savedPngNames, hasLength(1));
         expect(fakeExporter.savedPngNames.first, startsWith('mindora_mood_aura_'));
         expect(fakeExporter.savedPngNames.first, endsWith('.png'));
+
+        await tester.pump(const Duration(seconds: 4));
+      },
+    );
+
+    testWidgets(
+      '7. ClinicalBriefPreviewSheet disables export actions while re-rendering and ignores stale completion',
+      (tester) async {
+        final fakeExporter = _FakeDocumentExporter();
+        final record = _buildRichMultiPageRecord(DateTime(2026, 11, 25, 10, 0));
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              initialLocaleProvider.overrideWithValue(const Locale('en')),
+              documentExporterProvider.overrideWithValue(fakeExporter),
+            ],
+            child: MaterialApp(
+              theme: buildMindTheme(Brightness.light),
+              home: Scaffold(
+                body: ClinicalBriefPreviewSheet(
+                  record: record,
+                  encryptedCode: 'MF-SYNC-V1:RACE_TEST',
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await _waitForRenderedImage(tester);
+
+        // Toggle notes OFF -> asynchronously starts _render() and sets _isRendering = true.
+        final notesSwitch = find.byKey(const ValueKey<String>('pdf-include-notes-switch'));
+        await tester.ensureVisible(notesSwitch);
+        await tester.tap(notesSwitch);
+        await tester.pump();
+
+        for (final keyId in const [
+          'pdf-share-btn',
+          'pdf-save-btn',
+          'pdf-print-btn',
+          'pdf-copy-ehr-btn',
+        ]) {
+          expect(
+            tester.widget<MindButton>(find.byKey(ValueKey<String>(keyId))).onPressed,
+            isNull,
+            reason: '$keyId must stay disabled while PDF re-renders',
+          );
+        }
+
+        // Toggle BACK ON rapidly while first render is in flight; stale completion must be ignored.
+        await tester.tap(notesSwitch);
+        await tester.pump();
+        for (var i = 0; i < 60; i++) {
+          final btn = tester.widget<MindButton>(
+            find.byKey(const ValueKey<String>('pdf-save-btn')),
+          );
+          if (btn.onPressed != null) break;
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+
+        final saveBtn = find.byKey(const ValueKey<String>('pdf-save-btn'));
+        expect(
+          tester.widget<MindButton>(saveBtn).onPressed,
+          isNotNull,
+        );
+        await tester.ensureVisible(saveBtn);
+        await tester.tap(saveBtn);
+        await tester.pumpAndSettle();
+        expect(fakeExporter.savedPdfNames, hasLength(1));
 
         await tester.pump(const Duration(seconds: 4));
       },

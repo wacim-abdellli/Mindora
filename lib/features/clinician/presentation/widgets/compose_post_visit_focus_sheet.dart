@@ -1,11 +1,10 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../app/config/app_edition.dart';
 import '../../../../app/localization/app_strings.dart';
-import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/mind_button.dart';
 import '../../../../core/widgets/mind_card.dart';
@@ -26,24 +25,31 @@ class ComposePostVisitFocusSheet extends ConsumerStatefulWidget {
     super.key,
     required this.patientDisplayName,
     this.patientId,
+    this.showHeader = true,
   });
 
   final String patientDisplayName;
   final String? patientId;
+  final bool showHeader;
 
   static Future<void> show(
     BuildContext context, {
     required String patientDisplayName,
     String? patientId,
   }) {
+    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      showGrabHandle: false,
+      title: '${strings.composeFocusTitle} · $patientDisplayName',
+      subtitle: strings.composeFocusSubtitle,
+      headerIcon: CupertinoIcons.paperplane,
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
       builder: (_) => ComposePostVisitFocusSheet(
         patientDisplayName: patientDisplayName,
         patientId: patientId,
+        showHeader: false,
       ),
     );
   }
@@ -63,8 +69,16 @@ class _ComposePostVisitFocusSheetState
 
   bool _isGenerating = false;
   bool _isDeliveringLocal = false;
+  bool _obscurePassphrase = true;
   String? _generatedCode;
   String? _errorText;
+
+  void _invalidateGeneratedCode() {
+    if (_generatedCode != null || _errorText != null) {
+      _generatedCode = null;
+      _errorText = null;
+    }
+  }
 
   @override
   void dispose() {
@@ -159,15 +173,7 @@ class _ComposePostVisitFocusSheetState
     await Clipboard.setData(ClipboardData(text: code));
     HapticFeedback.lightImpact();
     if (!mounted) return;
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(
-        backgroundColor: tokens.surface2,
-        content: Text(
-          strings.carePlanCodeCopiedSnackbar,
-          style: TextStyle(color: tokens.ink, fontSize: 13),
-        ),
-      ),
-    );
+    showMindToast(context, strings.carePlanCodeCopiedSnackbar);
   }
 
   Future<void> _deliverLocally(
@@ -181,8 +187,7 @@ class _ComposePostVisitFocusSheetState
     });
 
     final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final router = GoRouter.maybeOf(context);
+    final rootNav = Navigator.of(context, rootNavigator: true);
 
     try {
       final plan = _buildPlan(strings);
@@ -209,34 +214,16 @@ class _ComposePostVisitFocusSheetState
 
       if (!mounted) return;
       HapticFeedback.mediumImpact();
-      final rootContext = navigator.context;
       navigator.pop();
-      if (AppEditionConfig.isClinicianApp || hasClinicTarget) {
-        if (rootContext.mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (rootNav.mounted) {
           showMindToast(
-            rootContext,
+            rootNav.context,
             strings.focusDeliveredSnackbar,
             variant: MindToastVariant.success,
           );
         }
-      } else {
-        messenger?.showSnackBar(
-          SnackBar(
-            backgroundColor: tokens.surface2,
-            content: Text(
-              strings.focusDeliveredSnackbar,
-              style: TextStyle(color: tokens.ink, fontSize: 13),
-            ),
-            action: router == null
-                ? null
-                : SnackBarAction(
-                    label: strings.patientViewChipLabel,
-                    textColor: tokens.accentInk,
-                    onPressed: () => router.go(AppRouter.home),
-                  ),
-          ),
-        );
-      }
+      });
     } on ClinicianSyncException catch (e) {
       if (!mounted) return;
       setState(() => _errorText = strings.localizedClinicianSyncError(e.code));
@@ -252,62 +239,267 @@ class _ComposePostVisitFocusSheetState
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final strings = ref.watch(appStringsProvider);
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return Container(
+    return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.90,
+        maxHeight:
+            MediaQuery.sizeOf(context).height *
+            (widget.showHeader ? 0.90 : 0.74),
       ),
-      decoration: BoxDecoration(
-        color: tokens.surface,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(tokens.sheetRadius),
-        ),
-        border: Border(top: BorderSide(color: tokens.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: bottomInset),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 10),
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: tokens.line,
-                    borderRadius: BorderRadius.circular(2),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.showHeader) ...[
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Icon(
+                    CupertinoIcons.paperplane,
+                    size: 20,
+                    color: tokens.accentInk,
                   ),
-                ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${strings.composeFocusTitle} · ${widget.patientDisplayName}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16.5,
+                            fontWeight: FontWeight.w700,
+                            color: tokens.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          strings.composeFocusSubtitle,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: tokens.ink2,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip:
+                        MaterialLocalizations.of(context).closeButtonTooltip,
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(CupertinoIcons.xmark, color: tokens.ink2),
+                  ),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 12, 8),
-                child: Row(
-                  children: [
-                    Icon(Icons.send_outlined, size: 20, color: tokens.accentInk),
-                    const SizedBox(width: 10),
-                    Expanded(
+            ),
+          ],
+          Divider(height: 1, color: tokens.line),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    strings.followUpWindowLabel,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.ink2,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final d in [7, 14, 30])
+                        MindPill(
+                          label: strings.daysWindowLabel(d),
+                          isSelected: _followUpDays == d,
+                          onTap: () => setState(() {
+                            _followUpDays = d;
+                            _invalidateGeneratedCode();
+                          }),
+                        ),
+                      MindPill(
+                        label: strings.followUpNoneLabel,
+                        isSelected: _followUpDays == null,
+                        onTap: () => setState(() {
+                          _followUpDays = null;
+                          _invalidateGeneratedCode();
+                        }),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 16),
+                  Text(
+                    strings.focusItemsSectionLabel,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.ink2,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: _presetOptions(strings).map((preset) {
+                      final selected = _selectedPresets.contains(preset);
+                      return MindPill(
+                        label: preset,
+                        isSelected: selected,
+                        onTap: () {
+                          setState(() {
+                            if (selected) {
+                              _selectedPresets.remove(preset);
+                            } else {
+                              _selectedPresets.add(preset);
+                            }
+                            _invalidateGeneratedCode();
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _customItemCtrl,
+                    onChanged: (_) => setState(_invalidateGeneratedCode),
+                    style: TextStyle(fontSize: 13.5, color: tokens.ink),
+                    decoration: _fieldDecoration(
+                      tokens,
+                      strings.customFocusItemHint,
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+                  Text(
+                    strings.observationCueLabel,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.ink2,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _cueCtrl,
+                    maxLines: 2,
+                    onChanged: (_) => setState(_invalidateGeneratedCode),
+                    style: TextStyle(fontSize: 13.5, color: tokens.ink),
+                    decoration: _fieldDecoration(
+                      tokens,
+                      strings.observationCueHint,
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+                  Text(
+                    strings.handoffPassphraseLabel,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: tokens.ink2,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _passphraseCtrl,
+                    obscureText: _obscurePassphrase,
+                    onChanged: (_) => setState(_invalidateGeneratedCode),
+                    style: TextStyle(fontSize: 14, color: tokens.ink),
+                    decoration: _fieldDecoration(
+                      tokens,
+                      strings.handoffPassphraseHint,
+                      suffixIcon: IconButton(
+                        tooltip: strings.toggleVisibilityTooltip,
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
+                        ),
+                        icon: Icon(
+                          _obscurePassphrase
+                              ? CupertinoIcons.eye
+                              : CupertinoIcons.eye_slash,
+                          size: 18,
+                          color: tokens.ink2,
+                        ),
+                        onPressed: () => setState(
+                          () => _obscurePassphrase = !_obscurePassphrase,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  if (_errorText != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _errorText!,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: tokens.safety,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 12),
+                  MindButton(
+                    text: strings.generateCarePlanCodeBtn,
+                    variant: MindButtonVariant.soft,
+                    leadingIcon: CupertinoIcons.lock_shield,
+                    isFullWidth: true,
+                    isLoading: _isGenerating,
+                    onPressed: () => _generateEncryptedCode(strings),
+                  ),
+
+                  if (_generatedCode != null) ...[
+                    const SizedBox(height: 10),
+                    MindCard(
+                      variant: MindCardVariant.flat,
+                      padding: const EdgeInsets.all(12),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            '${strings.composeFocusTitle} · ${widget.patientDisplayName}',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                          SelectableText(
+                            _generatedCode!,
+                            maxLines: 4,
                             style: TextStyle(
-                              fontSize: 16.5,
-                              fontWeight: FontWeight.w700,
-                              color: tokens.ink,
+                              fontSize: 12.0,
+                              color: tokens.ink2,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 10),
+                          MindButton(
+                            text: strings.copySyncCodeBtn,
+                            variant: MindButtonVariant.secondary,
+                            leadingIcon: CupertinoIcons.doc_on_clipboard,
+                            isFullWidth: true,
+                            onPressed: () => _copyCode(strings, tokens),
+                          ),
+                          const SizedBox(height: 12),
+                          MindQrCodeView(
+                            data: _generatedCode!,
+                            size: 170,
+                            semanticLabel: strings.showInRoomQrBtn,
+                            overflowNotice: strings.qrCapacityExceededNote,
+                          ),
+                          const SizedBox(height: 8),
                           Text(
-                            strings.composeFocusSubtitle,
+                            strings.inRoomQrPinReminder,
+                            textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 12.0,
                               color: tokens.ink2,
                               height: 1.35,
                             ),
@@ -315,229 +507,38 @@ class _ComposePostVisitFocusSheetState
                         ],
                       ),
                     ),
-                    IconButton(
-                      tooltip:
-                          MaterialLocalizations.of(context).closeButtonTooltip,
-                      constraints: const BoxConstraints(
-                        minWidth: 48,
-                        minHeight: 48,
-                      ),
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(Icons.close_rounded, color: tokens.ink2),
-                    ),
                   ],
-                ),
-              ),
-              Divider(height: 1, color: tokens.line),
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        strings.followUpWindowLabel,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: tokens.ink2,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final d in [7, 14, 30])
-                            MindPill(
-                              label: strings.daysWindowLabel(d),
-                              isSelected: _followUpDays == d,
-                              onTap: () => setState(() => _followUpDays = d),
-                            ),
-                          MindPill(
-                            label: strings.followUpNoneLabel,
-                            isSelected: _followUpDays == null,
-                            onTap: () => setState(() => _followUpDays = null),
-                          ),
-                        ],
-                      ),
 
-                      const SizedBox(height: 16),
-                      Text(
-                        strings.focusItemsSectionLabel,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: tokens.ink2,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: _presetOptions(strings).map((preset) {
-                          final selected = _selectedPresets.contains(preset);
-                          return MindPill(
-                            label: preset,
-                            isSelected: selected,
-                            onTap: () {
-                              setState(() {
-                                if (selected) {
-                                  _selectedPresets.remove(preset);
-                                } else {
-                                  _selectedPresets.add(preset);
-                                }
-                              });
-                            },
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: 10),
-                      TextField(
-                        controller: _customItemCtrl,
-                        style: TextStyle(fontSize: 13.5, color: tokens.ink),
-                        decoration: _fieldDecoration(
-                          tokens,
-                          strings.customFocusItemHint,
-                        ),
-                      ),
-
-                      const SizedBox(height: 16),
-                      Text(
-                        strings.observationCueLabel,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: tokens.ink2,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextField(
-                        controller: _cueCtrl,
-                        maxLines: 2,
-                        style: TextStyle(fontSize: 13.5, color: tokens.ink),
-                        decoration: _fieldDecoration(
-                          tokens,
-                          strings.observationCueHint,
-                        ),
-                      ),
-
-                      const SizedBox(height: 16),
-                      Text(
-                        strings.handoffPassphraseLabel,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: tokens.ink2,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextField(
-                        controller: _passphraseCtrl,
-                        obscureText: true,
-                        style: TextStyle(fontSize: 14, color: tokens.ink),
-                        decoration: _fieldDecoration(
-                          tokens,
-                          strings.handoffPassphraseHint,
-                        ),
-                      ),
-
-                      if (_errorText != null) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          _errorText!,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: tokens.safety,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-
-                      const SizedBox(height: 12),
-                      MindButton(
-                        text: strings.generateCarePlanCodeBtn,
-                        variant: MindButtonVariant.soft,
-                        leadingIcon: Icons.enhanced_encryption_outlined,
-                        isFullWidth: true,
-                        isLoading: _isGenerating,
-                        onPressed: () => _generateEncryptedCode(strings),
-                      ),
-
-                      if (_generatedCode != null) ...[
-                        const SizedBox(height: 10),
-                        MindCard(
-                          variant: MindCardVariant.flat,
-                          padding: const EdgeInsets.all(12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              SelectableText(
-                                _generatedCode!,
-                                maxLines: 4,
-                                style: TextStyle(
-                                  fontSize: 12.0,
-                                  color: tokens.ink2,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              MindButton(
-                                text: strings.copySyncCodeBtn,
-                                variant: MindButtonVariant.secondary,
-                                leadingIcon: Icons.copy_rounded,
-                                isFullWidth: true,
-                                onPressed: () => _copyCode(strings, tokens),
-                              ),
-                              const SizedBox(height: 12),
-                              MindQrCodeView(
-                                data: _generatedCode!,
-                                size: 170,
-                                semanticLabel: strings.showInRoomQrBtn,
-                                overflowNotice: strings.qrCapacityExceededNote,
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                strings.inRoomQrPinReminder,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 12.0,
-                                  color: tokens.ink2,
-                                  height: 1.35,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-
-                      const SizedBox(height: 12),
-                      MindButton(
-                        text: strings.sendFocusToPatientDeviceBtn,
-                        variant: MindButtonVariant.primary,
-                        leadingIcon: Icons.home_outlined,
-                        isFullWidth: true,
-                        isLoading: _isDeliveringLocal,
-                        onPressed: () =>
-                            _deliverLocally(context, strings, tokens),
-                      ),
-                    ],
+                  const SizedBox(height: 12),
+                  MindButton(
+                    text: strings.sendFocusToPatientDeviceBtn,
+                    variant: MindButtonVariant.primary,
+                    leadingIcon: CupertinoIcons.house,
+                    isFullWidth: true,
+                    isLoading: _isDeliveringLocal,
+                    onPressed: () => _deliverLocally(context, strings, tokens),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  InputDecoration _fieldDecoration(MindTokens tokens, String hint) {
+  InputDecoration _fieldDecoration(
+    MindTokens tokens,
+    String hint, {
+    Widget? suffixIcon,
+  }) {
     return InputDecoration(
       hintText: hint,
       hintStyle: TextStyle(fontSize: 13, color: tokens.ink3),
       filled: true,
       fillColor: tokens.surface2,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      suffixIcon: suffixIcon,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(tokens.buttonRadius),
         borderSide: BorderSide(color: tokens.line),

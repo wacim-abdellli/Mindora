@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,17 +32,26 @@ import '../../data/patient_welcome_card_pdf_service.dart';
 /// Doctor Admin modal sheet for provisioning a clinic patient account and
 /// generating a single-use scannable invite QR + 6-digit temporary PIN.
 class CreatePatientAccountSheet extends ConsumerStatefulWidget {
-  const CreatePatientAccountSheet({super.key, this.initialHandover});
+  const CreatePatientAccountSheet({
+    super.key,
+    this.initialHandover,
+    this.showHeader = true,
+  });
 
   final ClinicProvisionResult? initialHandover;
+  final bool showHeader;
 
   static Future<void> show(BuildContext context) {
+    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      showGrabHandle: false,
+      title: strings.createPatientTitle,
+      subtitle: strings.createPatientSubtitle,
+      headerIcon: CupertinoIcons.person_add,
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
-      builder: (_) => const CreatePatientAccountSheet(),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+      builder: (_) => const CreatePatientAccountSheet(showHeader: false),
     );
   }
 
@@ -49,12 +59,18 @@ class CreatePatientAccountSheet extends ConsumerStatefulWidget {
     BuildContext context, {
     required ClinicProvisionResult result,
   }) {
+    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      showGrabHandle: false,
+      title: strings.patientAccessReadyTitle,
+      headerIcon: CupertinoIcons.qrcode,
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
-      builder: (_) => CreatePatientAccountSheet(initialHandover: result),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+      builder: (_) => CreatePatientAccountSheet(
+        initialHandover: result,
+        showHeader: false,
+      ),
     );
   }
 
@@ -334,102 +350,81 @@ class _CreatePatientAccountSheetState
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final strings = ref.watch(appStringsProvider);
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final handover = _handoverResult;
 
-    return Container(
+    return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.92,
+        maxHeight:
+            MediaQuery.sizeOf(context).height *
+            (widget.showHeader ? 0.92 : 0.74),
       ),
-      decoration: BoxDecoration(
-        color: tokens.surface,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(tokens.sheetRadius),
-        ),
-        border: Border(top: BorderSide(color: tokens.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: bottomInset),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 10),
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: tokens.line,
-                    borderRadius: BorderRadius.circular(2),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.showHeader) ...[
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Icon(
+                    handover != null
+                        ? CupertinoIcons.qrcode
+                        : CupertinoIcons.person_add,
+                    size: 22,
+                    color: tokens.accentInk,
                   ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 12, 8),
-                child: Row(
-                  children: [
-                    Icon(
-                      handover != null
-                          ? Icons.qr_code_2_rounded
-                          : Icons.person_add_alt_1_outlined,
-                      size: 22,
-                      color: tokens.accentInk,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          handover != null
+                              ? strings.patientAccessReadyTitle
+                              : strings.createPatientTitle,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: tokens.ink,
+                          ),
+                        ),
+                        if (handover == null) ...[
+                          const SizedBox(height: 2),
                           Text(
-                            handover != null
-                                ? strings.patientAccessReadyTitle
-                                : strings.createPatientTitle,
+                            strings.createPatientSubtitle,
                             style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                              color: tokens.ink,
+                              fontSize: 12.5,
+                              color: tokens.ink2,
+                              height: 1.35,
                             ),
                           ),
-                          if (handover == null) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              strings.createPatientSubtitle,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: tokens.ink2,
-                                height: 1.35,
-                              ),
-                            ),
-                          ],
                         ],
-                      ),
+                      ],
                     ),
-                    IconButton(
-                      tooltip: strings.closeBtn,
-                      constraints: const BoxConstraints(
-                        minWidth: 48,
-                        minHeight: 48,
-                      ),
-                      icon: Icon(Icons.close_rounded, color: tokens.ink2),
-                      onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  IconButton(
+                    tooltip: strings.closeBtn,
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
                     ),
-                  ],
-                ),
+                    icon: Icon(CupertinoIcons.xmark, color: tokens.ink2),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
               ),
-              Divider(height: 1, color: tokens.line),
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 22),
-                  child: handover != null
-                      ? _buildHandoverView(handover, tokens, strings)
-                      : _buildFormView(tokens, strings),
-                ),
-              ),
-            ],
+            ),
+          ],
+          Divider(height: 1, color: tokens.line),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: handover != null
+                  ? _buildHandoverView(handover, tokens, strings)
+                  : _buildFormView(tokens, strings),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -513,26 +508,13 @@ class _CreatePatientAccountSheetState
                 color: tokens.ink2,
               ),
             ),
-            TextButton.icon(
+            MindButton(
               key: const ValueKey('admin-create-browse-conditions-btn'),
+              text: strings.browseAllConditionsBtn,
+              variant: MindButtonVariant.ghost,
+              size: MindButtonSize.sm,
+              leadingIcon: CupertinoIcons.book,
               onPressed: _openConditionCatalog,
-              style: TextButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-              ),
-              icon: Icon(
-                Icons.menu_book_outlined,
-                size: 16,
-                color: tokens.accentInk,
-              ),
-              label: Text(
-                strings.browseAllConditionsBtn,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: tokens.accentInk,
-                ),
-              ),
             ),
           ],
         ),
@@ -551,7 +533,7 @@ class _CreatePatientAccountSheetState
             hint: strings.patientConditionInputHint,
           ).copyWith(
             prefixIcon: Icon(
-              Icons.search_rounded,
+              CupertinoIcons.search,
               size: 19,
               color: tokens.ink2,
             ),
@@ -565,7 +547,7 @@ class _CreatePatientAccountSheetState
                       minHeight: 48,
                     ),
                     icon: Icon(
-                      Icons.add_circle_outline_rounded,
+                      CupertinoIcons.plus_circle,
                       size: 21,
                       color: tokens.accentInk,
                     ),
@@ -645,24 +627,15 @@ class _CreatePatientAccountSheetState
                 color: tokens.ink2,
               ),
             ),
-            TextButton(
+            MindButton(
               key: const ValueKey('admin-create-toggle-all-tracks-btn'),
+              text: _showAllTracks
+                  ? strings.showFewerFocusAreasBtn
+                  : strings.showAllFocusAreasBtn,
+              variant: MindButtonVariant.ghost,
+              size: MindButtonSize.sm,
               onPressed: () =>
                   setState(() => _showAllTracks = !_showAllTracks),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-              ),
-              child: Text(
-                _showAllTracks
-                    ? strings.showFewerFocusAreasBtn
-                    : strings.showAllFocusAreasBtn,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: tokens.accentInk,
-                ),
-              ),
             ),
           ],
         ),
@@ -774,7 +747,7 @@ class _CreatePatientAccountSheetState
         MindButton(
           key: const ValueKey('admin-create-submit-btn'),
           text: strings.generatePatientAccessBtn,
-          leadingIcon: Icons.qr_code_2_rounded,
+          leadingIcon: CupertinoIcons.qrcode,
           isFullWidth: true,
           isLoading: _isSubmitting,
           onPressed: () => _submitProvision(strings),
@@ -791,10 +764,33 @@ class _CreatePatientAccountSheetState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (!widget.showHeader && widget.initialHandover == null) ...[
+          Row(
+            children: [
+              Icon(
+                CupertinoIcons.qrcode,
+                size: 18,
+                color: tokens.accentInk,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  strings.patientAccessReadyTitle,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: tokens.ink,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
         MindBadge(
           label:
               '${result.account.displayName} · ${result.account.loginIdentifier}',
-          icon: Icons.verified_user_outlined,
+          icon: CupertinoIcons.checkmark_shield,
           backgroundColor: tokens.primarySoft,
           textColor: tokens.ink,
         ),
@@ -861,7 +857,7 @@ class _CreatePatientAccountSheetState
           key: const ValueKey<String>('admin-print-welcome-card-btn'),
           text: strings.printWelcomeCardBtn,
           variant: MindButtonVariant.secondary,
-          leadingIcon: Icons.picture_as_pdf_outlined,
+          leadingIcon: CupertinoIcons.doc_text,
           isFullWidth: true,
           onPressed: () => _exportWelcomeCardPdf(result, strings),
         ),
@@ -869,7 +865,7 @@ class _CreatePatientAccountSheetState
         MindButton(
           text: strings.copyPinAndIdBtn,
           variant: MindButtonVariant.soft,
-          leadingIcon: Icons.copy_rounded,
+          leadingIcon: CupertinoIcons.doc_on_clipboard,
           isFullWidth: true,
           onPressed: () => _copyCredentials(result, strings),
         ),
@@ -878,7 +874,7 @@ class _CreatePatientAccountSheetState
           key: const ValueKey<String>('admin-copy-qr-code-btn'),
           text: strings.copyQrCodeBtn,
           variant: MindButtonVariant.soft,
-          leadingIcon: Icons.qr_code_rounded,
+          leadingIcon: CupertinoIcons.qrcode,
           isFullWidth: true,
           onPressed: () => _copyQrPayload(result, strings),
         ),
@@ -888,7 +884,7 @@ class _CreatePatientAccountSheetState
             key: const ValueKey<String>('admin-handover-test-patient-login-btn'),
             text: strings.testPatientLoginOnDeviceBtn,
             variant: MindButtonVariant.secondary,
-            leadingIcon: Icons.login_rounded,
+            leadingIcon: CupertinoIcons.arrow_right_circle,
             isFullWidth: true,
             onPressed: () => _openPatientLoginForTesting(result),
           ),
@@ -915,13 +911,13 @@ class _CreatePatientAccountSheetState
         HapticFeedback.selectionClick();
         onRemove();
       },
-      borderRadius: BorderRadius.circular(tokens.chipRadius),
+      borderRadius: BorderRadius.circular(14),
       child: Container(
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: tokens.infoSoft,
-          borderRadius: BorderRadius.circular(tokens.chipRadius),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: tokens.accentInk, width: 1.2),
         ),
         child: Row(
@@ -940,7 +936,7 @@ class _CreatePatientAccountSheetState
               ),
             ),
             const SizedBox(width: 6),
-            Icon(Icons.close_rounded, size: 15, color: tokens.accentInk),
+            Icon(CupertinoIcons.xmark, size: 15, color: tokens.accentInk),
           ],
         ),
       ),
@@ -1013,13 +1009,13 @@ class _CreatePatientAccountSheetState
         HapticFeedback.selectionClick();
         onTap();
       },
-      borderRadius: BorderRadius.circular(tokens.chipRadius),
+      borderRadius: BorderRadius.circular(14),
       child: Container(
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: selected ? tokens.cardTint : tokens.surface2,
-          borderRadius: BorderRadius.circular(tokens.chipRadius),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected ? tokens.primary : tokens.line,
             width: selected ? 1.5 : 1.0,
@@ -1029,7 +1025,7 @@ class _CreatePatientAccountSheetState
           mainAxisSize: MainAxisSize.min,
           children: [
             if (selected) ...[
-              Icon(Icons.check_rounded, size: 15, color: tokens.ink),
+              Icon(CupertinoIcons.checkmark, size: 15, color: tokens.ink),
               const SizedBox(width: 6),
             ],
             Flexible(

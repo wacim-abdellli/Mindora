@@ -21,7 +21,9 @@ import '../../../profile/presentation/widgets/clinical_condition_search_sheet.da
 import '../../controllers/clinician_providers.dart';
 import '../../domain/clinician_models.dart';
 
-/// Shared responsive modal shell for clinician clinical-record editors.
+/// Shared responsive modal wrapper for clinician clinical-record editors.
+/// Expects [showMindSheet] to supply sheet chrome, drag handle, close button,
+/// and keyboard padding when launched via `.show(context)`.
 Widget _buildEditorShell(
   BuildContext context, {
   required MindTokens tokens,
@@ -31,111 +33,43 @@ Widget _buildEditorShell(
 }) {
   final screenSize = MediaQuery.sizeOf(context);
   final isWide = screenSize.width >= 840;
-  final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
-  final sheet = Container(
+  final body = ConstrainedBox(
     constraints: BoxConstraints(
-      maxHeight: screenSize.height * 0.90,
+      maxHeight: screenSize.height * 0.74,
       maxWidth: isWide ? 560 : double.infinity,
     ),
-    decoration: BoxDecoration(
-      color: tokens.surface,
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(tokens.sheetRadius),
-      ),
-      border: Border(
-        top: BorderSide(color: tokens.line, width: MindTokens.hairline),
-        left: isWide
-            ? BorderSide(color: tokens.line, width: MindTokens.hairline)
-            : BorderSide.none,
-        right: isWide
-            ? BorderSide(color: tokens.line, width: MindTokens.hairline)
-            : BorderSide.none,
-      ),
-    ),
-    child: SafeArea(
-      top: false,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: bottomInset),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 10),
-            Center(
-              child: Container(
-                width: 36,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: tokens.lineStrong,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-              ),
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.only(top: 10, bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (headerTrailing != null) ...[
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: headerTrailing,
             ),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 12, 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: tokens.ink,
-                      ),
-                    ),
-                  ),
-                  ?headerTrailing,
-                  IconButton(
-                    tooltip:
-                        MaterialLocalizations.of(context).closeButtonTooltip,
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    icon: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: tokens.surface2,
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        CupertinoIcons.xmark,
-                        size: 16,
-                        color: tokens.ink2,
-                      ),
-                    ),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-            ),
-            Divider(height: 1, color: tokens.line),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-                child: child,
-              ),
-            ),
+            const SizedBox(height: 8),
           ],
-        ),
+          child,
+        ],
       ),
     ),
   );
 
-  return isWide ? Center(heightFactor: 1.0, child: sheet) : sheet;
+  return isWide ? Center(heightFactor: 1.0, child: body) : body;
 }
 
 InputDecoration _editorFieldDecoration(
   MindTokens tokens, {
   required String label,
   String? hint,
+  String? errorText,
 }) {
   return InputDecoration(
     labelText: label,
     hintText: hint,
+    errorText: errorText,
     labelStyle: TextStyle(fontSize: 13.5, color: tokens.ink2),
     hintStyle: TextStyle(fontSize: 13, color: tokens.ink3),
     filled: true,
@@ -177,11 +111,15 @@ class ClinicianDiagnosisSheet extends ConsumerStatefulWidget {
     required ClinicianClinicalRecord currentRecord,
     ClinicianDiagnosisEntry? existing,
   }) {
+    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      showGrabHandle: false,
+      title: existing == null
+          ? strings.addDiagnosisBtn
+          : strings.editDiagnosisTitle,
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
       builder: (_) => ClinicianDiagnosisSheet(
         patientId: patientId,
         currentRecord: currentRecord,
@@ -204,6 +142,7 @@ class _ClinicianDiagnosisSheetState
   late DiagnosisStatus _status;
   String _labelQuery = '';
   bool _isSaving = false;
+  String? _validationError;
 
   @override
   void initState() {
@@ -226,9 +165,16 @@ class _ClinicianDiagnosisSheetState
   }
 
   Future<void> _save(AppStrings strings) async {
+    if (_isSaving) return;
     final label = _labelCtrl.text.trim();
-    if (label.isEmpty || _isSaving) return;
-    setState(() => _isSaving = true);
+    if (label.isEmpty) {
+      setState(() => _validationError = strings.diagnosisLabelField);
+      return;
+    }
+    setState(() {
+      _isSaving = true;
+      _validationError = null;
+    });
     final navigator = Navigator.of(context);
     try {
       final doctorName =
@@ -317,8 +263,12 @@ class _ClinicianDiagnosisSheetState
                   color: tokens.ink2,
                 ),
               ),
-              TextButton.icon(
+              MindButton(
                 key: const ValueKey<String>('dx-browse-catalog-btn'),
+                text: strings.browseAllConditionsBtn,
+                variant: MindButtonVariant.ghost,
+                size: MindButtonSize.sm,
+                leadingIcon: CupertinoIcons.book,
                 onPressed: () async {
                   final picked = await ClinicalConditionSearchSheet.show(
                     context,
@@ -337,25 +287,9 @@ class _ClinicianDiagnosisSheetState
                   setState(() {
                     _labelCtrl.text = item.localized(strings);
                     _labelQuery = '';
+                    _validationError = null;
                   });
                 },
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                ),
-                icon: Icon(
-                  Icons.menu_book_outlined,
-                  size: 16,
-                  color: tokens.accentInk,
-                ),
-                label: Text(
-                  strings.browseAllConditionsBtn,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: tokens.accentInk,
-                  ),
-                ),
               ),
             ],
           ),
@@ -363,12 +297,16 @@ class _ClinicianDiagnosisSheetState
           TextField(
             key: const ValueKey<String>('dx-label-field'),
             controller: _labelCtrl,
-            onChanged: (v) => setState(() => _labelQuery = v.trim()),
+            onChanged: (v) => setState(() {
+              _labelQuery = v.trim();
+              _validationError = null;
+            }),
             style: TextStyle(fontSize: 14, color: tokens.ink),
             decoration: _editorFieldDecoration(
               tokens,
               label: strings.diagnosisLabelField,
               hint: strings.patientConditionInputHint,
+              errorText: _validationError,
             ),
           ),
           if (_labelQuery.length >= 2) ...[
@@ -522,11 +460,15 @@ class ClinicianMedicationSheet extends ConsumerStatefulWidget {
     required ClinicianClinicalRecord currentRecord,
     ClinicianMedicationEntry? existing,
   }) {
+    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      showGrabHandle: false,
+      title: existing == null
+          ? strings.addMedicationBtn
+          : strings.editMedicationTitle,
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
       builder: (_) => ClinicianMedicationSheet(
         patientId: patientId,
         currentRecord: currentRecord,
@@ -548,6 +490,7 @@ class _ClinicianMedicationSheetState
   late final TextEditingController _noteCtrl;
   late MedicationStatus _status;
   bool _isSaving = false;
+  String? _validationError;
 
   @override
   void initState() {
@@ -569,10 +512,17 @@ class _ClinicianMedicationSheetState
     super.dispose();
   }
 
-  Future<void> _save() async {
+  Future<void> _save(AppStrings strings) async {
+    if (_isSaving) return;
     final name = _nameCtrl.text.trim();
-    if (name.isEmpty || _isSaving) return;
-    setState(() => _isSaving = true);
+    if (name.isEmpty) {
+      setState(() => _validationError = strings.medicationNameField);
+      return;
+    }
+    setState(() {
+      _isSaving = true;
+      _validationError = null;
+    });
     final navigator = Navigator.of(context);
     try {
       final now = DateTime.now();
@@ -638,10 +588,16 @@ class _ClinicianMedicationSheetState
           TextField(
             key: const ValueKey<String>('med-name-field'),
             controller: _nameCtrl,
+            onChanged: (_) {
+              if (_validationError != null) {
+                setState(() => _validationError = null);
+              }
+            },
             style: TextStyle(fontSize: 14, color: tokens.ink),
             decoration: _editorFieldDecoration(
               tokens,
               label: strings.medicationNameField,
+              errorText: _validationError,
             ),
           ),
           const SizedBox(height: 10),
@@ -709,7 +665,7 @@ class _ClinicianMedicationSheetState
             text: strings.saveChangesBtn,
             isFullWidth: true,
             isLoading: _isSaving,
-            onPressed: _save,
+            onPressed: () => _save(strings),
           ),
           if (widget.existing != null) ...[
             const SizedBox(height: 10),
@@ -748,11 +704,13 @@ class ClinicianAllergySheet extends ConsumerStatefulWidget {
     required ClinicianClinicalRecord currentRecord,
     ClinicianAllergyEntry? existing,
   }) {
+    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      showGrabHandle: false,
+      title: strings.addAllergyBtn,
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
       builder: (_) => ClinicianAllergySheet(
         patientId: patientId,
         currentRecord: currentRecord,
@@ -772,6 +730,7 @@ class _ClinicianAllergySheetState extends ConsumerState<ClinicianAllergySheet> {
   late AllergySeverity _severity;
   late bool _noKnownAllergies;
   bool _isSaving = false;
+  String? _validationError;
 
   @override
   void initState() {
@@ -791,16 +750,26 @@ class _ClinicianAllergySheetState extends ConsumerState<ClinicianAllergySheet> {
     super.dispose();
   }
 
-  Future<void> _save() async {
+  Future<void> _save(AppStrings strings) async {
     if (_isSaving) return;
     final substance = _substanceCtrl.text.trim();
-    if (substance.isEmpty && !_noKnownAllergies) return;
-    setState(() => _isSaving = true);
+    final toggledNkaStatus =
+        _noKnownAllergies != widget.currentRecord.noKnownAllergies;
+    if (substance.isEmpty && !_noKnownAllergies && !toggledNkaStatus) {
+      setState(() => _validationError = strings.allergySubstanceField);
+      return;
+    }
+    setState(() {
+      _isSaving = true;
+      _validationError = null;
+    });
     final navigator = Navigator.of(context);
     try {
       ClinicianClinicalRecord updated;
-      if (substance.isEmpty && _noKnownAllergies) {
-        updated = widget.currentRecord.copyWith(noKnownAllergies: true);
+      if (substance.isEmpty) {
+        updated = widget.currentRecord.copyWith(
+          noKnownAllergies: _noKnownAllergies,
+        );
       } else {
         final now = DateTime.now();
         final entry = ClinicianAllergyEntry(
@@ -877,7 +846,10 @@ class _ClinicianAllergySheetState extends ConsumerState<ClinicianAllergySheet> {
                 MindSwitch(
                   value: _noKnownAllergies,
                   semanticLabel: strings.noKnownAllergiesLabel,
-                  onChanged: (v) => setState(() => _noKnownAllergies = v),
+                  onChanged: (v) => setState(() {
+                    _noKnownAllergies = v;
+                    _validationError = null;
+                  }),
                 ),
               ],
             ),
@@ -886,10 +858,16 @@ class _ClinicianAllergySheetState extends ConsumerState<ClinicianAllergySheet> {
           TextField(
             key: const ValueKey<String>('allergy-substance-field'),
             controller: _substanceCtrl,
+            onChanged: (_) {
+              if (_validationError != null) {
+                setState(() => _validationError = null);
+              }
+            },
             style: TextStyle(fontSize: 14, color: tokens.ink),
             decoration: _editorFieldDecoration(
               tokens,
               label: strings.allergySubstanceField,
+              errorText: _validationError,
             ),
           ),
           const SizedBox(height: 10),
@@ -929,7 +907,7 @@ class _ClinicianAllergySheetState extends ConsumerState<ClinicianAllergySheet> {
             text: strings.saveChangesBtn,
             isFullWidth: true,
             isLoading: _isSaving,
-            onPressed: _save,
+            onPressed: () => _save(strings),
           ),
           if (widget.existing != null) ...[
             const SizedBox(height: 10),
@@ -965,11 +943,13 @@ class ClinicianHistoryDemographicsSheet extends ConsumerStatefulWidget {
     required String patientId,
     required ClinicianClinicalRecord currentRecord,
   }) {
+    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      showGrabHandle: false,
+      title: strings.clinicalHistoryAndDetailsTitle,
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
       builder: (_) => ClinicianHistoryDemographicsSheet(
         patientId: patientId,
         currentRecord: currentRecord,
@@ -1095,7 +1075,7 @@ class _ClinicianHistoryDemographicsSheetState
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: MindBadge(
-                icon: Icons.event_outlined,
+                icon: CupertinoIcons.calendar,
                 label: MindFormatters.shortDate(_nextAppointment!, strings),
                 backgroundColor: tokens.primarySoft,
                 textColor: tokens.ink,
@@ -1110,7 +1090,16 @@ class _ClinicianHistoryDemographicsSheetState
                   key: ValueKey<String>('appt-plus-${days}d'),
                   label: '+${MindFormatters.daysShort(days, strings)}',
                   isSelected: _nextAppointment != null &&
-                      _nextAppointment!.difference(now).inDays.abs() == days,
+                      DateTime(
+                        _nextAppointment!.year,
+                        _nextAppointment!.month,
+                        _nextAppointment!.day,
+                      )
+                              .difference(
+                                DateTime(now.year, now.month, now.day),
+                              )
+                              .inDays ==
+                          days,
                   onTap: () => setState(() {
                     _nextAppointment = DateTime(now.year, now.month, now.day)
                         .add(Duration(days: days));
@@ -1128,31 +1117,27 @@ class _ClinicianHistoryDemographicsSheetState
           Row(
             children: [
               Expanded(
-                child: Directionality(
+                child: TextField(
+                  key: const ValueKey<String>('chart-file-number-field'),
+                  controller: _fileNumberCtrl,
                   textDirection: TextDirection.ltr,
-                  child: TextField(
-                    key: const ValueKey<String>('chart-file-number-field'),
-                    controller: _fileNumberCtrl,
-                    style: TextStyle(fontSize: 14, color: tokens.ink),
-                    decoration: _editorFieldDecoration(
-                      tokens,
-                      label: strings.clinicFileNumberField,
-                    ),
+                  style: TextStyle(fontSize: 14, color: tokens.ink),
+                  decoration: _editorFieldDecoration(
+                    tokens,
+                    label: strings.clinicFileNumberField,
                   ),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Directionality(
+                child: TextField(
+                  controller: _phoneCtrl,
                   textDirection: TextDirection.ltr,
-                  child: TextField(
-                    controller: _phoneCtrl,
-                    keyboardType: TextInputType.phone,
-                    style: TextStyle(fontSize: 14, color: tokens.ink),
-                    decoration: _editorFieldDecoration(
-                      tokens,
-                      label: strings.patientPhoneField,
-                    ),
+                  keyboardType: TextInputType.phone,
+                  style: TextStyle(fontSize: 14, color: tokens.ink),
+                  decoration: _editorFieldDecoration(
+                    tokens,
+                    label: strings.patientPhoneField,
                   ),
                 ),
               ),
@@ -1277,11 +1262,14 @@ class ClinicAuditLogSheet extends ConsumerWidget {
   const ClinicAuditLogSheet({super.key});
 
   static Future<void> show(BuildContext context) {
+    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      showGrabHandle: false,
+      title: strings.clinicAuditLogTitle,
+      headerIcon: CupertinoIcons.clock,
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
       builder: (_) => const ClinicAuditLogSheet(),
     );
   }
@@ -1305,15 +1293,14 @@ class ClinicAuditLogSheet extends ConsumerWidget {
             MindSkeleton.card(height: 64),
           ],
         ),
-        error: (_, _) => MindEmptyState(
-          icon: Icons.history_rounded,
-          title: strings.clinicAuditLogEmpty,
-          subtitle: strings.clinicAuditLogSub,
+        error: (_, _) => MindBanner(
+          body: strings.genericActionError,
+          tone: MindBannerTone.safety,
         ),
         data: (entries) {
           if (entries.isEmpty) {
             return MindEmptyState(
-              icon: Icons.history_rounded,
+              icon: CupertinoIcons.clock,
               title: strings.clinicAuditLogEmpty,
               subtitle: strings.clinicAuditLogSub,
             );
@@ -1336,7 +1323,7 @@ class ClinicAuditLogSheet extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
-                        Icons.verified_user_outlined,
+                        CupertinoIcons.checkmark_shield,
                         size: 16,
                         color: tokens.ink2,
                       ),

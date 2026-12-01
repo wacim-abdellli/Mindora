@@ -281,6 +281,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                             profile: profile,
                             demoEnabled: demoEnabled,
                             isLoading: rosterAsync.isLoading && roster.isEmpty,
+                            hasError: rosterAsync.hasError,
                             isWide: true,
                             selectedPatientId: effectiveSelectedId,
                           ),
@@ -305,7 +306,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Icon(
-                                              Icons.folder_shared_outlined,
+                                              CupertinoIcons.folder,
                                               size: 32,
                                               color: tokens.ink2,
                                             ),
@@ -355,6 +356,8 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                           strings: strings,
                           roster: roster,
                           accountsById: accountsById,
+                          isLoading: rosterAsync.isLoading && roster.isEmpty,
+                          hasError: rosterAsync.hasError,
                           isWide: true,
                         ),
                       ),
@@ -401,6 +404,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               profile: profile,
               demoEnabled: demoEnabled,
               isLoading: rosterAsync.isLoading && roster.isEmpty,
+              hasError: rosterAsync.hasError,
             ),
             _buildClinicalQueueTab(
               context: context,
@@ -408,6 +412,8 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               strings: strings,
               roster: roster,
               accountsById: accountsById,
+              isLoading: rosterAsync.isLoading && roster.isEmpty,
+              hasError: rosterAsync.hasError,
             ),
             _buildPracticeTab(
               context: context,
@@ -770,6 +776,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
     required ClinicianProfile profile,
     required bool demoEnabled,
     required bool isLoading,
+    bool hasError = false,
     bool isWide = false,
     String? selectedPatientId,
   }) {
@@ -854,7 +861,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            Icons.person_add_alt_1_outlined,
+                            CupertinoIcons.person_badge_plus,
                             size: 16,
                             color: tokens.bg,
                           ),
@@ -900,7 +907,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            Icons.download_outlined,
+                            CupertinoIcons.tray_arrow_down,
                             size: 16,
                             color: tokens.ink,
                           ),
@@ -979,7 +986,11 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
             hintStyle: TextStyle(fontSize: 13.5, color: tokens.ink3),
             filled: true,
             fillColor: tokens.surface,
-            prefixIcon: Icon(Icons.search_rounded, size: 19, color: tokens.ink2),
+            prefixIcon: Icon(
+              CupertinoIcons.search,
+              size: 19,
+              color: tokens.ink2,
+            ),
             suffixIcon: _searchQuery.isNotEmpty
                 ? IconButton(
                     tooltip: strings.clearFilterBtn,
@@ -987,7 +998,11 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                       minWidth: 48,
                       minHeight: 48,
                     ),
-                    icon: Icon(Icons.close_rounded, size: 18, color: tokens.ink2),
+                    icon: Icon(
+                      CupertinoIcons.xmark,
+                      size: 18,
+                      color: tokens.ink2,
+                    ),
                     onPressed: () {
                       _searchController.clear();
                       setState(() => _searchQuery = '');
@@ -1080,21 +1095,21 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
           children: [
             MindBadge(
               key: const ValueKey<String>('roster-sort-recent'),
-              icon: Icons.schedule_rounded,
+              icon: CupertinoIcons.clock,
               label: strings.sortRecentLabel,
               isSelected: _sort == _RosterSort.recent,
               onTap: () => setState(() => _sort = _RosterSort.recent),
             ),
             MindBadge(
               key: const ValueKey<String>('roster-sort-priority'),
-              icon: Icons.priority_high_rounded,
+              icon: CupertinoIcons.exclamationmark_circle,
               label: strings.sortPriorityLabel,
               isSelected: _sort == _RosterSort.priority,
               onTap: () => setState(() => _sort = _RosterSort.priority),
             ),
             MindBadge(
               key: const ValueKey<String>('roster-sort-name'),
-              icon: Icons.sort_by_alpha_rounded,
+              icon: CupertinoIcons.textformat,
               label: strings.sortNameLabel,
               isSelected: _sort == _RosterSort.name,
               onTap: () => setState(() => _sort = _RosterSort.name),
@@ -1112,6 +1127,13 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               MindSkeleton.card(height: 112),
             ],
           )
+        else if (hasError && roster.isEmpty)
+          MindBanner(
+            body: strings.genericActionError,
+            tone: MindBannerTone.safety,
+            actionLabel: strings.tryAgainBtn,
+            onAction: () => ref.invalidate(clinicianRosterProvider),
+          )
         else if (filtered.isEmpty)
           MindCard(
             padding: const EdgeInsets.all(20),
@@ -1120,8 +1142,8 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               children: [
                 Icon(
                   hasActiveFilter
-                      ? Icons.search_off_rounded
-                      : Icons.folder_shared_outlined,
+                      ? CupertinoIcons.search
+                      : CupertinoIcons.folder,
                   size: 28,
                   color: tokens.ink2,
                 ),
@@ -1279,10 +1301,10 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
           Row(
             children: [
               if (isPaused)
-                Icon(Icons.pause_circle_outline_rounded,
+                Icon(CupertinoIcons.pause_circle,
                     size: 16, color: tokens.safety)
               else if (isPending || !hasLogs)
-                Icon(Icons.schedule_rounded, size: 15, color: tokens.ink3)
+                Icon(CupertinoIcons.clock, size: 15, color: tokens.ink3)
               else if (moodOption != null)
                 Container(
                   width: 10,
@@ -1293,7 +1315,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                   ),
                 )
               else
-                Icon(Icons.circle_outlined, size: 14, color: tokens.ink3),
+                Icon(CupertinoIcons.circle, size: 14, color: tokens.ink3),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -1325,7 +1347,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                 ),
               const SizedBox(width: 6),
               Icon(
-                Icons.arrow_forward_ios_rounded,
+                CupertinoIcons.chevron_forward,
                 size: 15,
                 color: tokens.ink3,
               ),
@@ -1375,7 +1397,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
             children: [
               if (record.hasSafetyPauseAlert)
                 MindBadge(
-                  icon: Icons.warning_amber_rounded,
+                  icon: CupertinoIcons.exclamationmark_triangle,
                   label: strings.safetyPauseAlertBadge,
                   backgroundColor: tokens.safetySoft,
                   borderColor: tokens.safety,
@@ -1383,14 +1405,14 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                 ),
               if (isPaused)
                 MindBadge(
-                  icon: Icons.pause_circle_outline_rounded,
+                  icon: CupertinoIcons.pause_circle,
                   label: strings.accountPausedBadge,
                   backgroundColor: tokens.safetySoft,
                   textColor: tokens.safety,
                 )
               else if (isPending || !hasLogs)
                 MindBadge(
-                  icon: Icons.schedule_rounded,
+                  icon: CupertinoIcons.clock,
                   label: isPending
                       ? strings.awaitingFirstLoginBadge
                       : strings.connectedNoCheckInsLabel,
@@ -1399,21 +1421,21 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                 )
               else if (shifts.isNotEmpty)
                 MindBadge(
-                  icon: Icons.trending_up_rounded,
+                  icon: CupertinoIcons.arrow_up_right,
                   label: strings.shiftsCountBadge(shifts.length),
                   borderColor: tokens.safety,
                   textColor: tokens.safety,
                 )
               else if (recordedDays < 7)
                 MindBadge(
-                  icon: Icons.hourglass_bottom_rounded,
+                  icon: CupertinoIcons.hourglass,
                   label: strings.buildingBaselineBadge(recordedDays),
                   borderColor: tokens.line,
                   textColor: tokens.ink2,
                 )
               else
                 MindBadge(
-                  icon: Icons.check_circle_outline_rounded,
+                  icon: CupertinoIcons.check_mark_circled,
                   label: strings.baselineSteadyBadge,
                   borderColor: tokens.line,
                   textColor: tokens.ink2,
@@ -1423,7 +1445,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                   recent.averageSleepHours != null &&
                   recent.averageSleepHours! < 5.5)
                 MindBadge(
-                  icon: Icons.bedtime_outlined,
+                  icon: CupertinoIcons.moon,
                   label: strings.lowSleepFlagBadge,
                   borderColor: tokens.safety,
                   textColor: tokens.safety,
@@ -1438,13 +1460,13 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
                 color: tokens.surface2,
-                borderRadius: BorderRadius.circular(tokens.chipRadius),
+                borderRadius: BorderRadius.circular(tokens.tileRadius),
                 border: Border.all(color: tokens.line),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.event_note_outlined, size: 14, color: tokens.ink2),
+                  Icon(CupertinoIcons.doc_text, size: 14, color: tokens.ink2),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -1478,6 +1500,8 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
     required AppStrings strings,
     required List<ClinicianPatientRecord> roster,
     required Map<String, ClinicPatientAccount> accountsById,
+    bool isLoading = false,
+    bool hasError = false,
     bool isWide = false,
   }) {
     // Keep real clinic KPIs clean from demo records once real patients exist.
@@ -1544,45 +1568,80 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
           const SizedBox(height: 8),
           MindBanner(body: strings.demoBannerNotice, tone: MindBannerTone.info),
         ],
+        if (isLoading) ...[
+          const SizedBox(height: 14),
+          const MindSkeleton.card(height: 88),
+          const SizedBox(height: 10),
+          const MindSkeleton.card(height: 112),
+        ] else if (hasError && roster.isEmpty) ...[
+          const SizedBox(height: 14),
+          MindBanner(
+            body: strings.genericActionError,
+            tone: MindBannerTone.safety,
+            actionLabel: strings.tryAgainBtn,
+            onAction: () => ref.invalidate(clinicianRosterProvider),
+          ),
+        ],
         const SizedBox(height: 14),
 
-        // 4 Actionable Clinical Queue Counters
-        Row(
-          children: [
-            Expanded(
-              child: _kpiCard(
-                tokens: tokens,
-                value: '${safetyQueue.length}',
-                label: strings.kpiSafetyAlerts,
-                highlight: safetyQueue.isNotEmpty,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _kpiCard(
-                tokens: tokens,
-                value: '${shiftPairs.length}',
-                label: strings.kpiBaselineShifts,
-                highlight: shiftPairs.isNotEmpty,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _kpiCard(
-                tokens: tokens,
-                value: '${unreviewedQueue.length}',
-                label: strings.kpiSharedUpdates,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _kpiCard(
-                tokens: tokens,
-                value: '${pendingAccounts.length + followUpQueue.length}',
-                label: strings.kpiPendingFollowUps,
-              ),
-            ),
-          ],
+        // 4 Actionable Clinical Queue Counters (2x2 on narrow widths, 4-across on wide)
+        LayoutBuilder(
+          builder: (ctx, box) {
+            final kpiSafety = _kpiCard(
+              tokens: tokens,
+              value: '${safetyQueue.length}',
+              label: strings.kpiSafetyAlerts,
+              highlight: safetyQueue.isNotEmpty,
+            );
+            final kpiShifts = _kpiCard(
+              tokens: tokens,
+              value: '${shiftPairs.length}',
+              label: strings.kpiBaselineShifts,
+              highlight: shiftPairs.isNotEmpty,
+            );
+            final kpiShared = _kpiCard(
+              tokens: tokens,
+              value: '${unreviewedQueue.length}',
+              label: strings.kpiSharedUpdates,
+            );
+            final kpiFollowUps = _kpiCard(
+              tokens: tokens,
+              value: '${pendingAccounts.length + followUpQueue.length}',
+              label: strings.kpiPendingFollowUps,
+            );
+            if (box.maxWidth < 460) {
+              return Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: kpiSafety),
+                      const SizedBox(width: 8),
+                      Expanded(child: kpiShifts),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(child: kpiShared),
+                      const SizedBox(width: 8),
+                      Expanded(child: kpiFollowUps),
+                    ],
+                  ),
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: kpiSafety),
+                const SizedBox(width: 8),
+                Expanded(child: kpiShifts),
+                const SizedBox(width: 8),
+                Expanded(child: kpiShared),
+                const SizedBox(width: 8),
+                Expanded(child: kpiFollowUps),
+              ],
+            );
+          },
         ),
 
         // Section 1: Safety Pauses (Highest Priority)
@@ -1608,7 +1667,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                 child: Row(
                   children: [
                     Icon(
-                      Icons.warning_amber_rounded,
+                      CupertinoIcons.exclamationmark_triangle,
                       size: 20,
                       color: tokens.safety,
                     ),
@@ -1638,7 +1697,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                       ),
                     ),
                     Icon(
-                      Icons.arrow_forward_ios_rounded,
+                      CupertinoIcons.chevron_forward,
                       size: 15,
                       color: tokens.ink3,
                     ),
@@ -1693,7 +1752,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                           ),
                         ),
                         Icon(
-                          Icons.arrow_forward_ios_rounded,
+                          CupertinoIcons.chevron_forward,
                           size: 15,
                           color: tokens.ink3,
                         ),
@@ -1737,7 +1796,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                 child: Row(
                   children: [
                     Icon(
-                      Icons.event_outlined,
+                      CupertinoIcons.calendar,
                       size: 18,
                       color: tokens.accentInk,
                     ),
@@ -1785,7 +1844,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                     _openPatientDossier(context, record, isWide: isWide),
                 child: Row(
                   children: [
-                    Icon(Icons.qr_code_2_rounded, size: 18, color: tokens.ink2),
+                    Icon(CupertinoIcons.qrcode, size: 18, color: tokens.ink2),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -1807,7 +1866,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                       ),
                     ),
                     Icon(
-                      Icons.arrow_forward_ios_rounded,
+                      CupertinoIcons.chevron_forward,
                       size: 15,
                       color: tokens.ink3,
                     ),
@@ -1826,7 +1885,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                 child: Row(
                   children: [
                     Icon(
-                      Icons.hourglass_empty_rounded,
+                      CupertinoIcons.hourglass,
                       size: 18,
                       color: tokens.ink2,
                     ),
@@ -1905,7 +1964,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
           onTap: () => _editProfileSheet(context, profile),
           child: Row(
             children: [
-              Icon(Icons.medical_services_outlined, size: 22, color: tokens.ink),
+              Icon(CupertinoIcons.heart_circle, size: 22, color: tokens.ink),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -1942,7 +2001,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                   ],
                 ),
               ),
-              Icon(Icons.edit_outlined, size: 18, color: tokens.ink2),
+              Icon(CupertinoIcons.pencil, size: 18, color: tokens.ink2),
             ],
           ),
         ),
@@ -2172,7 +2231,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               _practiceActionRow(
                 key: const ValueKey<String>('clinician-audit-log-btn'),
                 tokens: tokens,
-                icon: Icons.history_rounded,
+                icon: CupertinoIcons.clock,
                 title: strings.clinicAuditLogTitle,
                 subtitle:
                     '${strings.managedPatientsCountLabel}: $managedCount',
@@ -2181,7 +2240,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               Divider(height: 1, color: tokens.line),
               _practiceActionRow(
                 tokens: tokens,
-                icon: Icons.download_outlined,
+                icon: CupertinoIcons.tray_arrow_down,
                 title: strings.importPacketTitle,
                 onTap: () => ImportPatientPacketSheet.show(context),
               ),
@@ -2189,7 +2248,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               _practiceActionRow(
                 key: const ValueKey<String>('clinician-clear-offline-btn'),
                 tokens: tokens,
-                icon: Icons.delete_outline_rounded,
+                icon: CupertinoIcons.trash,
                 title:
                     '${strings.clearOfflineImportsTitle} ($offlineImportedCount)',
                 enabled: offlineImportedCount > 0,
@@ -2206,7 +2265,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.shield_outlined, size: 18, color: tokens.ink2),
+              Icon(CupertinoIcons.shield, size: 18, color: tokens.ink2),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -2228,7 +2287,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
             key: const ValueKey<String>('clinician-practice-lock-btn'),
             text: strings.clinicianLockWorkspaceBtn,
             variant: MindButtonVariant.secondary,
-            leadingIcon: Icons.lock_outline_rounded,
+            leadingIcon: CupertinoIcons.lock,
             isFullWidth: true,
             onPressed: () {
               HapticFeedback.selectionClick();
@@ -2242,7 +2301,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               key: const ValueKey<String>('clinician-preview-patient-demo-btn'),
               text: strings.previewAsPatientDemoBtn,
               variant: MindButtonVariant.soft,
-              leadingIcon: Icons.visibility_outlined,
+              leadingIcon: CupertinoIcons.eye,
               isFullWidth: true,
               onPressed: () async {
                 final prefs = await SharedPreferences.getInstance();
@@ -2267,7 +2326,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
           MindButton(
             text: strings.switchToPatientWorkspaceBtn,
             variant: MindButtonVariant.primary,
-            leadingIcon: Icons.person_outline_rounded,
+            leadingIcon: CupertinoIcons.person,
             isFullWidth: true,
             onPressed: () => _switchToPatientWorkspace(context),
           ),
@@ -2335,11 +2394,13 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
     BuildContext context,
     ClinicianProfile profile,
   ) {
+    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      showGrabHandle: false,
-      scrollable: false,
-      padding: EdgeInsets.zero,
+      title: strings.editPracticeProfileTitle,
+      showCloseButton: true,
+      scrollable: true,
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
       builder: (_) => _EditClinicianProfileSheet(profile: profile),
     );
   }
@@ -2409,151 +2470,118 @@ class _EditClinicianProfileSheetState
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final strings = ref.watch(appStringsProvider);
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final isWide = MediaQuery.sizeOf(context).width >= 840;
 
-    final sheet = Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
-        maxWidth: isWide ? 560 : double.infinity,
-      ),
-      decoration: BoxDecoration(
-        color: tokens.surface,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(tokens.sheetRadius),
-        ),
-        border: Border(
-          top: BorderSide(color: tokens.line),
-          left: isWide ? BorderSide(color: tokens.line) : BorderSide.none,
-          right: isWide ? BorderSide(color: tokens.line) : BorderSide.none,
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: bottomInset),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  strings.editPracticeProfileTitle,
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: tokens.ink,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _nameCtrl,
-                  style: TextStyle(fontSize: 14, color: tokens.ink),
-                  decoration: InputDecoration(
-                    labelText: strings.clinicianNameLabel,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _specCtrl,
-                  style: TextStyle(fontSize: 14, color: tokens.ink),
-                  decoration: InputDecoration(
-                    labelText: strings.clinicianSpecialtyLabel,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _clinicCtrl,
-                  style: TextStyle(fontSize: 14, color: tokens.ink),
-                  decoration: InputDecoration(
-                    labelText: strings.clinicNameLabel,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: TextField(
-                    key: const ValueKey<String>('practice-license-ref-field'),
-                    controller: _licenseCtrl,
-                    style: TextStyle(fontSize: 14, color: tokens.ink),
-                    decoration: InputDecoration(
-                      labelText: strings.clinicianLicenseRefField,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: TextField(
-                    controller: _phoneCtrl,
-                    keyboardType: TextInputType.phone,
-                    style: TextStyle(fontSize: 14, color: tokens.ink),
-                    decoration: InputDecoration(
-                      labelText: strings.clinicPhoneField,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _addressCtrl,
-                  style: TextStyle(fontSize: 14, color: tokens.ink),
-                  decoration: InputDecoration(
-                    labelText: strings.clinicAddressField,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                MindButton(
-                  key: const ValueKey<String>('practice-profile-save-btn'),
-                  text: strings.saveChangesBtn,
-                  isFullWidth: true,
-                  isLoading: _isSaving,
-                  onPressed: () async {
-                    setState(() => _isSaving = true);
-                    final navigator = Navigator.of(context);
-                    try {
-                      await ref
-                          .read(clinicianProfileProvider.notifier)
-                          .updateProfile(
-                            widget.profile.copyWith(
-                              displayName: _nameCtrl.text.trim().isEmpty
-                                  ? widget.profile.displayName
-                                  : _nameCtrl.text.trim(),
-                              specialty: _specCtrl.text.trim().isEmpty
-                                  ? widget.profile.specialty
-                                  : _specCtrl.text.trim(),
-                              clinicName: _clinicCtrl.text.trim().isEmpty
-                                  ? widget.profile.clinicName
-                                  : _clinicCtrl.text.trim(),
-                              licenseRef: _licenseCtrl.text.trim(),
-                              clinicPhone: _phoneCtrl.text.trim(),
-                              clinicAddress: _addressCtrl.text.trim(),
-                            ),
-                          );
-                      if (mounted) {
-                        final rootCtx = navigator.context;
-                        navigator.pop();
-                        if (rootCtx.mounted) {
-                          showMindToast(
-                            rootCtx,
-                            strings.practiceProfileSavedToast,
-                            variant: MindToastVariant.success,
-                          );
-                        }
-                      }
-                    } finally {
-                      if (mounted) setState(() => _isSaving = false);
-                    }
-                  },
-                ),
-              ],
+    final formBody = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: isWide ? 560 : double.infinity),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _nameCtrl,
+              style: TextStyle(fontSize: 14, color: tokens.ink),
+              decoration: InputDecoration(
+                labelText: strings.clinicianNameLabel,
+              ),
             ),
-          ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _specCtrl,
+              style: TextStyle(fontSize: 14, color: tokens.ink),
+              decoration: InputDecoration(
+                labelText: strings.clinicianSpecialtyLabel,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _clinicCtrl,
+              style: TextStyle(fontSize: 14, color: tokens.ink),
+              decoration: InputDecoration(
+                labelText: strings.clinicNameLabel,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              key: const ValueKey<String>('practice-license-ref-field'),
+              controller: _licenseCtrl,
+              textDirection: TextDirection.ltr,
+              style: TextStyle(fontSize: 14, color: tokens.ink),
+              decoration: InputDecoration(
+                labelText: strings.clinicianLicenseRefField,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _phoneCtrl,
+              keyboardType: TextInputType.phone,
+              textDirection: TextDirection.ltr,
+              style: TextStyle(fontSize: 14, color: tokens.ink),
+              decoration: InputDecoration(
+                labelText: strings.clinicPhoneField,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _addressCtrl,
+              style: TextStyle(fontSize: 14, color: tokens.ink),
+              decoration: InputDecoration(
+                labelText: strings.clinicAddressField,
+              ),
+            ),
+            const SizedBox(height: 16),
+            MindButton(
+              key: const ValueKey<String>('practice-profile-save-btn'),
+              text: strings.saveChangesBtn,
+              isFullWidth: true,
+              isLoading: _isSaving,
+              onPressed: () async {
+                setState(() => _isSaving = true);
+                final navigator = Navigator.of(context);
+                final rootNav = Navigator.of(context, rootNavigator: true);
+                try {
+                  await ref
+                      .read(clinicianProfileProvider.notifier)
+                      .updateProfile(
+                        widget.profile.copyWith(
+                          displayName: _nameCtrl.text.trim().isEmpty
+                              ? widget.profile.displayName
+                              : _nameCtrl.text.trim(),
+                          specialty: _specCtrl.text.trim().isEmpty
+                              ? widget.profile.specialty
+                              : _specCtrl.text.trim(),
+                          clinicName: _clinicCtrl.text.trim().isEmpty
+                              ? widget.profile.clinicName
+                              : _clinicCtrl.text.trim(),
+                          licenseRef: _licenseCtrl.text.trim(),
+                          clinicPhone: _phoneCtrl.text.trim(),
+                          clinicAddress: _addressCtrl.text.trim(),
+                        ),
+                      );
+                  if (mounted) {
+                    navigator.pop();
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (rootNav.mounted) {
+                        showMindToast(
+                          rootNav.context,
+                          strings.practiceProfileSavedToast,
+                          variant: MindToastVariant.success,
+                        );
+                      }
+                    });
+                  }
+                } finally {
+                  if (mounted) setState(() => _isSaving = false);
+                }
+              },
+            ),
+          ],
         ),
       ),
     );
 
-    return isWide ? Center(heightFactor: 1.0, child: sheet) : sheet;
+    return isWide ? Center(heightFactor: 1.0, child: formBody) : formBody;
   }
 }
 

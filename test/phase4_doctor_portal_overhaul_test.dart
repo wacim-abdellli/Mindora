@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,8 @@ import 'package:mind_forensics/app/config/app_edition.dart';
 import 'package:mind_forensics/app/localization/app_strings.dart';
 import 'package:mind_forensics/app/theme/lab_theme.dart';
 import 'package:mind_forensics/core/security/secure_key_manager.dart';
+import 'package:mind_forensics/core/widgets/mind_pill.dart';
+import 'package:mind_forensics/core/widgets/mind_switch.dart';
 import 'package:mind_forensics/features/clinic_sync/controllers/clinic_sync_providers.dart';
 import 'package:mind_forensics/features/clinician/controllers/clinician_providers.dart';
 import 'package:mind_forensics/features/clinician/data/clinical_brief_pdf_service.dart';
@@ -14,6 +17,7 @@ import 'package:mind_forensics/features/clinician/data/demo_clinical_cohort.dart
 import 'package:mind_forensics/features/clinician/domain/clinician_models.dart';
 import 'package:mind_forensics/features/clinician/presentation/clinician_patient_detail_screen.dart';
 import 'package:mind_forensics/features/clinician/presentation/clinician_shell_screen.dart';
+import 'package:mind_forensics/features/clinician/presentation/widgets/clinician_record_editor_sheets.dart';
 import 'package:mind_forensics/features/clinician/presentation/widgets/compose_post_visit_focus_sheet.dart';
 import 'package:mind_forensics/features/investigation/domain/case_model.dart';
 import 'package:mind_forensics/features/investigation/domain/case_stage.dart';
@@ -298,7 +302,7 @@ void main() {
         expect(find.textContaining('Initial impression:'), findsOneWidget);
 
         // Edit the note cleanly
-        final editNoteIcon = find.byIcon(Icons.edit_outlined).first;
+        final editNoteIcon = find.byIcon(CupertinoIcons.pencil).first;
         await tester.ensureVisible(editNoteIcon);
         await tester.tap(editNoteIcon);
         await tester.pumpAndSettle();
@@ -308,7 +312,7 @@ void main() {
         expect(find.text('Updated clinical note.'), findsOneWidget);
 
         // Delete requires confirmation dialog
-        final deleteNoteIcon = find.byIcon(Icons.delete_outline_rounded).first;
+        final deleteNoteIcon = find.byIcon(CupertinoIcons.trash).first;
         await tester.ensureVisible(deleteNoteIcon);
         await tester.tap(deleteNoteIcon);
         await tester.pumpAndSettle();
@@ -477,6 +481,120 @@ void main() {
         expect(localVaultPlan, isNull);
 
         await tester.pump(const Duration(seconds: 4));
+      },
+    );
+
+    testWidgets(
+      '5. ClinicianAllergySheet persists NKA toggle-off and ClinicianHistoryDemographicsSheet highlights +7d calendar-day follow-up',
+      (tester) async {
+        AppEditionConfig.setMainEdition(MindoraEdition.clinician);
+
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+
+        final roster = await container.read(clinicianRosterProvider.future);
+        final target = roster.first;
+        final nkaRecord = target.clinicalRecord.copyWith(
+          allergies: const [],
+          noKnownAllergies: true,
+        );
+        await container
+            .read(clinicianRosterProvider.notifier)
+            .updateClinicalRecord(target.patientId, nkaRecord);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: buildMindTheme(Brightness.light),
+              home: Builder(
+                builder: (btnCtx) => Scaffold(
+                  body: Center(
+                    child: ElevatedButton(
+                      onPressed: () => ClinicianAllergySheet.show(
+                        btnCtx,
+                        patientId: target.patientId,
+                        currentRecord: nkaRecord,
+                      ),
+                      child: const Text('Open Allergy Sheet'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Open Allergy Sheet'));
+        await tester.pumpAndSettle();
+
+        final nkaSwitch = find.byType(MindSwitch);
+        expect(tester.widget<MindSwitch>(nkaSwitch).value, isTrue);
+        await tester.tap(nkaSwitch);
+        await tester.pumpAndSettle();
+        expect(tester.widget<MindSwitch>(nkaSwitch).value, isFalse);
+
+        final saveAllergyBtn =
+            find.byKey(const ValueKey<String>('allergy-save-btn'));
+        await tester.ensureVisible(saveAllergyBtn);
+        await tester.tap(saveAllergyBtn);
+        await tester.pumpAndSettle();
+
+        final afterNka = container
+            .read(clinicianRosterProvider)
+            .value!
+            .firstWhere((r) => r.patientId == target.patientId)
+            .clinicalRecord;
+        expect(afterNka.noKnownAllergies, isFalse);
+
+        final now = DateTime.now();
+        final plus7Midnight = DateTime(now.year, now.month, now.day)
+            .add(const Duration(days: 7));
+        final apptRecord =
+            afterNka.copyWith(nextAppointmentAt: plus7Midnight);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: buildMindTheme(Brightness.light),
+              home: Builder(
+                builder: (btnCtx) => Scaffold(
+                  body: Center(
+                    child: ElevatedButton(
+                      onPressed: () => ClinicianHistoryDemographicsSheet.show(
+                        btnCtx,
+                        patientId: target.patientId,
+                        currentRecord: apptRecord,
+                      ),
+                      child: const Text('Open Chart Sheet'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Open Chart Sheet'));
+        await tester.pumpAndSettle();
+
+        expect(
+          tester
+              .widget<MindPill>(
+                find.byKey(const ValueKey<String>('appt-plus-7d')),
+              )
+              .isSelected,
+          isTrue,
+        );
+        expect(
+          tester
+              .widget<MindPill>(
+                find.byKey(const ValueKey<String>('appt-plus-14d')),
+              )
+              .isSelected,
+          isFalse,
+        );
       },
     );
   });

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,7 +49,7 @@ void main() {
         expect(find.byType(ClinicianPatientDetailScreen), findsOneWidget);
         expect(find.byType(MindSegmented), findsOneWidget);
         // Embedded dossier omits mobile back button
-        expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
+        expect(find.byIcon(CupertinoIcons.back), findsNothing);
 
         // Default selection is newest synced patient (Nadia B.)
         expect(
