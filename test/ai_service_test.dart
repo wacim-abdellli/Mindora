@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -278,7 +279,7 @@ void main() {
       // Send a test user message via text input
       await tester.enterText(
           find.byType(TextField), 'I am worried about my project deadline.');
-      await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
+      await tester.tap(find.byIcon(CupertinoIcons.arrow_up));
       await tester.pump(); // Start async sending
       await tester.pump(const Duration(milliseconds: 500)); // Process mock investigator reply
       await tester.pumpAndSettle();
@@ -314,7 +315,7 @@ void main() {
 
       await tester.enterText(
           find.byType(TextField), 'My supervisor seemed distant.');
-      await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
+      await tester.tap(find.byIcon(CupertinoIcons.arrow_up));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();

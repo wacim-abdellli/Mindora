@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,7 +65,7 @@ void main() {
           find.byType(TextField),
           'My manager read my message and has not replied.',
         );
-        await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
+        await tester.tap(find.byIcon(CupertinoIcons.arrow_up));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
         await tester.pumpAndSettle();

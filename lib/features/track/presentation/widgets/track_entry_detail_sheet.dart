@@ -8,12 +8,12 @@ import '../../../../app/localization/mind_formatters.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/safety/crisis_keywords.dart';
 import '../../../../core/safety/safety_interceptor.dart';
-import '../../../../core/safety/support_button.dart';
 import '../../../../core/widgets/mind_button.dart';
 import '../../../../core/widgets/mind_dialog.dart';
 import '../../../../core/widgets/mind_pressable.dart';
 import '../../../../core/widgets/mind_sheet.dart';
 import '../../../../core/widgets/mind_switch.dart';
+import '../../../../core/widgets/mind_toast.dart';
 import '../../../../core/widgets/mind_undo_banner.dart';
 import '../../../../core/widgets/mood_face.dart';
 import '../../../auth/controllers/auth_controller.dart';
@@ -677,22 +677,19 @@ class _EditPastTraceSheetState extends ConsumerState<EditPastTraceSheet> {
           .read(mindTraceControllerProvider.notifier)
           .updateCheckIn(updated);
       if (mounted) {
-        final messenger = ScaffoldMessenger.maybeOf(context);
         final strings = ref.read(appStringsProvider);
-        final rootCtx = context;
+        final rootNav = Navigator.of(context, rootNavigator: true);
         Navigator.of(context).pop();
-        if (level == 1 && messenger != null) {
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(strings.needSupportBtn),
-              action: SnackBarAction(
-                label: strings.supportTitle,
-                onPressed: () {
-                  if (rootCtx.mounted) SupportModalSheet.show(rootCtx);
-                },
-              ),
-            ),
-          );
+        if (level == 1) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (rootNav.mounted) {
+              showMindToast(
+                rootNav.context,
+                strings.needSupportBtn,
+                variant: MindToastVariant.warning,
+              );
+            }
+          });
         }
       }
     } finally {

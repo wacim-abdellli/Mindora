@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../app/localization/app_strings.dart';
@@ -284,7 +283,7 @@ class _HomeClinicalPulseCardState extends State<HomeClinicalPulseCard> {
                         Align(
                           alignment: AlignmentDirectional.centerStart,
                           child: MindBadge(
-                            icon: Icons.auto_awesome_outlined,
+                            icon: CupertinoIcons.sparkles,
                             label: strings.ritualStreakPill(
                               widget.loggedDaysThisWeek,
                             ),
@@ -340,7 +339,7 @@ class _HomeClinicalPulseCardState extends State<HomeClinicalPulseCard> {
           ? Row(
               children: [
                 Icon(
-                  Icons.check_circle_outline_rounded,
+                  CupertinoIcons.check_mark_circled,
                   size: 18,
                   color: tokens.primary,
                 ),
@@ -480,7 +479,7 @@ class _HomeClinicalPulseCardState extends State<HomeClinicalPulseCard> {
                   trace,
                 ),
                 leading: Icon(
-                  Icons.bedtime_outlined,
+                  CupertinoIcons.moon,
                   size: 16,
                   color: AdaptiveTrackingEngine.isOptionSelected(
                     spec.kind,
@@ -580,17 +579,17 @@ class _HomeClinicalPulseCardState extends State<HomeClinicalPulseCard> {
   ) {
     IconData iconFor(AdaptiveMetricOption opt) {
       return switch (opt.key) {
-        'walk' => Icons.directions_walk_rounded,
-        'talked' => Icons.forum_outlined,
-        'heavy_work' => Icons.work_outline_rounded,
-        'rest' => Icons.spa_outlined,
-        'yes' => Icons.schedule_rounded,
-        'partly' => Icons.timelapse_rounded,
-        'no' => Icons.shuffle_rounded,
-        'passed' => Icons.air_rounded,
-        'paused' => Icons.pause_circle_outline_rounded,
-        'acted' => Icons.replay_rounded,
-        _ => Icons.circle_outlined,
+        'walk' => CupertinoIcons.arrow_right_circle,
+        'talked' => CupertinoIcons.chat_bubble_2,
+        'heavy_work' => CupertinoIcons.briefcase,
+        'rest' => CupertinoIcons.sparkles,
+        'yes' => CupertinoIcons.clock,
+        'partly' => CupertinoIcons.hourglass,
+        'no' => CupertinoIcons.shuffle,
+        'passed' => CupertinoIcons.wind,
+        'paused' => CupertinoIcons.pause_circle,
+        'acted' => CupertinoIcons.refresh,
+        _ => CupertinoIcons.circle,
       };
     }
 

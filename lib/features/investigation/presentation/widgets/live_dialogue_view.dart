@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -345,7 +346,7 @@ class _LiveDialogueViewState extends ConsumerState<LiveDialogueView> {
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline_rounded, size: 16, color: tokens.safety),
+          Icon(CupertinoIcons.info, size: 16, color: tokens.safety),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -360,7 +361,7 @@ class _LiveDialogueViewState extends ConsumerState<LiveDialogueView> {
           IconButton(
             tooltip: strings.closeBtn,
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: Icon(Icons.close_rounded, size: 16, color: tokens.ink2),
+            icon: Icon(CupertinoIcons.xmark, size: 16, color: tokens.ink2),
             onPressed: () => ref.read(aiRuntimeNoticeProvider.notifier).clear(),
           ),
         ],
@@ -408,7 +409,7 @@ class _LiveDialogueViewState extends ConsumerState<LiveDialogueView> {
                 ),
               ),
               child: Icon(
-                Icons.spa_outlined,
+                CupertinoIcons.sparkles,
                 size: 22,
                 color: tokens.ink,
               ),
@@ -486,7 +487,9 @@ class _LiveDialogueViewState extends ConsumerState<LiveDialogueView> {
                       ),
                       const SizedBox(width: 10),
                       Icon(
-                        Icons.arrow_forward_rounded,
+                        Directionality.of(context) == TextDirection.rtl
+                            ? CupertinoIcons.arrow_left
+                            : CupertinoIcons.arrow_right,
                         size: 18,
                         color: tokens.ink2,
                       ),
@@ -609,7 +612,7 @@ class _LiveDialogueViewState extends ConsumerState<LiveDialogueView> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.air_rounded, size: 17, color: tokens.ink),
+                    Icon(CupertinoIcons.wind, size: 17, color: tokens.ink),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
@@ -625,7 +628,9 @@ class _LiveDialogueViewState extends ConsumerState<LiveDialogueView> {
                     ),
                     const SizedBox(width: 6),
                     Icon(
-                      Icons.arrow_forward_rounded,
+                      Directionality.of(context) == TextDirection.rtl
+                          ? CupertinoIcons.arrow_left
+                          : CupertinoIcons.arrow_right,
                       size: 16,
                       color: tokens.ink2,
                     ),
@@ -782,7 +787,7 @@ class _LiveDialogueViewState extends ConsumerState<LiveDialogueView> {
                 borderRadius: BorderRadius.circular(24),
               ),
               child: Icon(
-                isPaused ? Icons.lock_outline_rounded : Icons.arrow_upward_rounded,
+                isPaused ? CupertinoIcons.lock : CupertinoIcons.arrow_up,
                 size: 20,
                 color: isPaused || isReplying ? tokens.ink2 : tokens.bg,
               ),

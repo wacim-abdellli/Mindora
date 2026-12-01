@@ -1,9 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../app/localization/app_strings.dart';
+import '../../../../app/theme/lab_theme.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/mind_button.dart';
 import '../../../../core/widgets/mind_sheet.dart';
@@ -18,9 +19,10 @@ Future<void> showQuickCalmBreathingSheet(
   HapticFeedback.lightImpact();
   return showMindSheet<void>(
     context: context,
-    showGrabHandle: false,
-    scrollable: false,
-    padding: EdgeInsets.zero,
+    title: strings.quickCalmTitle,
+    subtitle: strings.quickCalmSub,
+    showCloseButton: true,
+    padding: const EdgeInsets.fromLTRB(18, 10, 18, 24),
     builder: (_) => QuickCalmBreathingSheet(strings: strings),
   );
 }
@@ -104,87 +106,41 @@ class _QuickCalmBreathingSheetState extends State<QuickCalmBreathingSheet> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final s = widget.strings;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.90,
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      decoration: BoxDecoration(
-        color: tokens.surface,
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(tokens.sheetRadius)),
-        border: Border(top: BorderSide(color: tokens.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: tokens.line,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                s.quickCalmTitle,
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: tokens.ink,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                s.quickCalmSub,
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 13,
-                  color: tokens.ink2,
-                ),
-              ),
-              const SizedBox(height: 20),
-              VagalBreathingVisualizer(
-                phase: _phase,
-                secondsLeft: _secondsLeft,
-                phaseText: _phaseLabel(),
-                isDark: tokens.isDark,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                s.pacerSub,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: tokens.ink2,
-                ),
-              ),
-              const SizedBox(height: 18),
-              MindButton(
-                text: _isActive ? s.stopPacer : s.startPacer,
-                leadingIcon:
-                    _isActive ? Icons.stop_rounded : Icons.play_arrow_rounded,
-                variant: _isActive
-                    ? MindButtonVariant.secondary
-                    : MindButtonVariant.primary,
-                isFullWidth: true,
-                onPressed: _toggle,
-              ),
-            ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 10),
+        VagalBreathingVisualizer(
+          phase: _phase,
+          secondsLeft: _secondsLeft,
+          phaseText: _phaseLabel(),
+          isDark: tokens.isDark,
+        ),
+        const SizedBox(height: 12),
+        Text(
+          s.pacerSub,
+          textAlign: TextAlign.center,
+          style: LabTheme.textStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: tokens.ink2,
+            isArabic: isRtl,
           ),
         ),
-      ),
+        const SizedBox(height: 18),
+        MindButton(
+          text: _isActive ? s.stopPacer : s.startPacer,
+          leadingIcon:
+              _isActive ? CupertinoIcons.stop : CupertinoIcons.play_arrow,
+          variant:
+              _isActive ? MindButtonVariant.secondary : MindButtonVariant.primary,
+          isFullWidth: true,
+          onPressed: _toggle,
+        ),
+      ],
     );
   }
 }

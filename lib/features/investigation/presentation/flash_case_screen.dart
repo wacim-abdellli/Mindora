@@ -77,7 +77,6 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
       final service = ref.read(investigatorServiceProvider);
       final locale = ref.read(localeControllerProvider);
       final profile = ref.read(profileControllerProvider).value;
-      final tokens = context.tokens;
 
       final summary = await service.summarizeFindings(
         currentCase: currentCase,
@@ -95,19 +94,10 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
       if (router != null) {
         unawaited(router.push('/case/${currentCase.id}'));
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: tokens.surface,
-            content: Text(
-              strings.caseSynthesizedSuccess,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: tokens.ink,
-              ),
-            ),
-            behavior: SnackBarBehavior.floating,
-          ),
+        showMindToast(
+          context,
+          strings.caseSynthesizedSuccess,
+          variant: MindToastVariant.success,
         );
       }
     } catch (_) {

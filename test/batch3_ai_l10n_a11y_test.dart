@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -310,7 +311,7 @@ void main() {
       expect(find.text(enStrings.aiNoticeDailyLimit), findsOneWidget);
       expect(find.text(enStrings.aiEngineSettingsAction), findsNothing);
 
-      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.tap(find.byIcon(CupertinoIcons.xmark));
       await tester.pumpAndSettle();
       expect(container.read(aiRuntimeNoticeProvider), AiFallbackReason.none);
       expect(find.text(enStrings.aiNoticeDailyLimit), findsNothing);

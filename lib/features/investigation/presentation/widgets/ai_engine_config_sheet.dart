@@ -1,12 +1,15 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
+import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_segmented.dart';
 import '../../../../core/widgets/mind_sheet.dart';
-import '../../../../core/widgets/mind_spinner.dart';
 import '../../../../core/widgets/mind_switch.dart';
+import '../../../../core/widgets/mind_toast.dart';
 import '../../controllers/investigation_providers.dart';
 import '../../data/direct_gemini_investigator_service.dart';
 import '../../data/direct_groq_investigator_service.dart';
@@ -18,11 +21,14 @@ class AiEngineConfigSheet extends ConsumerStatefulWidget {
   const AiEngineConfigSheet({super.key});
 
   static Future<void> show(BuildContext context) {
+    final strings = AppStrings.of(context);
     return showMindSheet(
       context: context,
-      showGrabHandle: false,
-      scrollable: false,
-      padding: EdgeInsets.zero,
+      title: strings.aiEngineSheetTitle,
+      subtitle: strings.aiEngineSheetSubtitle,
+      headerIcon: CupertinoIcons.sparkles,
+      showCloseButton: true,
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 22),
       builder: (_) => const AiEngineConfigSheet(),
     );
   }
@@ -135,13 +141,17 @@ class _AiEngineConfigSheetState extends ConsumerState<AiEngineConfigSheet> {
     final providerLabel =
         _selectedProvider == AiEngineProvider.groq ? 'Groq' : 'Gemini';
     if (mounted) {
+      final rootNav = Navigator.of(context, rootNavigator: true);
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(strings.aiEngineSavedSnackbar(providerLabel, hasLive)),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (rootNav.mounted) {
+          showMindToast(
+            rootNav.context,
+            strings.aiEngineSavedSnackbar(providerLabel, hasLive),
+            variant: MindToastVariant.success,
+          );
+        }
+      });
     }
   }
 
@@ -157,13 +167,13 @@ class _AiEngineConfigSheetState extends ConsumerState<AiEngineConfigSheet> {
         _testResult = null;
         _testSuccess = null;
       });
+      final rootNav = Navigator.of(context, rootNavigator: true);
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(strings.aiEngineClearedSnackbar),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (rootNav.mounted) {
+          showMindToast(rootNav.context, strings.aiEngineClearedSnackbar);
+        }
+      });
     }
   }
 
@@ -173,336 +183,234 @@ class _AiEngineConfigSheetState extends ConsumerState<AiEngineConfigSheet> {
     final aiConfig = ref.watch(aiConfigProvider);
     final strings = ref.watch(appStringsProvider);
 
-    final bg = tokens.surface;
     final border = tokens.line;
     final textPrimary = tokens.ink;
     final textSecondary = tokens.ink2;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(tokens.sheetRadius)),
-        border: Border(top: BorderSide(color: border, width: 1)),
-      ),
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 14,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + 24,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: aiConfig.isLiveActive
+                  ? tokens.selectedTintFor(tokens.m1)
+                  : tokens.surface2,
+              borderRadius: BorderRadius.circular(tokens.chipRadius),
+              border: Border.all(
+                color: aiConfig.isLiveActive ? tokens.m1 : tokens.line,
               ),
             ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Icon(Icons.auto_awesome, size: 20, color: tokens.m1),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    strings.aiEngineSheetTitle,
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: textPrimary,
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: aiConfig.isLiveActive
-                        ? tokens.selectedTintFor(tokens.m1)
-                        : tokens.surface2,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: aiConfig.isLiveActive
-                          ? tokens.m1
-                          : tokens.line,
-                    ),
-                  ),
-                  child: Text(
-                    aiConfig.isLiveActive
-                        ? (aiConfig.provider == AiEngineProvider.groq
-                            ? strings.aiEngineLiveGroqBadge
-                            : strings.aiEngineLiveGeminiBadge)
-                        : strings.aiEngineTestModeBadge,
-                    style: TextStyle(
-                      fontSize: 12.0,
-                      fontWeight: FontWeight.w700,
-                      color: aiConfig.isLiveActive
-                          ? tokens.m1
-                          : tokens.ink2,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              strings.aiEngineSheetSubtitle,
-              style: TextStyle(fontSize: 12.5, color: textSecondary, height: 1.4),
-            ),
-            const SizedBox(height: 14),
-
-            // Provider Selector (Groq vs Gemini)
-            Row(
-              children: [
-                Expanded(
-                  child: ChoiceChip(
-                    selected: _selectedProvider == AiEngineProvider.groq,
-                    label: Center(
-                      child: Text(
-                        strings.aiEngineGroqOption,
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    onSelected: (_) => _switchProvider(AiEngineProvider.groq),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ChoiceChip(
-                    selected: _selectedProvider == AiEngineProvider.gemini,
-                    label: Center(
-                      child: Text(
-                        strings.aiEngineGeminiOption,
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    onSelected: (_) => _switchProvider(AiEngineProvider.gemini),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-
-            // Mode Selector: Test Mode toggle
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: tokens.surface2,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: border),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          strings.aiEngineDevTestModeTitle,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            color: textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          strings.aiEngineDevTestModeSubtitle,
-                          style: TextStyle(fontSize: 12.0, color: textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                  MindSwitch(
-                    value: !aiConfig.useLiveAi || aiConfig.isMockKey,
-                    semanticLabel: strings.aiEngineDevTestModeTitle,
-                    onChanged: (isTestMode) async {
-                      HapticFeedback.lightImpact();
-                      await ref.read(aiConfigProvider.notifier).toggleLiveMode(!isTestMode);
-                    },
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            Text(
-              _selectedProvider == AiEngineProvider.groq
-                  ? strings.aiEngineGroqKeyLabel
-                  : strings.aiEngineGeminiKeyLabel,
+            child: Text(
+              aiConfig.isLiveActive
+                  ? (aiConfig.provider == AiEngineProvider.groq
+                      ? strings.aiEngineLiveGroqBadge
+                      : strings.aiEngineLiveGeminiBadge)
+                  : strings.aiEngineTestModeBadge,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 12.0,
                 fontWeight: FontWeight.w700,
-                color: textSecondary,
+                color: aiConfig.isLiveActive ? tokens.accentInk : tokens.ink2,
               ),
             ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _keyController,
-              obscureText: _obscureKey,
-              style: TextStyle(fontSize: 13, color: textPrimary),
-              decoration: InputDecoration(
-                hintText: _selectedProvider == AiEngineProvider.groq
-                    ? 'gsk_...'
-                    : 'AIza...',
-                hintStyle: TextStyle(fontSize: 12, color: textSecondary.withValues(alpha: 0.6)),
-                filled: true,
-                fillColor: tokens.surface2,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: border)),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: border)),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: tokens.focusRing, width: 1.5)),
-                suffixIcon: IconButton(
-                  tooltip: strings.isArabic
-                      ? 'إظهار أو إخفاء المفتاح'
-                      : (strings.isFrench ? 'Afficher/masquer la clé' : 'Toggle key visibility'),
-                  icon: Icon(_obscureKey ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 18),
-                  onPressed: () => setState(() => _obscureKey = !_obscureKey),
-                ),
-              ),
-            ),
+          ),
+        ),
+        const SizedBox(height: 14),
 
-            if (_selectedProvider == AiEngineProvider.groq) ...[
-              const SizedBox(height: 12),
-              Text(
-                strings.aiEngineProxyLabel,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: textSecondary,
+        // Provider Selector (Groq vs Gemini)
+        MindSegmented(
+          index: _selectedProvider == AiEngineProvider.groq ? 0 : 1,
+          labels: [strings.aiEngineGroqOption, strings.aiEngineGeminiOption],
+          onChanged: (idx) => _switchProvider(
+            idx == 0 ? AiEngineProvider.groq : AiEngineProvider.gemini,
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        // Mode Selector: Test Mode toggle
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: tokens.surface2,
+            borderRadius: BorderRadius.circular(tokens.tileRadius),
+            border: Border.all(color: border, width: MindTokens.hairline),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.aiEngineDevTestModeTitle,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      strings.aiEngineDevTestModeSubtitle,
+                      style: TextStyle(fontSize: 12.0, color: textSecondary),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _proxyController,
-                keyboardType: TextInputType.url,
-                style: TextStyle(fontSize: 13.5, color: textPrimary),
-                decoration: InputDecoration(
-                  hintText: strings.aiEngineProxyHint,
-                  hintStyle: TextStyle(fontSize: 12.5, color: textSecondary.withValues(alpha: 0.6)),
-                  filled: true,
-                  fillColor: tokens.surface2,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: border)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: border)),
-                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: tokens.focusRing, width: 1.5)),
-                ),
+              MindSwitch(
+                value: !aiConfig.useLiveAi || aiConfig.isMockKey,
+                semanticLabel: strings.aiEngineDevTestModeTitle,
+                onChanged: (isTestMode) async {
+                  HapticFeedback.lightImpact();
+                  await ref
+                      .read(aiConfigProvider.notifier)
+                      .toggleLiveMode(!isTestMode);
+                },
               ),
             ],
+          ),
+        ),
 
-            if (_testResult != null) ...[
-              const SizedBox(height: 12),
-              Builder(builder: (_) {
-                final statusColor = _testSuccess == true
-                    ? tokens.m1
-                    : tokens.safety;
-                return Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
+        const SizedBox(height: 16),
+
+        Text(
+          _selectedProvider == AiEngineProvider.groq
+              ? strings.aiEngineGroqKeyLabel
+              : strings.aiEngineGeminiKeyLabel,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            color: textSecondary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: _keyController,
+          obscureText: _obscureKey,
+          textDirection: TextDirection.ltr,
+          style: TextStyle(fontSize: 13.5, color: textPrimary),
+          decoration: InputDecoration(
+            hintText: _selectedProvider == AiEngineProvider.groq
+                ? 'gsk_...'
+                : 'AIza...',
+            suffixIcon: IconButton(
+              tooltip: strings.toggleVisibilityTooltip,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: Icon(
+                _obscureKey ? CupertinoIcons.eye_slash : CupertinoIcons.eye,
+                size: 18,
+              ),
+              onPressed: () => setState(() => _obscureKey = !_obscureKey),
+            ),
+          ),
+        ),
+
+        if (_selectedProvider == AiEngineProvider.groq) ...[
+          const SizedBox(height: 12),
+          Text(
+            strings.aiEngineProxyLabel,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: textSecondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextFormField(
+            controller: _proxyController,
+            keyboardType: TextInputType.url,
+            textDirection: TextDirection.ltr,
+            style: TextStyle(fontSize: 13.5, color: textPrimary),
+            decoration: InputDecoration(
+              hintText: strings.aiEngineProxyHint,
+            ),
+          ),
+        ],
+
+        if (_testResult != null) ...[
+          const SizedBox(height: 12),
+          Builder(
+            builder: (_) {
+              final statusColor =
+                  _testSuccess == true ? tokens.accentInk : tokens.safety;
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(tokens.tileRadius),
+                  border: Border.all(color: statusColor, width: 1),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      _testSuccess == true
+                          ? CupertinoIcons.check_mark_circled
+                          : CupertinoIcons.exclamationmark_circle,
+                      size: 16,
                       color: statusColor,
-                      width: 1,
                     ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        _testSuccess == true ? Icons.check_circle_outline : Icons.error_outline,
-                        size: 16,
-                        color: statusColor,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _testResult!,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: statusColor,
-                            height: 1.3,
-                          ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _testResult!,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: statusColor,
+                          height: 1.35,
                         ),
                       ),
-                    ],
-                  ),
-                );
-              }),
-            ],
-
-            const SizedBox(height: 16),
-
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 48),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      side: BorderSide(color: border),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    onPressed: _isTesting ? null : _testConnection,
-                    child: _isTesting
-                        ? const MindSpinner(radius: 8)
-                        : Text(
-                            strings.aiEngineTestConnBtn,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: textPrimary,
-                            ),
-                          ),
-                  ),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 48),
-                      backgroundColor: tokens.ink,
-                      foregroundColor: tokens.bg,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    onPressed: _saveKey,
-                    child: Text(
-                      strings.aiEngineSaveActivateBtn,
-                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              );
+            },
+          ),
+        ],
 
-            if (_keyController.text.isNotEmpty || !aiConfig.isMockKey) ...[
-              const SizedBox(height: 8),
-              Center(
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    foregroundColor: tokens.safety,
-                  ),
-                  onPressed: _clearKey,
-                  child: Text(
-                    strings.aiEngineRevertMockBtn,
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
-                  ),
-                ),
+        const SizedBox(height: 16),
+
+        Row(
+          children: [
+            Expanded(
+              child: MindButton(
+                text: strings.aiEngineTestConnBtn,
+                variant: MindButtonVariant.secondary,
+                size: MindButtonSize.md,
+                isFullWidth: true,
+                isLoading: _isTesting,
+                onPressed: _isTesting ? null : _testConnection,
               ),
-            ],
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: MindButton(
+                text: strings.aiEngineSaveActivateBtn,
+                size: MindButtonSize.md,
+                isFullWidth: true,
+                onPressed: _saveKey,
+              ),
+            ),
           ],
         ),
-      ),
+
+        if (_keyController.text.isNotEmpty || !aiConfig.isMockKey) ...[
+          const SizedBox(height: 8),
+          Center(
+            child: MindButton(
+              text: strings.aiEngineRevertMockBtn,
+              variant: MindButtonVariant.ghost,
+              size: MindButtonSize.md,
+              onPressed: _clearKey,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

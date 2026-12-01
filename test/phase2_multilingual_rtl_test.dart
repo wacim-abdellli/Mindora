@@ -351,8 +351,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.arrow_forward_ios_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_back_ios_rounded), findsNothing);
+      expect(find.byIcon(CupertinoIcons.chevron_forward), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.chevron_back), findsNothing);
     });
 
     testWidgets('ClinicWelcomeScreen and LockOverlay both expose working language switchers', (tester) async {

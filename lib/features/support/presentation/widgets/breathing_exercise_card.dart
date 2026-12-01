@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -186,8 +187,8 @@ class _BreathingExerciseCardState extends ConsumerState<BreathingExerciseCard> {
                       ),
                     ),
                     child: Icon(
-                      Icons.air_rounded,
-                      color: tokens.m1,
+                      CupertinoIcons.wind,
+                      color: tokens.accentInk,
                       size: 26,
                     ),
                   ),

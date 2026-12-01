@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 import '../../../../app/localization/app_strings.dart';
+import '../../../../app/theme/lab_theme.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/mind_badge.dart';
 import '../../../../core/widgets/mind_button.dart';
@@ -27,6 +28,7 @@ class DiscoveryMilestonesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return MindCard(
       padding: const EdgeInsets.all(16),
@@ -35,16 +37,16 @@ class DiscoveryMilestonesCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.auto_awesome_outlined, size: 16, color: tokens.accentInk),
+              Icon(CupertinoIcons.sparkles, size: 16, color: tokens.accentInk),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   strings.discoveryMilestonesTitle,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
+                  style: LabTheme.textStyle(
                     fontSize: 13.0,
                     fontWeight: FontWeight.w700,
                     color: tokens.ink,
+                    isArabic: isRtl,
                   ),
                 ),
               ),
@@ -60,11 +62,11 @@ class DiscoveryMilestonesCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             strings.discoveryMilestonesSub,
-            style: TextStyle(
-              fontFamily: 'Inter',
+            style: LabTheme.textStyle(
               fontSize: 12,
               color: tokens.ink3,
               height: 1.35,
+              isArabic: isRtl,
             ),
           ),
           const SizedBox(height: 12),
@@ -93,7 +95,7 @@ class DiscoveryMilestonesCard extends StatelessWidget {
                     children: [
                       Icon(
                         item.isUnlocked
-                            ? Icons.check_circle_rounded
+                            ? CupertinoIcons.check_mark_circled_solid
                             : item.icon,
                         size: 15,
                         color: item.isUnlocked ? tokens.accentInk : tokens.ink3,
@@ -108,8 +110,7 @@ class DiscoveryMilestonesCard extends StatelessWidget {
                               item.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontFamily: 'Inter',
+                              style: LabTheme.textStyle(
                                 fontSize: 12,
                                 fontWeight: item.isUnlocked
                                     ? FontWeight.w700
@@ -117,16 +118,17 @@ class DiscoveryMilestonesCard extends StatelessWidget {
                                 color: item.isUnlocked
                                     ? tokens.ink
                                     : tokens.ink2,
+                                isArabic: isRtl,
                               ),
                             ),
                             Text(
                               item.subtitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontFamily: 'Inter',
+                              style: LabTheme.textStyle(
                                 fontSize: 12.0,
                                 color: tokens.ink3,
+                                isArabic: isRtl,
                               ),
                             ),
                           ],
@@ -141,7 +143,7 @@ class DiscoveryMilestonesCard extends StatelessWidget {
           MindButton(
             text: strings.openMoodAuraBtn,
             variant: MindButtonVariant.soft,
-            leadingIcon: Icons.blur_circular_rounded,
+            leadingIcon: CupertinoIcons.sun_haze,
             isFullWidth: true,
             onPressed: () => MoodAuraPosterSheet.show(
               context,

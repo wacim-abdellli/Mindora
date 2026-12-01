@@ -1,10 +1,13 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/app_strings.dart';
 import '../../../app/theme/mind_tokens.dart';
+import '../../../core/widgets/mind_button.dart';
 import '../../../core/widgets/mind_sheet.dart';
+import '../../../core/widgets/mind_toast.dart';
 import '../../insights/data/pattern_awareness_service.dart';
 import '../../insights/domain/personal_baseline_model.dart';
 import '../../investigation/domain/case_model.dart';
@@ -38,11 +41,15 @@ class ClinicalExportPreviewSheet extends ConsumerStatefulWidget {
     WeeklySummaryReport? weeklySummary,
     List<MindTraceModel>? traces,
   }) {
+    final strings = AppStrings.of(context);
     return showMindSheet(
       context: context,
-      showGrabHandle: false,
+      title: strings.exportSessionBriefTitle,
+      subtitle: strings.sessionBriefSubtitle,
+      headerIcon: CupertinoIcons.shield,
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
       builder: (ctx) => ClinicalExportPreviewSheet(
         cases: cases,
         baseline: baseline,
@@ -101,16 +108,17 @@ class _ClinicalExportPreviewSheetState extends ConsumerState<ClinicalExportPrevi
 
     if (mounted) {
       final strings = ref.read(appStringsProvider);
+      final rootNav = Navigator.of(context, rootNavigator: true);
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (rootNav.mounted) {
+          showMindToast(
+            rootNav.context,
             strings.sessionBriefCopiedSuccess,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-          ),
-          duration: const Duration(seconds: 3),
-        ),
-      );
+            variant: MindToastVariant.success,
+          );
+        }
+      });
     }
   }
 
@@ -130,129 +138,86 @@ class _ClinicalExportPreviewSheetState extends ConsumerState<ClinicalExportPrevi
                 widget.weeklySummary!.totalEntriesThisWeek > 0) ||
             (widget.traces?.isNotEmpty ?? false);
 
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.90,
-      ),
-      decoration: BoxDecoration(
-        color: context.tokens.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(context.tokens.sheetRadius)),
-        border: Border(top: BorderSide(color: border, width: 1)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            // Drag Handle
-            Center(
-              child: Container(
-                margin: const EdgeInsets.only(top: 10, bottom: 8),
-                width: 36,
-                height: 4,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Divider(height: 1, color: border),
+
+        // Content
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(2, 14, 2, 14),
+            children: [
+              // Clinical Disclaimer Banner
+              Container(
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: context.tokens.line,
-                  borderRadius: BorderRadius.circular(2),
+                  color: context.tokens.surface2,
+                  borderRadius: BorderRadius.circular(
+                    context.tokens.buttonRadius,
+                  ),
+                  border: Border.all(
+                    color: border,
+                    width: MindTokens.hairline,
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      CupertinoIcons.info,
+                      size: 16,
+                      color: context.tokens.safety,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        strings.clinicalDisclaimerNotice,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: textSecondary,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
 
-            // Header
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Row(
-                children: [
-                  Icon(Icons.shield_outlined, size: 18, color: textPrimary),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          strings.exportSessionBriefTitle,
-                          style: TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w800,
-                            color: textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          strings.sessionBriefSubtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 12.5, color: textSecondary),
-                        ),
-                      ],
+              // Private Exclusion Alert if applicable
+              if (_excludedPrivateCount > 0) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: tokens.safetySoft,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: tokens.safety.withValues(alpha: 0.35),
                     ),
                   ),
-                  IconButton(
-                    tooltip: strings.closeBtn,
-                    icon: Icon(Icons.close_rounded, size: 18, color: textSecondary),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-            ),
-            Divider(height: 1, color: border),
-
-            // Content
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  // Clinical Disclaimer Banner
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: context.tokens.surface2,
-                      borderRadius: BorderRadius.circular(context.tokens.buttonRadius),
-                      border: Border.all(color: border, width: 1),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.info_outline,
-                          size: 16,
-                          color: context.tokens.safety,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            strings.clinicalDisclaimerNotice,
-                            style: TextStyle(fontSize: 12.5, color: textSecondary, height: 1.4),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Private Exclusion Alert if applicable
-                  if (_excludedPrivateCount > 0) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: tokens.safetySoft,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: tokens.safety.withValues(alpha: 0.35)),
+                  child: Row(
+                    children: [
+                      Icon(
+                        CupertinoIcons.lock_fill,
+                        size: 14,
+                        color: tokens.safety,
                       ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.lock_rounded,
-                            size: 14,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          strings.privateCasesExcludedNote(
+                            _excludedPrivateCount,
+                          ),
+                          style: TextStyle(
+                            fontSize: 12.0,
+                            fontWeight: FontWeight.w700,
                             color: tokens.safety,
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              strings.privateCasesExcludedNote(_excludedPrivateCount),
-                              style: TextStyle(
-                                fontSize: 12.0,
-                                fontWeight: FontWeight.w700,
-                                color: tokens.safety,
-                              ),
                             ),
                           ),
                         ],
@@ -328,34 +293,19 @@ class _ClinicalExportPreviewSheetState extends ConsumerState<ClinicalExportPrevi
               ),
             ),
 
-            // Action Footer
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: context.tokens.ink,
-                    foregroundColor: context.tokens.bg,
-                    disabledBackgroundColor: context.tokens.line,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(context.tokens.buttonRadius),
-                    ),
-                  ),
-                  icon: const Icon(Icons.content_copy_rounded, size: 16),
-                  label: Text(
-                    strings.copySessionBriefBtn,
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 0.6),
-                  ),
-                  onPressed:
-                      (shareableCases.isEmpty && !hasTrackingData) ? null : _handleCopy,
-                ),
-              ),
-            ),
-          ],
+        // Action Footer
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: MindButton(
+            text: strings.copySessionBriefBtn,
+            leadingIcon: CupertinoIcons.doc_on_clipboard,
+            isFullWidth: true,
+            onPressed: (shareableCases.isEmpty && !hasTrackingData)
+                ? null
+                : _handleCopy,
+          ),
         ),
-      ),
+      ],
     );
   }
 }

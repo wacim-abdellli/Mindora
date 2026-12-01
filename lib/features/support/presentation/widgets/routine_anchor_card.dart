@@ -1,9 +1,11 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
+import '../../../../core/widgets/mind_button.dart';
 import '../../../../core/widgets/mind_toast.dart';
 import '../../../journey/controllers/journey_controller.dart';
 
@@ -42,7 +44,7 @@ class _RoutineAnchorCardState extends ConsumerState<RoutineAnchorCard> {
       descFr:
           'Boire un grand verre d’eau près d’une fenêtre dans les 30 min du réveil.',
       descAr: 'شرب كأس ماء والتعرض لضوء النافذة في أول نصف ساعة بعد الاستيقاظ.',
-      icon: Icons.wb_sunny_outlined,
+      icon: CupertinoIcons.sun_max,
     ),
     (
       titleEn: 'Somatic Posture Reset',
@@ -54,7 +56,7 @@ class _RoutineAnchorCardState extends ConsumerState<RoutineAnchorCard> {
           'Détendre la mâchoire, rouler les épaules et prendre 3 lentes respirations.',
       descAr:
           'إرخاء الفك، تحريك الكتفين للخلف، وأخذ 3 أنفاس عميقة لتخفيف الشد.',
-      icon: Icons.accessibility_new_rounded,
+      icon: CupertinoIcons.heart,
     ),
     (
       titleEn: 'Evening Digital Buffer',
@@ -66,7 +68,7 @@ class _RoutineAnchorCardState extends ConsumerState<RoutineAnchorCard> {
           'Poser son téléphone écran vers le bas loin du lit 15 min avant de dormir.',
       descAr:
           'وضع الهاتف مقلوباً بعيداً عن السرير بـ 15 دقيقة قبل النوم لتهدئة الذهن.',
-      icon: Icons.bedtime_outlined,
+      icon: CupertinoIcons.moon,
     ),
     (
       titleEn: 'Midday Quiet Moment',
@@ -76,7 +78,7 @@ class _RoutineAnchorCardState extends ConsumerState<RoutineAnchorCard> {
       descFr:
           'Une minute de silence sans écran ni notification avant le déjeuner.',
       descAr: 'دقيقة صمت واحدة دون شاشات أو إشعارات قبل بدء وجبة الغداء.',
-      icon: Icons.pause_circle_outline_rounded,
+      icon: CupertinoIcons.pause_circle,
     ),
   ];
 
@@ -249,44 +251,37 @@ class _RoutineAnchorCardState extends ConsumerState<RoutineAnchorCard> {
           const SizedBox(height: 18),
 
           // Action button
-          SizedBox(
-            width: double.infinity,
-            height: 42,
-            child: FilledButton(
-              onPressed: () {
-                HapticFeedback.mediumImpact();
-                setState(() => _isAdopted = true);
-              },
-              style: FilledButton.styleFrom(
-                backgroundColor: _isAdopted ? tokens.m1 : textPrimary,
-                foregroundColor: _isAdopted ? tokens.onMood : tokens.bg,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Text(
-                _isAdopted
-                    ? (isAr
-                          ? 'تم اعتماد نقطة التوازن لليوم'
-                          : (isFr
-                                ? 'Adopté pour aujourd’hui'
-                                : 'Adopted for Today'))
-                    : (isAr
-                          ? 'اعتماد هذه النقطة لليوم'
-                          : (isFr
-                                ? 'Adopter comme repère du jour'
-                                : 'Adopt as My Anchor Today')),
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12.5,
-                ),
-              ),
-            ),
+          MindButton(
+            text: _isAdopted
+                ? (isAr
+                    ? 'تم اعتماد نقطة التوازن لليوم'
+                    : (isFr ? 'Adopté pour aujourd’hui' : 'Adopted for Today'))
+                : (isAr
+                    ? 'اعتماد هذه النقطة لليوم'
+                    : (isFr
+                        ? 'Adopter comme repère du jour'
+                        : 'Adopt as My Anchor Today')),
+            variant: _isAdopted
+                ? MindButtonVariant.soft
+                : MindButtonVariant.primary,
+            size: MindButtonSize.md,
+            isFullWidth: true,
+            onPressed: () {
+              setState(() => _isAdopted = true);
+            },
           ),
           if (_isAdopted) ...[
             const SizedBox(height: 10),
             Center(
-              child: TextButton.icon(
+              child: MindButton(
+                text: isAr
+                    ? 'حفظ نقطة التوازن في اكتشافاتي'
+                    : (isFr
+                        ? 'Enregistrer dans mes découvertes'
+                        : 'Save Anchor to Discoveries'),
+                leadingIcon: CupertinoIcons.bookmark,
+                variant: MindButtonVariant.ghost,
+                size: MindButtonSize.md,
                 onPressed: () async {
                   await ref
                       .read(journeyControllerProvider.notifier)
@@ -299,22 +294,6 @@ class _RoutineAnchorCardState extends ConsumerState<RoutineAnchorCard> {
                     showMindToast(context, strings.savedToHelpfulToast);
                   }
                 },
-                icon: const Icon(Icons.bookmark_add_outlined, size: 14),
-                label: Text(
-                  isAr
-                      ? 'حفظ نقطة التوازن في اكتشافاتي'
-                      : (isFr
-                            ? 'Enregistrer dans mes découvertes'
-                            : 'Save Anchor to Discoveries'),
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                style: TextButton.styleFrom(
-                  foregroundColor: tokens.accentInk,
-                  visualDensity: VisualDensity.compact,
-                ),
               ),
             ),
           ],

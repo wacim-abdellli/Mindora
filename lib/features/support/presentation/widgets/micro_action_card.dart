@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
+import '../../../../core/widgets/mind_button.dart';
 import '../../../../core/widgets/mind_toast.dart';
 import '../../../journey/controllers/journey_controller.dart';
 
@@ -32,31 +34,31 @@ class _MicroActionCardState extends ConsumerState<MicroActionCard> {
       titleEn: 'Drink a glass of cold water mindfully',
       titleAr: 'اشرب كاس ماء بارد بوعي وهدوء',
       titleFr: 'Boire un verre d’eau fraîche en pleine conscience',
-      icon: Icons.local_drink_outlined,
+      icon: CupertinoIcons.drop,
     ),
     (
       titleEn: 'Open a window and take 3 deep breaths of fresh air',
       titleAr: 'حل الشباك وتنفس هواء نقي 3 مرات',
       titleFr: 'Ouvrir une fenêtre et respirer l’air frais',
-      icon: Icons.air_rounded,
+      icon: CupertinoIcons.wind,
     ),
     (
       titleEn: 'Clear one small surface near you (desk or table corner)',
       titleAr: 'نظف مساحة صغيرة بحذاك (قنت من البيرو أو الطاولة)',
       titleFr: 'Dégager un petit coin de table ou de bureau',
-      icon: Icons.cleaning_services_outlined,
+      icon: CupertinoIcons.square_grid_2x2,
     ),
     (
       titleEn: 'Stand up and gently stretch your shoulders and neck',
       titleAr: 'قف وحرك كتافك ورقبتك برفق لتسريح التشنج',
       titleFr: 'Se lever et étirer doucement ses épaules et sa nuque',
-      icon: Icons.accessibility_new_rounded,
+      icon: CupertinoIcons.heart,
     ),
     (
       titleEn: 'Step outside or look at the sky for 60 seconds',
       titleAr: 'اخرج أو اخزر للسماء لمدة دقيقة واحدة',
       titleFr: 'Regarder le ciel ou sortir un instant pendant une minute',
-      icon: Icons.wb_sunny_outlined,
+      icon: CupertinoIcons.sun_max,
     ),
   ];
 
@@ -282,51 +284,30 @@ class _MicroActionCardState extends ConsumerState<MicroActionCard> {
           Row(
             children: [
               Expanded(
-                child: SizedBox(
-                  height: 40,
-                  child: ElevatedButton(
-                    onPressed: _isFinished ? null : _toggleTimer,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _isTimerRunning ? surfaceColor : textPrimary,
-                      foregroundColor: _isTimerRunning ? textPrimary : tokens.bg,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        side: _isTimerRunning ? BorderSide(color: borderColor) : BorderSide.none,
-                      ),
-                    ),
-                    child: Text(
-                      _isTimerRunning
-                          ? (isAr
-                              ? 'إيقاف مؤقت'
-                              : (isFr ? 'Mettre en pause' : 'Pause Timer'))
-                          : (isAr
-                              ? 'بدء الدقيقتين'
-                              : (isFr
-                                  ? 'Démarrer 2 minutes'
-                                  : 'Start 2 Minutes')),
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                    ),
-                  ),
+                child: MindButton(
+                  text: _isTimerRunning
+                      ? (isAr
+                          ? 'إيقاف مؤقت'
+                          : (isFr ? 'Mettre en pause' : 'Pause Timer'))
+                      : (isAr
+                          ? 'بدء الدقيقتين'
+                          : (isFr
+                              ? 'Démarrer 2 minutes'
+                              : 'Start 2 Minutes')),
+                  variant: _isTimerRunning
+                      ? MindButtonVariant.secondary
+                      : MindButtonVariant.primary,
+                  size: MindButtonSize.md,
+                  isFullWidth: true,
+                  onPressed: _isFinished ? null : _toggleTimer,
                 ),
               ),
               const SizedBox(width: 8),
-              SizedBox(
-                height: 40,
-                child: OutlinedButton(
-                  onPressed: _completeNow,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: tokens.accentInk,
-                    side: BorderSide(color: tokens.accentInk),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: Text(
-                    isAr ? 'أكملت الخطوة' : (isFr ? 'Terminé' : 'Done'),
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                  ),
-                ),
+              MindButton(
+                text: isAr ? 'أكملت الخطوة' : (isFr ? 'Terminé' : 'Done'),
+                variant: MindButtonVariant.secondary,
+                size: MindButtonSize.md,
+                onPressed: _completeNow,
               ),
             ],
           ),
@@ -349,7 +330,13 @@ class _MicroActionCardState extends ConsumerState<MicroActionCard> {
                     ),
                   ),
                 ),
-                TextButton.icon(
+                MindButton(
+                  text: isAr
+                      ? 'حفظ كاكتشاف'
+                      : (isFr ? 'Enregistrer' : 'Save to Discoveries'),
+                  leadingIcon: CupertinoIcons.bookmark,
+                  variant: MindButtonVariant.ghost,
+                  size: MindButtonSize.md,
                   onPressed: () async {
                     await ref.read(journeyControllerProvider.notifier).addCustomDiscovery(
                           title: actionTitle,
@@ -360,17 +347,6 @@ class _MicroActionCardState extends ConsumerState<MicroActionCard> {
                       showMindToast(context, strings.savedToHelpfulToast);
                     }
                   },
-                  icon: const Icon(Icons.bookmark_add_outlined, size: 14),
-                  label: Text(
-                    isAr
-                        ? 'حفظ كاكتشاف'
-                        : (isFr ? 'Enregistrer' : 'Save to Discoveries'),
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-                  ),
-                  style: TextButton.styleFrom(
-                    foregroundColor: tokens.accentInk,
-                    visualDensity: VisualDensity.compact,
-                  ),
                 ),
               ],
             ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -186,7 +186,7 @@ class _PerspectiveExplorationCardState
                         ),
                         const SizedBox(width: 4),
                         Icon(
-                          Icons.refresh_rounded,
+                          CupertinoIcons.refresh,
                           size: 16,
                           color: tokens.ink,
                         ),
@@ -314,7 +314,7 @@ class _PerspectiveExplorationCardState
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: Icon(
-                        Icons.check_circle_outline_rounded,
+                        CupertinoIcons.check_mark_circled,
                         size: 16,
                         color: tokens.ink,
                       ),
@@ -343,7 +343,7 @@ class _PerspectiveExplorationCardState
                 : (isFr
                       ? 'Explorer une de vos propres pensées'
                       : 'Deconstruct a thought of your own'),
-            leadingIcon: Icons.tune_rounded,
+            leadingIcon: CupertinoIcons.slider_horizontal_3,
             variant: MindButtonVariant.soft,
             isFullWidth: true,
             onPressed: () => CustomPerspectiveSheet.show(context),

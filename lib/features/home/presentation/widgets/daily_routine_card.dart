@@ -1070,7 +1070,7 @@ class _MetricOptionLeading extends StatelessWidget {
     final fg = selected ? tokens.onPrimary : tokens.ink2;
     switch (spec.style) {
       case AdaptiveMetricVisualStyle.sleepArc:
-        return Icon(Icons.bedtime_outlined, size: 18, color: fg);
+        return Icon(CupertinoIcons.moon, size: 18, color: fg);
       case AdaptiveMetricVisualStyle.energyBattery:
         final bars = opt.level1to4.clamp(1, 4);
         return Row(
@@ -1110,22 +1110,22 @@ class _MetricOptionLeading extends StatelessWidget {
         );
       case AdaptiveMetricVisualStyle.pillRow:
         final icon = switch (opt.key) {
-          'walk' => Icons.directions_walk_rounded,
-          'talked' => Icons.forum_outlined,
-          'heavy_work' => Icons.work_outline_rounded,
-          'rest' => Icons.spa_outlined,
-          'yes' => Icons.check_circle_outline_rounded,
-          'not_yet' => Icons.schedule_rounded,
-          'not_scheduled' => Icons.remove_circle_outline_rounded,
-          'partly' => Icons.timelapse_rounded,
-          'no' => Icons.shuffle_rounded,
-          'passed' => Icons.air_rounded,
-          'paused' => Icons.pause_circle_outline_rounded,
-          'acted' => Icons.replay_rounded,
-          'none' => Icons.verified_outlined,
-          'one' => Icons.waves_rounded,
-          'multiple' => Icons.warning_amber_rounded,
-          _ => Icons.circle_outlined,
+          'walk' => CupertinoIcons.arrow_right_circle,
+          'talked' => CupertinoIcons.chat_bubble_2,
+          'heavy_work' => CupertinoIcons.briefcase,
+          'rest' => CupertinoIcons.sparkles,
+          'yes' => CupertinoIcons.check_mark_circled,
+          'not_yet' => CupertinoIcons.clock,
+          'not_scheduled' => CupertinoIcons.minus_circle,
+          'partly' => CupertinoIcons.hourglass,
+          'no' => CupertinoIcons.shuffle,
+          'passed' => CupertinoIcons.wind,
+          'paused' => CupertinoIcons.pause_circle,
+          'acted' => CupertinoIcons.refresh,
+          'none' => CupertinoIcons.checkmark_shield,
+          'one' => CupertinoIcons.waveform,
+          'multiple' => CupertinoIcons.exclamationmark_triangle,
+          _ => CupertinoIcons.circle,
         };
         return Icon(icon, size: 18, color: fg);
     }

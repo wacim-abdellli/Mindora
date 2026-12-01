@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import '../../../app/localization/app_strings.dart';
 import '../../../app/router/app_router.dart';
 import '../../../app/theme/mind_tokens.dart';
 import '../../../core/safety/support_button.dart';
+import '../../../core/widgets/mind_pressable.dart';
 import '../../../core/widgets/mind_sheet.dart';
 import '../../profile/controllers/profile_controller.dart';
 import 'widgets/breathing_exercise_card.dart';
@@ -36,7 +38,7 @@ class ContextualSupportSheet extends ConsumerStatefulWidget {
     HapticFeedback.lightImpact();
     return showMindSheet(
       context: context,
-      showGrabHandle: false,
+      showGrabHandle: true,
       scrollable: false,
       padding: EdgeInsets.zero,
       builder: (ctx) => ContextualSupportSheet(initialChoice: initialChoice),
@@ -80,141 +82,126 @@ class _ContextualSupportSheetState
     final isAr = strings.isArabic;
 
     final tokens = context.tokens;
-    final bg = tokens.surface;
     final surfaceColor = tokens.surface;
     final borderColor = tokens.line;
     final textPrimary = tokens.ink;
     final textSecondary = tokens.ink2;
 
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.90,
-      ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(tokens.sheetRadius),
-        ),
-        border: Border.all(color: borderColor, width: 1),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Top Drag Handle
-            Center(
-              child: Container(
-                margin: const EdgeInsets.only(top: 10, bottom: 6),
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: tokens.lineStrong,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-
-            // Top Header Bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  if (_activeChoice != null)
-                    Expanded(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: InkWell(
-                          onTap: _backToMenu,
-                          borderRadius: BorderRadius.circular(6),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 4,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.arrow_back_ios_rounded,
-                                  size: 14,
-                                  color: textSecondary,
-                                ),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    isAr
-                                        ? 'الخيارات'
-                                        : (strings.isFrench
-                                            ? 'Choix'
-                                            : 'Choices'),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: textSecondary,
-                                    ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Top Header Bar
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              if (_activeChoice != null)
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: MindPressable(
+                      onPressed: _backToMenu,
+                      semanticLabel: isAr
+                          ? 'الخيارات'
+                          : (strings.isFrench ? 'Choix' : 'Choices'),
+                      borderRadius: BorderRadius.circular(8),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 8,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                CupertinoIcons.chevron_back,
+                                size: 15,
+                                color: textSecondary,
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  isAr
+                                      ? 'الخيارات'
+                                      : (strings.isFrench ? 'Choix' : 'Choices'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: textSecondary,
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                    )
-                  else
-                    Expanded(
-                      child: Text(
-                        strings.contextualSupportTitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: textSecondary,
-                        ),
+                    ),
+                  ),
+                )
+              else
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: Text(
+                      strings.contextualSupportTitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: textSecondary,
                       ),
                     ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    tooltip: strings.closeBtn,
-                    icon: Icon(
-                      Icons.close_rounded,
-                      size: 20,
-                      color: textSecondary,
-                    ),
-                    onPressed: () => Navigator.of(context).pop(),
                   ),
-                ],
-              ),
-            ),
-
-            const Divider(height: 1, thickness: 1),
-
-            // Main Scrollable Content
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
                 ),
-                child: _activeChoice == null
-                    ? _buildChoiceMenu(
-                        strings,
-                        isDark,
-                        textPrimary,
-                        textSecondary,
-                        surfaceColor,
-                        borderColor,
-                      )
-                    : _buildActiveExercise(strings),
+              const SizedBox(width: 8),
+              IconButton(
+                tooltip: strings.closeBtn,
+                constraints: const BoxConstraints(
+                  minWidth: 48,
+                  minHeight: 48,
+                ),
+                icon: Icon(
+                  CupertinoIcons.xmark,
+                  size: 18,
+                  color: textSecondary,
+                ),
+                onPressed: () => Navigator.of(context).pop(),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+
+        const Divider(height: 1, thickness: 1),
+
+        // Main Scrollable Content
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
+            child: _activeChoice == null
+                ? _buildChoiceMenu(
+                    strings,
+                    isDark,
+                    textPrimary,
+                    textSecondary,
+                    surfaceColor,
+                    borderColor,
+                  )
+                : _buildActiveExercise(strings),
+          ),
+        ),
+      ],
     );
   }
 
@@ -275,7 +262,7 @@ class _ContextualSupportSheetState
         _buildChoiceTile(
           title: strings.needSettleTitle,
           subtitle: strings.needSettleDesc,
-          icon: Icons.air_rounded,
+          icon: CupertinoIcons.wind,
           accentColor: MindTokens.moodCalm,
           isSuggested: suggestSettle,
           onTap: () => _selectChoice(SupportChoice.settle),
@@ -291,7 +278,7 @@ class _ContextualSupportSheetState
         _buildChoiceTile(
           title: strings.needThoughtsTitle,
           subtitle: strings.needThoughtsDesc,
-          icon: Icons.psychology_outlined,
+          icon: CupertinoIcons.lightbulb,
           accentColor: MindTokens.moodAnxious,
           isSuggested: suggestThoughts,
           onTap: () => _selectChoice(SupportChoice.thoughts),
@@ -307,7 +294,7 @@ class _ContextualSupportSheetState
         _buildChoiceTile(
           title: strings.needActionTitle,
           subtitle: strings.needActionDesc,
-          icon: Icons.play_circle_outline_rounded,
+          icon: CupertinoIcons.play_circle,
           accentColor: context.tokens.ink,
           isSuggested: suggestAction,
           onTap: () => _selectChoice(SupportChoice.action),
@@ -323,7 +310,7 @@ class _ContextualSupportSheetState
         _buildChoiceTile(
           title: strings.needRoutineTitle,
           subtitle: strings.needRoutineDesc,
-          icon: Icons.calendar_today_outlined,
+          icon: CupertinoIcons.calendar,
           accentColor: context.tokens.ink,
           onTap: () => _selectChoice(SupportChoice.routine),
           isDark: isDark,
@@ -338,7 +325,7 @@ class _ContextualSupportSheetState
         _buildChoiceTile(
           title: strings.needExploreTitle,
           subtitle: strings.needExploreDesc,
-          icon: Icons.explore_outlined,
+          icon: CupertinoIcons.compass,
           accentColor: textSecondary,
           onTap: () {
             Navigator.of(context).pop();
@@ -356,72 +343,68 @@ class _ContextualSupportSheetState
         Builder(
           builder: (ctx) {
             final sheetTokens = ctx.tokens;
-            return Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: sheetTokens.safetySoft,
-                borderRadius: BorderRadius.circular(sheetTokens.buttonRadius),
-                border: Border.all(
-                  color: sheetTokens.safety.withValues(alpha: 0.45),
-                ),
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
+            return MindPressable(
+              semanticLabel: strings.needCrisisHelp,
+              borderRadius: BorderRadius.circular(sheetTokens.buttonRadius),
+              onPressed: () {
+                final rootNav = Navigator.of(ctx, rootNavigator: true);
+                Navigator.of(ctx).pop();
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (rootNav.mounted) {
+                    SupportModalSheet.show(rootNav.context);
+                  }
+                });
+              },
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: sheetTokens.safetySoft,
                   borderRadius: BorderRadius.circular(sheetTokens.buttonRadius),
-                  onTap: () {
-                    final rootNav = Navigator.of(ctx, rootNavigator: true);
-                    Navigator.of(ctx).pop();
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (rootNav.mounted) {
-                        SupportModalSheet.show(rootNav.context);
-                      }
-                    });
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.phone_in_talk_outlined,
-                          size: 20,
-                          color: sheetTokens.safety,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                strings.needCrisisHelp,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: sheetTokens.safety,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                strings.emergencyCallDirect,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          size: 13,
-                          color: sheetTokens.safety,
-                        ),
-                      ],
-                    ),
+                  border: Border.all(
+                    color: sheetTokens.safety.withValues(alpha: 0.45),
                   ),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      CupertinoIcons.phone,
+                      size: 20,
+                      color: sheetTokens.safety,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            strings.needCrisisHelp,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w800,
+                              color: sheetTokens.safety,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            strings.emergencyCallDirect,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      CupertinoIcons.chevron_forward,
+                      size: 14,
+                      color: sheetTokens.safety,
+                    ),
+                  ],
                 ),
               ),
             );
@@ -445,92 +428,89 @@ class _ContextualSupportSheetState
     required Color borderColor,
     bool isSuggested = false,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: borderColor, width: 1),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(8),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: accentColor.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Icon(icon, size: 20, color: accentColor),
+    return MindPressable(
+      semanticLabel: title,
+      borderRadius: BorderRadius.circular(context.tokens.tileRadius),
+      onPressed: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: surfaceColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: borderColor, width: 1),
+        ),
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: accentColor.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: accentColor.withValues(alpha: 0.3),
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+              child: Icon(icon, size: 20, color: accentColor),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              title,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                                color: textPrimary,
-                              ),
-                            ),
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: textPrimary,
                           ),
-                          if (isSuggested) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: accentColor.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                Localizations.localeOf(context).languageCode == 'ar'
-                                    ? 'مقترح'
-                                    : (Localizations.localeOf(context).languageCode == 'fr'
-                                          ? 'Suggéré'
-                                          : 'Suggested'),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: accentColor,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: textSecondary,
-                          height: 1.35,
                         ),
                       ),
+                      if (isSuggested) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: accentColor.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            Localizations.localeOf(context).languageCode == 'ar'
+                                ? 'مقترح'
+                                : (Localizations.localeOf(context).languageCode ==
+                                        'fr'
+                                    ? 'Suggéré'
+                                    : 'Suggested'),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: accentColor,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: textSecondary,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

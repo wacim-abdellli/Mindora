@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,11 +9,12 @@ import '../../../../app/theme/lab_theme.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/safety/crisis_keywords.dart';
 import '../../../../core/safety/safety_interceptor.dart';
-import '../../../../core/safety/support_button.dart';
-import '../../../../core/widgets/bouncing_widget.dart';
 import '../../../../core/widgets/fingerprint_thread_signature.dart';
+import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_pressable.dart';
 import '../../../../core/widgets/mind_sheet.dart';
 import '../../../../core/widgets/mind_spinner.dart';
+import '../../../../core/widgets/mind_toast.dart';
 import '../../../profile/controllers/profile_controller.dart';
 import '../../controllers/mind_trace_controller.dart';
 import '../../domain/dynamic_question_generator.dart';
@@ -214,16 +216,10 @@ class _DailyMindTraceStepperState extends ConsumerState<DailyMindTraceStepper> {
           _currentStep = 4; // Move to Completion Screen
         });
         if (highestLevel == 1) {
-          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-            SnackBar(
-              content: Text(ref.read(appStringsProvider).needSupportBtn),
-              action: SnackBarAction(
-                label: ref.read(appStringsProvider).supportTitle,
-                onPressed: () {
-                  if (mounted) SupportModalSheet.show(context);
-                },
-              ),
-            ),
+          showMindToast(
+            context,
+            ref.read(appStringsProvider).needSupportBtn,
+            variant: MindToastVariant.warning,
           );
         }
       }
@@ -341,18 +337,23 @@ class _DailyMindTraceStepperState extends ConsumerState<DailyMindTraceStepper> {
 
   Widget _buildProgressBar(bool isDark, Color borderColor) {
     final progress = (_currentStep + 1) / 4.0;
-    return Column(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(2),
-          child: LinearProgressIndicator(
-            value: progress,
-            minHeight: 4,
-            backgroundColor: context.tokens.surface2,
-            valueColor: AlwaysStoppedAnimation<Color>(context.tokens.ink),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(99),
+      child: Container(
+        height: 4,
+        width: double.infinity,
+        color: context.tokens.surface2,
+        alignment: AlignmentDirectional.centerStart,
+        child: FractionallySizedBox(
+          widthFactor: progress.clamp(0.0, 1.0),
+          child: Container(
+            decoration: BoxDecoration(
+              color: context.tokens.ink,
+              borderRadius: BorderRadius.circular(99),
+            ),
           ),
         ),
-      ],
+      ),
     );
   }
 
@@ -434,9 +435,10 @@ class _DailyMindTraceStepperState extends ConsumerState<DailyMindTraceStepper> {
                 _selectedEmotions.contains(desc.frenchLabel) ||
                 _selectedEmotions.contains(desc.arabicLabel);
 
-            return InkWell(
-              onTap: () {
-                HapticFeedback.selectionClick();
+            return MindPressable(
+              selected: isSelected,
+              semanticLabel: desc.localized(strings),
+              onPressed: () {
                 if (isCustom) {
                   _promptCustomEmotion(strings, isDark);
                 } else {
@@ -455,7 +457,9 @@ class _DailyMindTraceStepperState extends ConsumerState<DailyMindTraceStepper> {
               },
               borderRadius: BorderRadius.circular(14),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 140),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 140),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 decoration: BoxDecoration(
                   color: isSelected
@@ -496,7 +500,7 @@ class _DailyMindTraceStepperState extends ConsumerState<DailyMindTraceStepper> {
                     ),
                     if (isSelected)
                       Icon(
-                        Icons.check_rounded,
+                        CupertinoIcons.check_mark,
                         size: 14,
                         color: context.tokens.ink,
                       ),
@@ -521,7 +525,7 @@ class _DailyMindTraceStepperState extends ConsumerState<DailyMindTraceStepper> {
                         style: TextStyle(fontSize: 12.0, color: context.tokens.ink),
                       ),
                       backgroundColor: context.tokens.cardTint,
-                      deleteIcon: Icon(Icons.close, size: 12, color: context.tokens.ink),
+                      deleteIcon: Icon(CupertinoIcons.xmark, size: 12, color: context.tokens.ink),
                       onDeleted: () {
                         setState(() => _selectedEmotions.remove(custom));
                       },
@@ -664,9 +668,10 @@ class _DailyMindTraceStepperState extends ConsumerState<DailyMindTraceStepper> {
                       padding: EdgeInsetsDirectional.only(
                         end: colIdx < 4 ? 8 : 0,
                       ),
-                      child: InkWell(
-                        onTap: () {
-                          HapticFeedback.selectionClick();
+                      child: MindPressable(
+                        selected: isCurrent,
+                        semanticLabel: '$val',
+                        onPressed: () {
                           setState(() => _moodIntensity = val.toDouble());
                         },
                         borderRadius: BorderRadius.circular(10),
@@ -1165,9 +1170,9 @@ class _DailyMindTraceStepperState extends ConsumerState<DailyMindTraceStepper> {
                         button: true,
                         selected: isSelected,
                         label: '${strings.isArabic ? 'جودة النوم' : (strings.isFrench ? 'Qualité du sommeil' : 'Sleep quality')} $score/5, ${qualityLabels[idx]}',
-                        child: InkWell(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
+                        child: MindPressable(
+                          selected: isSelected,
+                          onPressed: () {
                             setState(() => _sleepQuality = score);
                           },
                           borderRadius: BorderRadius.circular(10),
@@ -1421,8 +1426,9 @@ class _DailyMindTraceStepperState extends ConsumerState<DailyMindTraceStepper> {
           const SizedBox(height: 28),
 
           // Primary Button: View in The Thought Trace
-          BouncingWidget(
-            onTap: widget.onViewConstellation,
+          MindPressable(
+            onPressed: widget.onViewConstellation,
+            borderRadius: BorderRadius.circular(context.tokens.buttonRadius),
             child: Container(
               width: double.infinity,
               height: 50,
@@ -1435,7 +1441,7 @@ class _DailyMindTraceStepperState extends ConsumerState<DailyMindTraceStepper> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
-                    Icons.fingerprint_rounded,
+                    CupertinoIcons.shield_lefthalf_fill,
                     size: 16,
                     color: context.tokens.bg,
                   ),
@@ -1462,10 +1468,11 @@ class _DailyMindTraceStepperState extends ConsumerState<DailyMindTraceStepper> {
 
           // Secondary: Review full entry sheet
           if (trace != null)
-            BouncingWidget(
-              onTap: () {
+            MindPressable(
+              onPressed: () {
                 TraceEntryDetailSheet.show(context, trace: trace);
               },
+              borderRadius: BorderRadius.circular(8),
               child: Container(
                 width: double.infinity,
                 height: 48,
@@ -1495,18 +1502,13 @@ class _DailyMindTraceStepperState extends ConsumerState<DailyMindTraceStepper> {
 
           // Return Home
           if (widget.onReturnHome != null)
-            TextButton(
+            MindButton(
+              text: strings.isArabic
+                  ? 'العودة إلى الصفحة الرئيسية'
+                  : (strings.isFrench ? 'Retour à l’accueil' : 'Return to Home'),
+              variant: MindButtonVariant.ghost,
+              size: MindButtonSize.md,
               onPressed: widget.onReturnHome,
-              child: Text(
-                strings.isArabic
-                    ? 'العودة إلى الصفحة الرئيسية'
-                    : (strings.isFrench ? 'Retour à l’accueil' : 'Return to Home'),
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: textSecondary,
-                ),
-              ),
             ),
         ],
       ),
@@ -1589,11 +1591,12 @@ class _DailyMindTraceStepperState extends ConsumerState<DailyMindTraceStepper> {
         // Next or Submit Primary Button
         Expanded(
           flex: 4,
-          child: BouncingWidget(
-            onTap: _isSaving
+          child: MindPressable(
+            enabled: !_isSaving,
+            borderRadius: BorderRadius.circular(context.tokens.buttonRadius),
+            onPressed: _isSaving
                 ? null
                 : () {
-                    HapticFeedback.lightImpact();
                     if (isLastStep) {
                       _submitTrace();
                     } else {
@@ -1729,98 +1732,58 @@ class _CustomEmotionSheetState extends State<_CustomEmotionSheet> {
   Widget build(BuildContext context) {
     final strings = widget.strings;
     final tokens = context.tokens;
-    final border = tokens.line;
-    final bg = tokens.surface;
     final textPrimary = tokens.ink;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Container(
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-          border: Border.all(color: border),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          strings.isArabic
+              ? 'إضافة شعور مخصص'
+              : (strings.isFrench
+                    ? 'Émotion personnalisée'
+                    : 'Custom Emotion'),
+          style: LabTheme.textStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: textPrimary,
+          ),
         ),
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+        const SizedBox(height: 12),
+        TextField(
+          controller: _controller,
+          autofocus: true,
+          style: TextStyle(color: textPrimary, fontSize: 14),
+          decoration: InputDecoration(
+            hintText: strings.isArabic
+                ? 'دوّن الإحساس بدقة (مثال: حنين، سكينة)...'
+                : (strings.isFrench
+                      ? 'Précisez le ressenti (ex. nostalgie, sérénité)...'
+                      : 'Enter nuanced feeling (e.g. yearning, grounded)...'),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Text(
-              strings.isArabic
-                  ? 'إضافة شعور مخصص'
-                  : (strings.isFrench
-                        ? 'Émotion personnalisée'
-                        : 'Custom Emotion'),
-              style: LabTheme.textStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: textPrimary,
-              ),
+            MindButton(
+              text: strings.cancelBtn,
+              variant: MindButtonVariant.ghost,
+              size: MindButtonSize.md,
+              onPressed: () => Navigator.pop(context),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _controller,
-              autofocus: true,
-              style: TextStyle(color: textPrimary, fontSize: 14),
-              decoration: InputDecoration(
-                hintText: strings.isArabic
-                    ? 'دوّن الإحساس بدقة (مثال: حنين، سكينة)...'
-                    : (strings.isFrench
-                          ? 'Précisez le ressenti (ex. nostalgie, sérénité)...'
-                          : 'Enter nuanced feeling (e.g. yearning, grounded)...'),
-                hintStyle: TextStyle(color: tokens.ink3, fontSize: 12.5),
-                filled: true,
-                fillColor: tokens.surface2,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(tokens.buttonRadius),
-                  borderSide: BorderSide(color: border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(tokens.buttonRadius),
-                  borderSide: BorderSide(color: border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(tokens.buttonRadius),
-                  borderSide: BorderSide(color: tokens.m1, width: 1.3),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(
-                    strings.cancelBtn,
-                    style: TextStyle(color: tokens.ink2),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    backgroundColor: tokens.ink,
-                    foregroundColor: tokens.bg,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(tokens.buttonRadius),
-                    ),
-                  ),
-                  onPressed: () =>
-                      Navigator.pop(context, _controller.text.trim()),
-                  child: Text(
-                    strings.isArabic
-                        ? 'إضافة'
-                        : (strings.isFrench ? 'Ajouter' : 'Add Emotion'),
-                  ),
-                ),
-              ],
+            const SizedBox(width: 8),
+            MindButton(
+              text: strings.isArabic
+                  ? 'إضافة'
+                  : (strings.isFrench ? 'Ajouter' : 'Add Emotion'),
+              size: MindButtonSize.md,
+              onPressed: () => Navigator.pop(context, _controller.text.trim()),
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 }

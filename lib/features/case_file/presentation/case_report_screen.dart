@@ -9,8 +9,11 @@ import '../../../app/router/app_router.dart';
 import '../../../app/theme/mind_tokens.dart';
 import '../../../core/safety/crisis_keywords.dart';
 import '../../../core/safety/safety_interceptor.dart';
+import '../../../core/widgets/mind_button.dart';
 import '../../../core/widgets/mind_dialog.dart';
 import '../../../core/widgets/mind_nav_bar.dart';
+import '../../../core/widgets/mind_page_container.dart';
+import '../../../core/widgets/mind_pressable.dart';
 import '../../../core/widgets/mind_spinner.dart';
 import '../../../core/widgets/mind_undo_banner.dart';
 import '../../../core/widgets/label_badge.dart';
@@ -187,6 +190,7 @@ class _CaseReportScreenState extends ConsumerState<CaseReportScreen> {
         title: strings.formatSessionNumber(c.caseNumber),
         actions: [
           IconButton(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             icon: Icon(
               c.isPrivate ? CupertinoIcons.lock_fill : CupertinoIcons.lock_open,
               size: 18,
@@ -196,12 +200,14 @@ class _CaseReportScreenState extends ConsumerState<CaseReportScreen> {
             onPressed: () => _togglePrivacy(c),
           ),
           IconButton(
-            icon: const Icon(Icons.share_outlined, size: 18),
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            icon: const Icon(CupertinoIcons.share, size: 18),
             tooltip: strings.exportSessionBriefTitle,
             onPressed: () => _openSessionBriefExport(c, strings),
           ),
           IconButton(
-            icon: const Icon(Icons.delete_outline_rounded, size: 18),
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            icon: const Icon(CupertinoIcons.trash, size: 18),
             tooltip: strings.deleteCase,
             onPressed: () => _deleteCase(isDark, strings),
           ),
@@ -210,10 +216,12 @@ class _CaseReportScreenState extends ConsumerState<CaseReportScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: MindPageContainer(
+            maxWidth: 720,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               // Case Header Card
               Container(
                 width: double.infinity,
@@ -247,8 +255,8 @@ class _CaseReportScreenState extends ConsumerState<CaseReportScreen> {
                             ),
                           ),
                         ),
-                        InkWell(
-                          onTap: () => _togglePrivacy(c),
+                        MindPressable(
+                          onPressed: () => _togglePrivacy(c),
                           borderRadius: BorderRadius.circular(tokens.chipRadius),
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(
@@ -275,7 +283,9 @@ class _CaseReportScreenState extends ConsumerState<CaseReportScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Icon(
-                                      c.isPrivate ? Icons.lock_rounded : Icons.lock_open_outlined,
+                                      c.isPrivate
+                                          ? CupertinoIcons.lock_fill
+                                          : CupertinoIcons.lock_open,
                                       size: 11,
                                       color: c.isPrivate
                                           ? context.tokens.safety
@@ -382,19 +392,19 @@ class _CaseReportScreenState extends ConsumerState<CaseReportScreen> {
                   ),
                   child: Column(
                     children: [
-                      _chainRow(strings.triggerTitle, chain.trigger, Icons.location_on_outlined, isDark, textPrimary, textSecondary),
+                      _chainRow(strings.triggerTitle, chain.trigger, CupertinoIcons.location, isDark, textPrimary, textSecondary),
                       Divider(height: 18, color: borderColor),
                       _chainRow(
                         strings.thoughtTitle,
                         chain.thought,
-                        Icons.psychology_outlined,
+                        CupertinoIcons.lightbulb,
                         isDark,
                         textPrimary,
                         textSecondary,
                         badge: LabelBadge(label: chain.thoughtLabel, compact: true),
                       ),
                       Divider(height: 18, color: borderColor),
-                      _chainRow(strings.behaviorTitle, chain.behavior, Icons.directions_walk_outlined, isDark, textPrimary, textSecondary),
+                      _chainRow(strings.behaviorTitle, chain.behavior, CupertinoIcons.arrow_right_circle, isDark, textPrimary, textSecondary),
                     ],
                   ),
                 ),
@@ -546,7 +556,7 @@ class _CaseReportScreenState extends ConsumerState<CaseReportScreen> {
                         Expanded(
                           child: Row(
                             children: [
-                              Icon(Icons.anchor_rounded, size: 14, color: tokens.accentInk),
+                              Icon(CupertinoIcons.bookmark, size: 14, color: tokens.accentInk),
                               const SizedBox(width: 6),
                               Flexible(
                                 child: Text(
@@ -563,8 +573,8 @@ class _CaseReportScreenState extends ConsumerState<CaseReportScreen> {
                             ],
                           ),
                         ),
-                        InkWell(
-                          onTap: () => _editConclusionDialog(isDark, strings),
+                        MindPressable(
+                          onPressed: () => _editConclusionDialog(isDark, strings),
                           borderRadius: BorderRadius.circular(tokens.chipRadius),
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(
@@ -606,35 +616,22 @@ class _CaseReportScreenState extends ConsumerState<CaseReportScreen> {
 
               const SizedBox(height: 24),
 
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: context.tokens.ink,
-                    foregroundColor: context.tokens.bg,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(context.tokens.buttonRadius),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  onPressed: () {
-                    HapticFeedback.lightImpact();
-                    final router = GoRouter.maybeOf(context);
-                    if (router != null && router.canPop()) {
-                      router.pop();
-                    } else {
-                      context.go(AppRouter.companion);
-                    }
-                  },
-                  child: Text(
-                    strings.backToTalkBtn,
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
-                  ),
-                ),
+              MindButton(
+                text: strings.backToTalkBtn,
+                isFullWidth: true,
+                onPressed: () {
+                  final router = GoRouter.maybeOf(context);
+                  if (router != null && router.canPop()) {
+                    router.pop();
+                  } else {
+                    context.go(AppRouter.companion);
+                  }
+                },
               ),
 
               const SizedBox(height: 24),
             ],
+          ),
           ),
         ),
       ),

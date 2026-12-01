@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../app/localization/app_strings.dart';
@@ -63,12 +62,22 @@ class HomeActiveCaseCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 4,
-              backgroundColor: tokens.surface2,
-              valueColor: AlwaysStoppedAnimation<Color>(tokens.m1),
+            borderRadius: BorderRadius.circular(99),
+            child: Container(
+              key: const ValueKey<String>('home-active-case-progress'),
+              height: 4,
+              width: double.infinity,
+              color: tokens.surface2,
+              alignment: AlignmentDirectional.centerStart,
+              child: FractionallySizedBox(
+                widthFactor: progress.clamp(0.0, 1.0),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: tokens.m1,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 14),

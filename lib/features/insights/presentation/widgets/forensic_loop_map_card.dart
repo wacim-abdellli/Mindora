@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
@@ -31,21 +31,21 @@ class ForensicLoopMapCard extends StatelessWidget {
           title: strings.forensicLoopNodeTrigger,
           body: loop.recurringContextOrTrigger!,
           dotColor: tokens.ink2,
-          icon: Icons.bolt_outlined,
+          icon: CupertinoIcons.bolt,
         ),
       if (loop.somaticAffectPattern != null)
         _LoopNode(
           title: strings.forensicLoopNodeAffect,
           body: loop.somaticAffectPattern!,
           dotColor: tokens.m2,
-          icon: Icons.waves_rounded,
+          icon: CupertinoIcons.waveform,
         ),
       if (loop.recurringThoughtTheme != null)
         _LoopNode(
           title: strings.forensicLoopNodeThought,
           body: loop.recurringThoughtTheme!,
           dotColor: tokens.ink,
-          icon: Icons.psychology_outlined,
+          icon: CupertinoIcons.lightbulb,
           badgeText: loop.thoughtLabel != null
               ? '[${loop.thoughtLabel!.letter}] ${strings.localizedLabelName(loop.thoughtLabel!)}'
               : null,
@@ -55,7 +55,7 @@ class ForensicLoopMapCard extends StatelessWidget {
           title: strings.forensicLoopNodeStabilizer,
           body: loop.observedStabilizer!,
           dotColor: tokens.m1,
-          icon: Icons.spa_outlined,
+          icon: CupertinoIcons.sparkles,
         ),
     ];
 
@@ -67,7 +67,7 @@ class ForensicLoopMapCard extends StatelessWidget {
           Row(
             children: [
               Icon(
-                Icons.route_outlined,
+                CupertinoIcons.arrow_branch,
                 size: 16,
                 color: tokens.ink,
               ),

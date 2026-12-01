@@ -429,7 +429,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                       ),
                     ),
                     Icon(
-                      Icons.arrow_forward_ios_rounded,
+                      Directionality.of(context) == TextDirection.rtl
+                          ? CupertinoIcons.chevron_back
+                          : CupertinoIcons.chevron_forward,
                       size: 16,
                       color: tokens.primary,
                     ),
@@ -446,8 +448,8 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   ? strings.hideDetailsBtn
                   : strings.seeMoreDetailsBtn,
               trailingIcon: _showMoreDetails
-                  ? Icons.expand_less_rounded
-                  : Icons.expand_more_rounded,
+                  ? CupertinoIcons.chevron_up
+                  : CupertinoIcons.chevron_down,
               variant: MindButtonVariant.soft,
               isFullWidth: true,
               onPressed: () {
@@ -668,7 +670,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                       color: tokens.cardTint,
                       borderRadius: BorderRadius.circular(tokens.chipRadius),
                     ),
-                    child: Icon(Icons.analytics_outlined, size: 20, color: tokens.ink),
+                    child: Icon(CupertinoIcons.chart_bar, size: 20, color: tokens.ink),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -692,7 +694,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     ),
                   ),
                   Icon(
-                    Icons.arrow_forward_ios_rounded,
+                    Directionality.of(context) == TextDirection.rtl
+                        ? CupertinoIcons.chevron_back
+                        : CupertinoIcons.chevron_forward,
                     size: 15,
                     color: tokens.ink3,
                   ),
@@ -806,7 +810,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  Icons.spa_outlined,
+                  CupertinoIcons.sparkles,
                   size: 16,
                   color: tokens.ink,
                 ),
@@ -863,9 +867,11 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     ),
                   ),
                   child: Icon(
-                    Icons.show_chart_rounded,
+                    CupertinoIcons.waveform_path_ecg,
                     size: 18,
-                    color: pointColor,
+                    color: latest != null
+                        ? tokens.moodForegroundByKey(latest.overallMood)
+                        : tokens.accentInk,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -1269,7 +1275,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     Row(
                       children: [
                         Icon(
-                          tag?.icon ?? Icons.label_outline_rounded,
+                          tag?.icon ?? CupertinoIcons.tag,
                           size: 16,
                           color: tokens.ink,
                         ),
@@ -1392,7 +1398,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                       ),
                       const SizedBox(width: 4),
                       Icon(
-                        Icons.arrow_forward_rounded,
+                        Directionality.of(context) == TextDirection.rtl
+                            ? CupertinoIcons.arrow_left
+                            : CupertinoIcons.arrow_right,
                         size: 15,
                         color: tokens.ink,
                       ),
@@ -1413,7 +1421,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                 if (avgWeekSleep != null && baseline.averageSleepHours != null)
                   _buildDeltaComparisonRow(
                     tokens: tokens,
-                    icon: Icons.bedtime_outlined,
+                    icon: CupertinoIcons.moon,
                     label: strings.baselineSleepComparisonTitle,
                     value: ProgressAnalyticsCalculator.describeDeltaVsBaseline(
                       recentAverage: avgWeekSleep,
@@ -1429,7 +1437,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     Divider(height: 18, thickness: 0.5, color: tokens.line),
                   _buildDeltaComparisonRow(
                     tokens: tokens,
-                    icon: Icons.speed_outlined,
+                    icon: CupertinoIcons.speedometer,
                     label: strings.baselineMoodComparisonTitle,
                     value: ProgressAnalyticsCalculator.describeDeltaVsBaseline(
                       recentAverage: avgWeekMood,
@@ -1443,7 +1451,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   Divider(height: 18, thickness: 0.5, color: tokens.line),
                   _buildDeltaComparisonRow(
                     tokens: tokens,
-                    icon: Icons.label_outline_rounded,
+                    icon: CupertinoIcons.tag,
                     label: strings.mostCommonThisWeekLabel,
                     value: trackMoodLabel(mostCommonMood, strings),
                   ),
@@ -1469,9 +1477,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     ),
                   ),
                   child: Icon(
-                    Icons.auto_awesome_outlined,
+                    CupertinoIcons.sparkles,
                     size: 18,
-                    color: tokens.m1,
+                    color: tokens.accentInk,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -1535,7 +1543,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                       ),
                     ),
                     Icon(
-                      Icons.arrow_forward_ios_rounded,
+                      Directionality.of(context) == TextDirection.rtl
+                          ? CupertinoIcons.chevron_back
+                          : CupertinoIcons.chevron_forward,
                       size: 15,
                       color: tokens.ink3,
                     ),
@@ -1625,7 +1635,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.hub_outlined, size: 17, color: tokens.ink),
+              Icon(CupertinoIcons.circle_grid_hex, size: 17, color: tokens.ink),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1666,7 +1676,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               runSpacing: 8,
               children: topHelpers.take(3).map((e) {
                 return MindBadge(
-                  icon: Icons.spa_outlined,
+                  icon: CupertinoIcons.sparkles,
                   label: '${e.key} (${e.value}x)',
                   backgroundColor: tokens.cardTint,
                   textColor: tokens.ink,
@@ -1696,7 +1706,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               Expanded(
                 child: Row(
                   children: [
-                    Icon(Icons.straighten_outlined, size: 16, color: tokens.ink),
+                    Icon(CupertinoIcons.chart_bar_alt_fill, size: 16, color: tokens.ink),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
@@ -1845,7 +1855,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.tune_outlined, size: 16, color: tokens.ink),
+                Icon(CupertinoIcons.slider_horizontal_3, size: 16, color: tokens.ink),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(

@@ -121,7 +121,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Workplace presentation tension'), findsOneWidget);
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('home-active-case-progress')),
+        findsOneWidget,
+      );
       expect(find.text(strings.resumeInvestigation), findsOneWidget);
 
       await tester.tap(find.text(strings.resumeInvestigation));

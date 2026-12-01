@@ -5,9 +5,9 @@ import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/safety/crisis_keywords.dart';
 import '../../../../core/safety/safety_interceptor.dart';
-import '../../../../core/safety/support_button.dart';
+import '../../../../core/widgets/mind_button.dart';
 import '../../../../core/widgets/mind_sheet.dart';
-import '../../../../core/widgets/mind_spinner.dart';
+import '../../../../core/widgets/mind_toast.dart';
 import '../../controllers/mind_trace_controller.dart';
 import '../../domain/mind_trace_model.dart';
 import '../../domain/thought_trace_investigation.dart';
@@ -18,17 +18,35 @@ class TraceInvestigationSheet extends ConsumerStatefulWidget {
   const TraceInvestigationSheet({
     super.key,
     required this.trace,
+    this.showHeader = true,
   });
 
   final MindTraceModel trace;
+  final bool showHeader;
+
+  static String _sheetTitle(AppStrings strings) => strings.isArabic
+      ? 'استكشاف الفكرة'
+      : (strings.isFrench ? 'Exploration de la pensée' : 'Explore this thought');
+
+  static String _sheetSubtitle(AppStrings strings) => strings.isArabic
+      ? 'استكشف هذه اللحظة بفضول ولطف. جميع الأسئلة اختيارية.'
+      : (strings.isFrench
+          ? 'Explorez ce moment avec curiosité. Toutes les questions sont facultatives.'
+          : 'Explore this moment with curiosity and compassion. Every question is optional.');
 
   static Future<void> show(BuildContext context, MindTraceModel trace) {
+    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      showGrabHandle: false,
+      title: _sheetTitle(strings),
+      subtitle: _sheetSubtitle(strings),
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
-      builder: (ctx) => TraceInvestigationSheet(trace: trace),
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+      builder: (ctx) => TraceInvestigationSheet(
+        trace: trace,
+        showHeader: false,
+      ),
     );
   }
 
@@ -99,35 +117,24 @@ class _TraceInvestigationSheetState
           .updateCheckIn(updatedTrace);
       if (mounted) {
         final strings = ref.read(appStringsProvider);
-        final messenger = ScaffoldMessenger.maybeOf(context);
-        final parentContext = Navigator.of(context).context;
+        final rootNav = Navigator.of(context, rootNavigator: true);
         Navigator.of(context).pop();
         final savedMsg = strings.isArabic
             ? 'تم حفظ التأمل في سجلّك.'
             : (strings.isFrench
                 ? 'Réflexion enregistrée dans votre suivi.'
                 : 'Thought reflection saved to your record.');
-        messenger?.showSnackBar(
-          SnackBar(
-            backgroundColor: context.tokens.surface2,
-            content: Text(
-              highestSafety == 1
-                  ? '$savedMsg ${strings.needSupportBtn}'
-                  : savedMsg,
-              style: TextStyle(color: context.tokens.ink, fontSize: 13),
-            ),
-            action: highestSafety == 1
-                ? SnackBarAction(
-                    label: strings.supportTitle,
-                    onPressed: () {
-                      if (parentContext.mounted) {
-                        SupportModalSheet.show(parentContext);
-                      }
-                    },
-                  )
-                : null,
-          ),
-        );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (rootNav.mounted) {
+            showMindToast(
+              rootNav.context,
+              highestSafety == 1 ? '$savedMsg ${strings.needSupportBtn}' : savedMsg,
+              variant: highestSafety == 1
+                  ? MindToastVariant.warning
+                  : MindToastVariant.success,
+            );
+          }
+        });
       }
     } catch (_) {
       if (mounted) {
@@ -141,83 +148,47 @@ class _TraceInvestigationSheetState
     final strings = ref.watch(appStringsProvider);
     final tokens = context.tokens;
 
-    return Container(
-      height: MediaQuery.sizeOf(context).height * 0.90,
-      decoration: BoxDecoration(
-        color: tokens.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(tokens.cardRadius)),
-        border: Border(
-          top: BorderSide(color: tokens.line, width: 1),
-          left: BorderSide(color: tokens.line, width: 1),
-          right: BorderSide(color: tokens.line, width: 1),
-        ),
-      ),
+    return SizedBox(
+      height:
+          MediaQuery.sizeOf(context).height * (widget.showHeader ? 0.94 : 0.72),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Drag handle
-          Container(
-            margin: const EdgeInsets.only(top: 10, bottom: 8),
-            width: 36,
-            height: 4,
-            decoration: BoxDecoration(
-              color: tokens.ink2.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-
-          // Header
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        strings.isArabic
-                            ? 'استكشاف الفكرة'
-                            : (strings.isFrench
-                                ? 'Exploration de la pensée'
-                                : 'Explore this thought'),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.2,
-                          color: tokens.ink,
-                        ),
+          if (widget.showHeader) ...[
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      TraceInvestigationSheet._sheetTitle(strings),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: tokens.ink,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        strings.isArabic
-                            ? 'استكشف هذه اللحظة بفضول ولطف. جميع الأسئلة اختيارية.'
-                            : (strings.isFrench
-                                ? 'Explorez ce moment avec curiosité. Toutes les questions sont facultatives.'
-                                : 'Explore this moment with curiosity and compassion. Every question is optional.'),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: tokens.ink2,
-                          height: 1.35,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-                IconButton(
-                  tooltip: strings.closeBtn,
-                  icon: Icon(Icons.close, color: tokens.ink2),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  Text(
+                    TraceInvestigationSheet._sheetSubtitle(strings),
+                    style: TextStyle(
+                      fontSize: 13.0,
+                      color: tokens.ink2,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-
+          ],
           Divider(color: tokens.line, height: 1),
 
           // Scrollable inquiry questions
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              padding: const EdgeInsets.fromLTRB(2, 14, 2, 20),
               children: [
                 // Thought preview anchor card
                 Container(
@@ -291,47 +262,17 @@ class _TraceInvestigationSheetState
           ),
 
           // Bottom Action
-          Container(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              12,
-              20,
-              12 + MediaQuery.paddingOf(context).bottom,
-            ),
-            decoration: BoxDecoration(
-              color: tokens.surface,
-              border: Border(
-                top: BorderSide(color: tokens.line, width: 1),
-              ),
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: _isSaving ? null : _handleSave,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: tokens.ink,
-                  foregroundColor: tokens.bg,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(tokens.buttonRadius),
-                  ),
-                ),
-                child: _isSaving
-                    ? MindSpinner(radius: 9, color: tokens.bg)
-                    : Text(
-                        strings.isArabic
-                            ? 'حفظ التأمل والتفكيك'
-                            : (strings.isFrench
-                                ? 'Enregistrer la réflexion'
-                                : 'Save reflection to trace'),
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.2,
-                        ),
-                      ),
-              ),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: MindButton(
+              text: strings.isArabic
+                  ? 'حفظ التأمل والتفكيك'
+                  : (strings.isFrench
+                      ? 'Enregistrer la réflexion'
+                      : 'Save reflection to trace'),
+              isFullWidth: true,
+              isLoading: _isSaving,
+              onPressed: _isSaving ? null : _handleSave,
             ),
           ),
         ],

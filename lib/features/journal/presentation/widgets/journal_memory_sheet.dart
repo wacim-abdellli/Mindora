@@ -1,9 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
-import '../../../../core/widgets/bouncing_widget.dart';
+import '../../../../core/widgets/mind_pressable.dart';
 import '../../../../core/widgets/mind_sheet.dart';
 import '../../controllers/journal_memory_controller.dart';
 import '../../domain/journal_memory_model.dart';
@@ -19,11 +20,18 @@ class JournalMemorySheet extends ConsumerWidget {
   const JournalMemorySheet({super.key});
 
   static Future<void> show(BuildContext context) {
+    final strings = AppStrings.of(context);
     return showMindSheet(
       context: context,
-      showGrabHandle: false,
+      title: strings.memoryVaultTitle,
+      subtitle: strings.isArabic
+          ? 'سياق ملخص ومحفوظ محلياً فقط على جهازك'
+          : (strings.isFrench
+              ? 'Contexte condensé généré localement sur votre appareil'
+              : 'Compact context synthesized locally on-device'),
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
       builder: (_) => const JournalMemorySheet(),
     );
   }
@@ -33,94 +41,34 @@ class JournalMemorySheet extends ConsumerWidget {
     final tokens = context.tokens;
     final strings = ref.watch(appStringsProvider);
 
-    final bg = tokens.surface;
     final surface = tokens.surface;
     final border = tokens.line;
     final textPrimary = tokens.ink;
     final textSecondary = tokens.ink2;
-    final accent = tokens.m1;
+    final accent = tokens.accentInk;
 
     final memoriesAsync = ref.watch(journalMemoryControllerProvider);
     final memories = memoriesAsync.value ?? [];
 
-    return Container(
-      height: MediaQuery.sizeOf(context).height * 0.82,
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border.all(color: border, width: 1),
-      ),
+    return SizedBox(
+      height: MediaQuery.sizeOf(context).height * 0.68,
       child: Column(
         children: [
-          // Drag handle
-          Center(
-            child: Container(
-              margin: const EdgeInsets.only(top: 10, bottom: 8),
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: border,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-
-          // Header
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 16, 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      strings.memoryVaultTitle,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      strings.isArabic
-                          ? 'سياق ملخص ومحفوظ محلياً فقط على جهازك'
-                          : (strings.isFrench
-                              ? 'Contexte condensé généré localement sur votre appareil'
-                              : 'Compact context synthesized locally on-device'),
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        color: textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-                IconButton(
-                  tooltip: strings.closeBtn,
-                  icon: const Icon(Icons.close_rounded, size: 20),
-                  color: textSecondary,
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-          ),
-
           const Divider(height: 1),
 
           // Informational Banner
           Container(
-            margin: const EdgeInsets.all(16),
+            margin: const EdgeInsets.symmetric(vertical: 12),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: tokens.surface2,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: border, width: 1),
+              borderRadius: BorderRadius.circular(tokens.tileRadius),
+              border: Border.all(color: border, width: MindTokens.hairline),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.shield_outlined, size: 16, color: accent),
+                Icon(CupertinoIcons.shield, size: 16, color: accent),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -145,7 +93,7 @@ class JournalMemorySheet extends ConsumerWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.auto_awesome_outlined, size: 36, color: textSecondary),
+                          Icon(CupertinoIcons.sparkles, size: 36, color: textSecondary),
                           const SizedBox(height: 12),
                           Text(
                             strings.isArabic
@@ -275,7 +223,7 @@ class JournalMemorySheet extends ConsumerWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              Icon(Icons.history_toggle_off_rounded, size: 14, color: textSecondary),
+              Icon(CupertinoIcons.clock, size: 14, color: textSecondary),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
@@ -289,9 +237,10 @@ class JournalMemorySheet extends ConsumerWidget {
               ),
               // Actions
               if (!item.isConfirmed)
-                BouncingWidget(
-                  onTap: () {
-                    HapticFeedback.lightImpact();
+                MindPressable(
+                  semanticLabel: strings.confirmAction,
+                  borderRadius: BorderRadius.circular(10),
+                  onPressed: () {
                     ref.read(journalMemoryControllerProvider.notifier).confirmMemory(item.id);
                   },
                   child: ConstrainedBox(
@@ -308,9 +257,10 @@ class JournalMemorySheet extends ConsumerWidget {
                   ),
                 ),
               if (!item.isRejected)
-                BouncingWidget(
-                  onTap: () {
-                    HapticFeedback.lightImpact();
+                MindPressable(
+                  semanticLabel: strings.dismissAction,
+                  borderRadius: BorderRadius.circular(10),
+                  onPressed: () {
                     ref.read(journalMemoryControllerProvider.notifier).rejectMemory(item.id);
                   },
                   child: ConstrainedBox(
@@ -328,7 +278,7 @@ class JournalMemorySheet extends ConsumerWidget {
                 ),
               IconButton(
                 tooltip: strings.deleteEntryBtn,
-                icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                icon: const Icon(CupertinoIcons.trash, size: 18),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 color: textSecondary,
                 onPressed: () {

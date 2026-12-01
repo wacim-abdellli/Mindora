@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
+import '../../../../core/widgets/mind_button.dart';
 import 'relief_micro_check_card.dart';
 
 /// 5-4-3-2-1 Sensory Grounding Card:
@@ -56,7 +57,7 @@ class _GroundingExerciseCardState extends ConsumerState<GroundingExerciseCard> {
             : (strings.isFrench
                 ? 'Regardez autour de vous et observez cinq détails visuels, ombres ou textures.'
                 : 'Look around and notice five distinct visual objects, shadows, or textures in your space.'),
-        icon: Icons.visibility_outlined,
+        icon: CupertinoIcons.eye,
       ),
       (
         count: '4',
@@ -66,7 +67,7 @@ class _GroundingExerciseCardState extends ConsumerState<GroundingExerciseCard> {
             : (strings.isFrench
                 ? 'Touchez quatre textures concrètes : votre vêtement, le bureau, vos pieds au sol ou votre téléphone.'
                 : 'Feel four physical textures: your clothing fabric, the desk surface, feet on the floor, or your phone.'),
-        icon: Icons.touch_app_outlined,
+        icon: CupertinoIcons.hand_raised,
       ),
       (
         count: '3',
@@ -76,7 +77,7 @@ class _GroundingExerciseCardState extends ConsumerState<GroundingExerciseCard> {
             : (strings.isFrench
                 ? 'Écoutez trois sons réels autour de vous : le bruit ambiant, la rue au loin ou votre respiration.'
                 : 'Listen for three real sounds: ambient room tone, traffic in the distance, or your own breath.'),
-        icon: Icons.hearing_outlined,
+        icon: CupertinoIcons.ear,
       ),
       (
         count: '2',
@@ -86,7 +87,7 @@ class _GroundingExerciseCardState extends ConsumerState<GroundingExerciseCard> {
             : (strings.isFrench
                 ? 'Remarquez deux odeurs dans l’air ou évoquez un parfum familier et apaisant.'
                 : 'Notice two scents in the air, or recall a familiar grounding scent like coffee or fresh rain.'),
-        icon: Icons.filter_vintage_outlined,
+        icon: CupertinoIcons.wind,
       ),
       (
         count: '1',
@@ -96,7 +97,7 @@ class _GroundingExerciseCardState extends ConsumerState<GroundingExerciseCard> {
             : (strings.isFrench
                 ? 'Prenez une petite gorgée d’eau ou portez attention à l’air frais dans votre bouche.'
                 : 'Take a gentle sip of water or focus on the physical sensation of cool air entering your mouth.'),
-        icon: Icons.eco_outlined,
+        icon: CupertinoIcons.drop,
       ),
     ];
 
@@ -130,23 +131,11 @@ class _GroundingExerciseCardState extends ConsumerState<GroundingExerciseCard> {
               ),
               const SizedBox(width: 8),
               Flexible(
-                child: TextButton(
+                child: MindButton(
+                  text: strings.breathingTitle,
+                  variant: MindButtonVariant.ghost,
+                  size: MindButtonSize.md,
                   onPressed: widget.onSwitchToBreathing,
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    visualDensity: VisualDensity.compact,
-                    foregroundColor: tokens.accentInk,
-                    padding: EdgeInsets.zero,
-                  ),
-                  child: Text(
-                    strings.breathingTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
                 ),
               ),
             ],
@@ -167,7 +156,7 @@ class _GroundingExerciseCardState extends ConsumerState<GroundingExerciseCard> {
                         border: Border.all(color: tokens.m1),
                       ),
                       child: Icon(
-                        Icons.check_rounded,
+                        CupertinoIcons.check_mark,
                         color: tokens.accentInk,
                         size: 26,
                       ),
@@ -273,34 +262,21 @@ class _GroundingExerciseCardState extends ConsumerState<GroundingExerciseCard> {
             ),
             const SizedBox(height: 18),
           ],
-          SizedBox(
-            width: double.infinity,
-            height: 42,
-            child: ElevatedButton(
-              onPressed: _nextStep,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: textPrimary,
-                foregroundColor: tokens.bg,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Text(
-                isFinished
-                    ? (strings.isArabic
-                        ? 'إعادة التمرين'
-                        : (strings.isFrench
-                            ? 'Recommencer l’ancrage'
-                            : 'Restart Grounding'))
-                    : (strings.isArabic
-                        ? 'لاحظت هذا • التالي'
-                        : (strings.isFrench
-                            ? 'Observé • Étape suivante'
-                            : 'Noticed • Next Step')),
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-              ),
-            ),
+          MindButton(
+            text: isFinished
+                ? (strings.isArabic
+                    ? 'إعادة التمرين'
+                    : (strings.isFrench
+                        ? 'Recommencer l’ancrage'
+                        : 'Restart Grounding'))
+                : (strings.isArabic
+                    ? 'لاحظت هذا • التالي'
+                    : (strings.isFrench
+                        ? 'Observé • Étape suivante'
+                        : 'Noticed • Next Step')),
+            size: MindButtonSize.md,
+            isFullWidth: true,
+            onPressed: _nextStep,
           ),
         ],
       ),

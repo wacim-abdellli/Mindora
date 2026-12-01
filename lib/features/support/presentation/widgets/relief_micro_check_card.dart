@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -129,7 +129,7 @@ class _ReliefMicroCheckCardState extends ConsumerState<ReliefMicroCheckCard> {
                 _buildOptionPill(
                   key: const ValueKey('relief-check-calmer'),
                   tokens: tokens,
-                  icon: Icons.check_circle_outline_rounded,
+                  icon: CupertinoIcons.check_mark_circled,
                   label: strings.reliefCheckCalmer,
                   accent: MindTokens.moodCalm,
                   onPressed: () => _recordRelief(_ReliefChoice.calmer),
@@ -137,7 +137,7 @@ class _ReliefMicroCheckCardState extends ConsumerState<ReliefMicroCheckCard> {
                 _buildOptionPill(
                   key: const ValueKey('relief-check-slight'),
                   tokens: tokens,
-                  icon: Icons.trending_down_rounded,
+                  icon: CupertinoIcons.arrow_down_right,
                   label: strings.reliefCheckSlightly,
                   accent: tokens.m1,
                   onPressed: () => _recordRelief(_ReliefChoice.slight),
@@ -145,7 +145,7 @@ class _ReliefMicroCheckCardState extends ConsumerState<ReliefMicroCheckCard> {
                 _buildOptionPill(
                   key: const ValueKey('relief-check-not-yet'),
                   tokens: tokens,
-                  icon: Icons.refresh_rounded,
+                  icon: CupertinoIcons.refresh,
                   label: strings.reliefCheckNotYet,
                   accent: tokens.ink2,
                   onPressed: () => _recordRelief(_ReliefChoice.notYet),
@@ -172,7 +172,7 @@ class _ReliefMicroCheckCardState extends ConsumerState<ReliefMicroCheckCard> {
                 borderRadius: BorderRadius.circular(tokens.chipRadius),
                 onPressed: widget.onTryAlternative,
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: const BoxConstraints(minHeight: 48),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 8,
@@ -186,9 +186,9 @@ class _ReliefMicroCheckCardState extends ConsumerState<ReliefMicroCheckCard> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        Icons.swap_horiz_rounded,
+                        CupertinoIcons.arrow_right_arrow_left,
                         size: 15,
-                        color: tokens.m1,
+                        color: tokens.accentInk,
                       ),
                       const SizedBox(width: 6),
                       Flexible(
@@ -216,9 +216,9 @@ class _ReliefMicroCheckCardState extends ConsumerState<ReliefMicroCheckCard> {
               key: const ValueKey('relief-logged-confirmation'),
               children: [
                 Icon(
-                  Icons.verified_outlined,
+                  CupertinoIcons.checkmark_shield,
                   size: 16,
-                  color: MindTokens.moodCalm,
+                  color: tokens.accentInk,
                 ),
                 const SizedBox(width: 8),
                 Expanded(

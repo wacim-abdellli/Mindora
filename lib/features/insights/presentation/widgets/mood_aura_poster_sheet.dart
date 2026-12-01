@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -273,11 +274,15 @@ class MoodAuraPosterSheet extends ConsumerStatefulWidget {
     required List<MindTraceModel> traces,
     required DiscoveryMilestonesSummary summary,
   }) {
+    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      showGrabHandle: false,
+      title: strings.moodAuraTitle,
+      subtitle: strings.moodAuraSubtitle,
+      headerIcon: CupertinoIcons.sun_haze,
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 22),
       builder: (_) => MoodAuraPosterSheet(traces: traces, summary: summary),
     );
   }
@@ -397,156 +402,76 @@ class _MoodAuraPosterSheetState extends ConsumerState<MoodAuraPosterSheet> {
     final tokens = context.tokens;
     final strings = ref.watch(appStringsProvider);
 
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.90,
-      ),
-      decoration: BoxDecoration(
-        color: tokens.surface,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(tokens.sheetRadius),
-        ),
-        border: Border(top: BorderSide(color: tokens.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 10),
-            Center(
-              child: Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: tokens.line,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 12, 8),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.blur_circular_rounded,
-                    size: 20,
-                    color: tokens.accentInk,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          strings.moodAuraTitle,
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: tokens.ink,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          strings.moodAuraSubtitle,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: tokens.ink2,
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip:
-                        MaterialLocalizations.of(context).closeButtonTooltip,
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close_rounded, color: tokens.ink2),
-                  ),
-                ],
-              ),
-            ),
-            Divider(height: 1, color: tokens.line),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    MindSegmented(
-                      index: _useTwilightPoster ? 1 : 0,
-                      labels: [
-                        strings.sunriseStyleLabel,
-                        strings.twilightStyleLabel,
-                      ],
-                      onChanged: (idx) {
-                        final nextTwilight = idx == 1;
-                        if (nextTwilight != _useTwilightPoster) {
-                          setState(() {
-                            _useTwilightPoster = nextTwilight;
-                            _pngBytes = null;
-                          });
-                          _renderPoster();
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 14),
-                    if (_errorText != null)
-                      Text(
-                        _errorText!,
-                        style: TextStyle(fontSize: 12.5, color: tokens.safety),
-                      )
-                    else if (_pngBytes == null)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 48),
-                        child: Center(
-                          child: MindSpinner(radius: 12),
-                        ),
-                      )
-                    else ...[
-                      Container(
-                        decoration: BoxDecoration(
-                          borderRadius:
-                              BorderRadius.circular(tokens.inputRadius),
-                          border: Border.all(color: tokens.line),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: AspectRatio(
-                          aspectRatio: 4 / 5,
-                          child: Image.memory(_pngBytes!, fit: BoxFit.contain),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      MindButton(
-                        text: strings.shareMoodAuraBtn,
-                        variant: MindButtonVariant.primary,
-                        leadingIcon: Icons.ios_share_rounded,
-                        isFullWidth: true,
-                        isLoading: _isSharing,
-                        onPressed: () => _sharePoster(strings),
-                      ),
-                      const SizedBox(height: 10),
-                      MindButton(
-                        text: strings.saveMoodAuraBtn,
-                        variant: MindButtonVariant.secondary,
-                        leadingIcon: Icons.download_rounded,
-                        isFullWidth: true,
-                        isLoading: _isSaving,
-                        onPressed: () => _savePoster(strings, tokens),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+        Divider(height: 1, color: tokens.line),
+        const SizedBox(height: 14),
+        MindSegmented(
+          index: _useTwilightPoster ? 1 : 0,
+          labels: [
+            strings.sunriseStyleLabel,
+            strings.twilightStyleLabel,
           ],
+          onChanged: (idx) {
+            final nextTwilight = idx == 1;
+            if (nextTwilight != _useTwilightPoster) {
+              setState(() {
+                _useTwilightPoster = nextTwilight;
+                _pngBytes = null;
+              });
+              _renderPoster();
+            }
+          },
         ),
-      ),
+        const SizedBox(height: 14),
+        if (_errorText != null)
+          Text(
+            _errorText!,
+            style: TextStyle(fontSize: 12.5, color: tokens.safety),
+          )
+        else if (_pngBytes == null)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 48),
+            child: Center(
+              child: MindSpinner(radius: 12),
+            ),
+          )
+        else ...[
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(tokens.inputRadius),
+              border: Border.all(color: tokens.line),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: AspectRatio(
+              aspectRatio: 4 / 5,
+              child: Image.memory(_pngBytes!, fit: BoxFit.contain),
+            ),
+          ),
+          const SizedBox(height: 14),
+          MindButton(
+            text: strings.shareMoodAuraBtn,
+            variant: MindButtonVariant.primary,
+            leadingIcon: CupertinoIcons.share,
+            isFullWidth: true,
+            isLoading: _isSharing,
+            onPressed: () => _sharePoster(strings),
+          ),
+          const SizedBox(height: 10),
+          MindButton(
+            text: strings.saveMoodAuraBtn,
+            variant: MindButtonVariant.secondary,
+            leadingIcon: CupertinoIcons.square_arrow_down,
+            isFullWidth: true,
+            isLoading: _isSaving,
+            onPressed: () => _savePoster(strings, tokens),
+          ),
+        ],
+      ],
+    ),
     );
   }
 }

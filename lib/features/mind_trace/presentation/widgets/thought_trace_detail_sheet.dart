@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
+import '../../../../core/widgets/mind_button.dart';
 import '../../../../core/widgets/mind_dialog.dart';
 import '../../../../core/widgets/mind_sheet.dart';
 import '../../controllers/mind_trace_controller.dart';
@@ -33,9 +34,9 @@ class ThoughtTraceDetailSheet extends ConsumerWidget {
   }) {
     return showMindSheet(
       context: context,
-      showGrabHandle: false,
-      scrollable: false,
-      padding: EdgeInsets.zero,
+      showGrabHandle: true,
+      showCloseButton: true,
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 22),
       builder: (_) => ThoughtTraceDetailSheet(trace: trace, onEdit: onEdit),
     );
   }
@@ -45,7 +46,6 @@ class ThoughtTraceDetailSheet extends ConsumerWidget {
     final tokens = context.tokens;
     final strings = ref.watch(appStringsProvider);
 
-    final bg = tokens.surface;
     final border = tokens.line;
     final textPrimary = tokens.ink;
     final textSecondary = tokens.ink2;
@@ -55,99 +55,78 @@ class ThoughtTraceDetailSheet extends ConsumerWidget {
     final minute = trace.createdAt.minute.toString().padLeft(2, '0');
     final timeStr = '$hour:$minute';
 
-    return Container(
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(tokens.cardRadius)),
-        border: Border.all(color: border, width: 1),
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Grab handle
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: border,
-                    borderRadius: BorderRadius.circular(2),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Header: Date, Time & Management Actions
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  strings.isArabic
+                      ? 'أثر الفكرة المسجل'
+                      : (strings.isFrench
+                          ? 'Empreinte de pensée'
+                          : 'Thought trace record'),
+                  style: TextStyle(
+                    fontSize: 12.0,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
+                    color: tokens.ink,
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-
-              // Header: Date, Time & Management Actions
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        strings.isArabic
-                            ? 'أثر الفكرة المسجل'
-                            : (strings.isFrench
-                                ? 'Empreinte de pensée'
-                                : 'Thought trace record'),
-                        style: TextStyle(
-                          fontSize: 12.0,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.3,
-                          color: tokens.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${trace.dateKey} • $timeStr',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: textPrimary,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                    ],
+                const SizedBox(height: 4),
+                Text(
+                  '${trace.dateKey} • $timeStr',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: textPrimary,
+                    letterSpacing: -0.2,
                   ),
-                  Row(
-                    children: [
-                      if (onEdit != null)
-                        IconButton(
-                          icon: const Icon(Icons.edit_note_rounded, size: 20),
-                          tooltip: strings.isArabic
-                              ? 'تعديل'
-                              : (strings.isFrench ? 'Modifier' : 'Edit'),
-                          color: tokens.ink,
-                          onPressed: () {
-                            Navigator.pop(context);
-                            onEdit!();
-                          },
-                        ),
-                      IconButton(
-                        icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                        tooltip: strings.isArabic
-                            ? 'حذف'
-                            : (strings.isFrench ? 'Supprimer' : 'Delete'),
-                        color: textSecondary,
-                        onPressed: () async {
-                          final confirmed = await showMindConfirmDialog(
-                            context,
-                            title: strings.deleteTraceConfirmTitle,
-                            body: strings.deleteTraceConfirmBody,
-                            confirmLabel: strings.deleteEntryBtn,
-                            cancelLabel: strings.cancelActionLabel,
-                            destructive: true,
-                            icon: CupertinoIcons.trash,
-                          );
-                          if (confirmed != true || !context.mounted) return;
-                          HapticFeedback.heavyImpact();
-                          await ref
-                              .read(mindTraceControllerProvider.notifier)
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                if (onEdit != null)
+                  IconButton(
+                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                    icon: const Icon(CupertinoIcons.pencil, size: 20),
+                    tooltip: strings.isArabic
+                        ? 'تعديل'
+                        : (strings.isFrench ? 'Modifier' : 'Edit'),
+                    color: tokens.ink,
+                    onPressed: () {
+                      Navigator.pop(context);
+                      onEdit!();
+                    },
+                  ),
+                IconButton(
+                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  icon: const Icon(CupertinoIcons.trash, size: 18),
+                  tooltip: strings.isArabic
+                      ? 'حذف'
+                      : (strings.isFrench ? 'Supprimer' : 'Delete'),
+                  color: textSecondary,
+                  onPressed: () async {
+                    final confirmed = await showMindConfirmDialog(
+                      context,
+                      title: strings.deleteTraceConfirmTitle,
+                      body: strings.deleteTraceConfirmBody,
+                      confirmLabel: strings.deleteEntryBtn,
+                      cancelLabel: strings.cancelActionLabel,
+                      destructive: true,
+                      icon: CupertinoIcons.trash,
+                    );
+                    if (confirmed != true || !context.mounted) return;
+                    HapticFeedback.heavyImpact();
+                    await ref
+                        .read(mindTraceControllerProvider.notifier)
                               .deleteCheckIn(trace.id);
                           if (context.mounted) {
                             Navigator.pop(context);
@@ -253,7 +232,7 @@ class ThoughtTraceDetailSheet extends ConsumerWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.psychology_outlined,
+                          Icon(CupertinoIcons.lightbulb,
                               size: 13, color: tokens.ink),
                           const SizedBox(width: 5),
                           Text(
@@ -300,37 +279,14 @@ class ThoughtTraceDetailSheet extends ConsumerWidget {
               const SizedBox(height: 16),
 
               // Prominent Action: "Investigate This Thought"
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    TraceInvestigationSheet.show(context, trace);
-                  },
-                  icon: Icon(
-                    Icons.search_rounded,
-                    size: 16,
-                    color: tokens.bg,
-                  ),
-                  label: Text(
-                    strings.investigateThoughtBtn,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.2,
-                      color: tokens.bg,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: tokens.ink,
-                    foregroundColor: tokens.bg,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(tokens.buttonRadius),
-                    ),
-                  ),
-                ),
+              MindButton(
+                text: strings.investigateThoughtBtn,
+                leadingIcon: CupertinoIcons.search,
+                isFullWidth: true,
+                onPressed: () {
+                  Navigator.pop(context);
+                  TraceInvestigationSheet.show(context, trace);
+                },
               ),
 
               const SizedBox(height: 18),
@@ -504,7 +460,7 @@ class ThoughtTraceDetailSheet extends ConsumerWidget {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.lightbulb_outline_rounded,
+                          Icon(CupertinoIcons.lightbulb,
                               size: 14, color: tokens.ink),
                           const SizedBox(width: 6),
                           Text(
@@ -567,10 +523,7 @@ class ThoughtTraceDetailSheet extends ConsumerWidget {
 
               const SizedBox(height: 12),
             ],
-          ),
-        ),
-      ),
-    );
+          );
   }
 
   Widget _buildContextBlock({

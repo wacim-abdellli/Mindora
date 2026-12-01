@@ -4,7 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
+import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_chip.dart';
+import '../../../../core/widgets/mind_pill.dart';
 import '../../../../core/widgets/mind_sheet.dart';
+import '../../../../core/widgets/mind_toast.dart';
 import '../../../journey/controllers/journey_controller.dart';
 
 class AddDiscoverySheet extends ConsumerStatefulWidget {
@@ -14,9 +18,9 @@ class AddDiscoverySheet extends ConsumerStatefulWidget {
     HapticFeedback.lightImpact();
     return showMindSheet(
       context: context,
-      showGrabHandle: false,
-      scrollable: false,
-      padding: EdgeInsets.zero,
+      showGrabHandle: true,
+      showCloseButton: true,
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 22),
       builder: (_) => const AddDiscoverySheet(),
     );
   }
@@ -103,22 +107,22 @@ class _AddDiscoverySheetState extends ConsumerState<AddDiscoverySheet> {
     );
 
     if (mounted) {
-      final tokens = context.tokens;
-      Navigator.of(context).pop();
+      final rootNav = Navigator.of(context, rootNavigator: true);
       final s = ref.read(appStringsProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: tokens.surface,
-          content: Text(
+      Navigator.of(context).pop();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (rootNav.mounted) {
+          showMindToast(
+            rootNav.context,
             s.isArabic
                 ? 'تم حفظ الخلاصة في سجل الاكتشافات'
                 : (s.isFrench
                     ? 'Réflexion enregistrée dans vos découvertes personnelles'
                     : 'Reflection saved to your personal discoveries'),
-            style: TextStyle(fontSize: 12, color: tokens.ink),
-          ),
-        ),
-      );
+            variant: MindToastVariant.success,
+          );
+        }
+      });
     }
   }
 
@@ -128,265 +132,172 @@ class _AddDiscoverySheetState extends ConsumerState<AddDiscoverySheet> {
     final strings = ref.watch(appStringsProvider);
     final isAr = strings.isArabic;
 
-    final surface = tokens.surface;
     final border = tokens.line;
     final textPrimary = tokens.ink;
     final textSecondary = tokens.ink2;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: tokens.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(tokens.sheetRadius)),
-        border: Border(top: BorderSide(color: border, width: 1.5)),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        20,
-        14,
-        20,
-        MediaQuery.viewInsetsOf(context).bottom + 20,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Handle Bar
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: tokens.lineStrong,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            isAr
+                ? 'تسجيل خلاصة نفسية'
+                : (strings.isFrench
+                    ? 'ENREGISTRER UNE DÉCOUVERTE'
+                    : 'RECORD A DISCOVERY'),
+            style: TextStyle(
+              fontSize: 13.0,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.6,
+              color: textPrimary,
             ),
-            const SizedBox(height: 16),
-
-            // Header
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  isAr
-                      ? 'تسجيل خلاصة نفسية'
-                      : (strings.isFrench
-                          ? 'ENREGISTRER UNE DÉCOUVERTE'
-                          : 'RECORD A DISCOVERY'),
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.8,
-                    color: textPrimary,
-                  ),
-                ),
-                IconButton(
-                  tooltip: strings.closeBtn,
-                  icon: const Icon(Icons.close_rounded, size: 20),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              isAr
-                  ? 'وثّق ملاحظة أو قناعة جديدة اكتشفتها اليوم، لتكون دليلك ومرجعك في أوقات التشتت.'
-                  : (strings.isFrench
-                      ? 'Notez une idée ou un recadrage apaisant découvert aujourd’hui.'
-                      : 'Capture an insight or reframed perspective that felt grounding today.'),
-              style: TextStyle(fontSize: 12, color: textSecondary, height: 1.35),
-            ),
-            const SizedBox(height: 16),
-
-            // Category Chips (Options-first)
-            Text(
-              isAr
-                  ? 'تصنيف الملاحظة'
-                  : (strings.isFrench ? 'Catégorie' : 'Category'),
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: textSecondary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: _categories.map((c) {
-                  final isSelected = _selectedCategory == c.key;
-                  return Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 6),
-                    child: ChoiceChip(
-                      label: Text(isAr ? c.ar : (strings.isFrench ? c.fr : c.en)),
-                      selected: isSelected,
-                      onSelected: (_) => setState(() => _selectedCategory = c.key),
-                      labelStyle: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? textPrimary : textSecondary,
-                      ),
-                      backgroundColor: surface,
-                      selectedColor: tokens.selectedTintFor(tokens.m1),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(tokens.chipRadius),
-                        side: BorderSide(
-                          color: isSelected ? tokens.m1 : border,
-                        ),
-                      ),
-                      showCheckmark: false,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Options-First Suggestions
-            Text(
-              isAr
-                  ? 'أفكار مقترحة بنقرة واحدة'
-                  : (strings.isFrench
-                      ? 'Suggestions en un clic'
-                      : 'Quick suggestions'),
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: textSecondary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: _suggestions.map((s) {
-                final label = isAr ? s.titleAr : (strings.isFrench ? s.titleFr : s.titleEn);
-                return ActionChip(
-                  backgroundColor: tokens.surface2,
-                  side: BorderSide(color: border),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.chipRadius)),
-                  label: Text(
-                    label,
-                    style: TextStyle(fontSize: 12.5, color: textSecondary),
-                  ),
-                  onPressed: () => _applySuggestion(s, strings),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 16),
-
-            // Title Field
-            Text(
-              isAr
-                  ? 'الخلاصة الأساسية'
-                  : (strings.isFrench ? 'Idée clé' : 'Core takeaway'),
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: textSecondary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _titleController,
-              style: TextStyle(fontSize: 13.5, color: textPrimary, fontWeight: FontWeight.w600),
-              decoration: InputDecoration(
-                hintText: isAr
-                    ? 'مثال: التوقف ليس كسلاً...'
-                    : (strings.isFrench
-                        ? 'ex. Faire une pause est un choix conscient...'
-                        : 'e.g., Pausing is intentional...'),
-                hintStyle: TextStyle(fontSize: 12.5, color: tokens.ink3),
-                filled: true,
-                fillColor: tokens.surface2,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(tokens.inputRadius),
-                  borderSide: BorderSide(color: border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(tokens.inputRadius),
-                  borderSide: BorderSide(color: border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(tokens.inputRadius),
-                  borderSide: BorderSide(color: tokens.focusRing, width: 1.5),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // Detail Notes Field
-            Text(
-              isAr
-                  ? 'ملاحظة أو سياق إضافي (اختياري)'
-                  : (strings.isFrench
-                      ? 'Réflexion personnelle (optionnel)'
-                      : 'Personal reflection (optional)'),
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: textSecondary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _notesController,
-              minLines: 2,
-              maxLines: 4,
-              style: TextStyle(fontSize: 13.0, color: textPrimary),
-              decoration: InputDecoration(
-                hintText: isAr
-                    ? 'كيف غيّرت هذه الفكرة شعورك بالراحة؟'
-                    : (strings.isFrench
-                        ? 'En quoi ce recadrage vous apaise-t-il aujourd’hui ?'
-                        : 'How does this shift support your ease today?'),
-                hintStyle: TextStyle(fontSize: 12.5, color: tokens.ink3),
-                filled: true,
-                fillColor: tokens.surface2,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(tokens.inputRadius),
-                  borderSide: BorderSide(color: border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(tokens.inputRadius),
-                  borderSide: BorderSide(color: border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(tokens.inputRadius),
-                  borderSide: BorderSide(color: tokens.focusRing, width: 1.5),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Save Button
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: FilledButton(
-                onPressed: _save,
-                style: FilledButton.styleFrom(
-                  backgroundColor: tokens.ink,
-                  foregroundColor: tokens.bg,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.buttonRadius)),
-                ),
-                child: Text(
-                  isAr
-                      ? 'حفظ في الاكتشافات الشخصية'
-                      : (strings.isFrench
-                          ? 'Enregistrer la découverte'
-                          : 'Save Personal Discovery'),
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+        const SizedBox(height: 6),
+        Text(
+          isAr
+              ? 'وثّق ملاحظة أو قناعة جديدة اكتشفتها اليوم، لتكون دليلك ومرجعك في أوقات التشتت.'
+              : (strings.isFrench
+                  ? 'Notez une idée ou un recadrage apaisant découvert aujourd’hui.'
+                  : 'Capture an insight or reframed perspective that felt grounding today.'),
+          style: TextStyle(fontSize: 12.5, color: textSecondary, height: 1.4),
+        ),
+        const SizedBox(height: 16),
+
+        // Category Pills (Options-first)
+        Text(
+          isAr ? 'تصنيف الملاحظة' : (strings.isFrench ? 'Catégorie' : 'Category'),
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            color: textSecondary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: _categories.map((c) {
+              final isSelected = _selectedCategory == c.key;
+              return Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8),
+                child: MindPill(
+                  label: isAr ? c.ar : (strings.isFrench ? c.fr : c.en),
+                  isSelected: isSelected,
+                  onTap: () => setState(() => _selectedCategory = c.key),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Options-First Suggestions
+        Text(
+          isAr
+              ? 'أفكار مقترحة بنقرة واحدة'
+              : (strings.isFrench
+                  ? 'Suggestions en un clic'
+                  : 'Quick suggestions'),
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            color: textSecondary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: _suggestions.map((s) {
+            final label =
+                isAr ? s.titleAr : (strings.isFrench ? s.titleFr : s.titleEn);
+            final selected = _titleController.text == label;
+            return MindChip(
+              label: label,
+              selected: selected,
+              onTap: () => _applySuggestion(s, strings),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 16),
+
+        // Title Field
+        Text(
+          isAr
+              ? 'الخلاصة الأساسية'
+              : (strings.isFrench ? 'Idée clé' : 'Core takeaway'),
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            color: textSecondary,
+          ),
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          controller: _titleController,
+          style: TextStyle(
+            fontSize: 13.5,
+            color: textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+          decoration: InputDecoration(
+            hintText: isAr
+                ? 'مثال: التوقف ليس كسلاً...'
+                : (strings.isFrench
+                    ? 'ex. Faire une pause est un choix conscient...'
+                    : 'e.g., Pausing is intentional...'),
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        // Detail Notes Field
+        Text(
+          isAr
+              ? 'ملاحظة أو سياق إضافي (اختياري)'
+              : (strings.isFrench
+                  ? 'Réflexion personnelle (optionnel)'
+                  : 'Personal reflection (optional)'),
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            color: textSecondary,
+          ),
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          controller: _notesController,
+          minLines: 2,
+          maxLines: 4,
+          style: TextStyle(fontSize: 13.5, color: textPrimary),
+          decoration: InputDecoration(
+            hintText: isAr
+                ? 'كيف غيّرت هذه الفكرة شعورك بالراحة؟'
+                : (strings.isFrench
+                    ? 'En quoi ce recadrage vous apaise-t-il aujourd’hui ?'
+                    : 'How does this shift support your ease today?'),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(tokens.inputRadius),
+              borderSide: BorderSide(color: border),
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+
+        // Save Button
+        MindButton(
+          text: isAr
+              ? 'حفظ في الاكتشافات الشخصية'
+              : (strings.isFrench
+                  ? 'Enregistrer la découverte'
+                  : 'Save Personal Discovery'),
+          isFullWidth: true,
+          onPressed: _save,
+        ),
+      ],
     );
   }
 }

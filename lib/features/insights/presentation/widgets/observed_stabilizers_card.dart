@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/localization/app_strings.dart';
@@ -41,7 +42,7 @@ class _ObservedStabilizersCardState extends State<ObservedStabilizersCard> {
           Row(
             children: [
               Icon(
-                Icons.spa_outlined,
+                CupertinoIcons.sparkles,
                 size: 18,
                 color: tokens.ink,
               ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -133,11 +133,11 @@ class _ReframeDrillCardState extends ConsumerState<ReframeDrillCard> {
   static IconData _iconFor(LabelType type) {
     switch (type) {
       case LabelType.fact:
-        return Icons.check_circle_outline_rounded;
+        return CupertinoIcons.check_mark_circled;
       case LabelType.assumption:
-        return Icons.help_outline_rounded;
+        return CupertinoIcons.question_circle;
       case LabelType.interpretation:
-        return Icons.auto_stories_outlined;
+        return CupertinoIcons.book;
     }
   }
 
@@ -271,8 +271,8 @@ class _ReframeDrillCardState extends ConsumerState<ReframeDrillCard> {
                     padding: const EdgeInsets.only(top: 2),
                     child: Icon(
                       isCorrectChoice
-                          ? Icons.check_circle_rounded
-                          : Icons.info_outline_rounded,
+                          ? CupertinoIcons.check_mark_circled_solid
+                          : CupertinoIcons.info,
                       size: 18,
                       color: isCorrectChoice
                           ? tokens.ink
@@ -339,7 +339,9 @@ class _ReframeDrillCardState extends ConsumerState<ReframeDrillCard> {
                         ),
                         const SizedBox(width: 6),
                         Icon(
-                          Icons.arrow_forward_rounded,
+                          Directionality.of(context) == TextDirection.rtl
+                              ? CupertinoIcons.arrow_left
+                              : CupertinoIcons.arrow_right,
                           size: 16,
                           color: tokens.ink,
                         ),

@@ -100,10 +100,18 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Seed two traces (a non-today trace in current month + today)
+        // Seed two traces (yesterday — stepping back a month on day 1 — + today)
         final now = DateTime.now();
-        final altDay = now.day > 1 ? now.day - 1 : 2;
-        final pastDate = DateTime(now.year, now.month, altDay, 14, 0);
+        final yesterday = DateTime(now.year, now.month, now.day)
+            .subtract(const Duration(days: 1));
+        final altDay = yesterday.day;
+        final pastDate = DateTime(
+          yesterday.year,
+          yesterday.month,
+          altDay,
+          14,
+          0,
+        );
         final todayDate = DateTime(now.year, now.month, now.day, 10, 0);
 
         final pastTrace = MindTraceModel(
@@ -138,6 +146,14 @@ void main() {
 
         expect(find.text('Quiet morning walk.'), findsOneWidget);
 
+        const en = AppStrings('en');
+        if (pastDate.month != now.month) {
+          final prevBtn = find.byTooltip(en.previousMonthTooltip);
+          await tester.ensureVisible(prevBtn);
+          await tester.tap(prevBtn);
+          await tester.pumpAndSettle();
+        }
+
         // Tap past calendar day to inspect past entry
         final calDayFinder = find.descendant(
           of: find.byType(TrackMonthCalendar),
@@ -156,7 +172,6 @@ void main() {
         await tester.tap(find.text('Long afternoon debugging.'));
         await tester.pumpAndSettle();
 
-        const en = AppStrings('en');
         expect(find.byType(TrackEntryDetailSheet), findsOneWidget);
         expect(find.text(en.exploreWithAiGuideBtn), findsOneWidget);
         expect(find.text(en.editEntryBtn), findsOneWidget);
@@ -208,6 +223,12 @@ void main() {
         await tester.pumpAndSettle();
 
         // Switch to today on calendar and Explore with AI Guide
+        if (pastDate.month != now.month) {
+          final nextBtn = find.byTooltip(en.nextMonthTooltip);
+          await tester.ensureVisible(nextBtn);
+          await tester.tap(nextBtn);
+          await tester.pumpAndSettle();
+        }
         final todayCalFinder = find.descendant(
           of: find.byType(TrackMonthCalendar),
           matching: find.text('${now.day}'),
