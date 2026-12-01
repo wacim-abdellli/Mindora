@@ -35,51 +35,50 @@ class MindChip extends StatelessWidget {
         onTap();
       },
       borderRadius: BorderRadius.circular(tokens.chipRadius),
+      selected: selected,
       semanticLabel: label,
-      child: Semantics(
-        selected: selected,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          child: AnimatedContainer(
-            duration: reduceMotion
-                ? Duration.zero
-                : const Duration(milliseconds: 160),
-            curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              color: selected ? selectedBg : tokens.surface,
-              borderRadius: BorderRadius.circular(tokens.chipRadius),
-              border: Border.all(
-                color: selected ? accent : tokens.line,
-                width: 1.5,
-              ),
+      excludeChildSemantics: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        child: AnimatedContainer(
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 160),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? selectedBg : tokens.surface,
+            borderRadius: BorderRadius.circular(tokens.chipRadius),
+            border: Border.all(
+              color: selected ? accent : tokens.line,
+              width: 1.5,
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (selected) ...[
-                  Icon(Icons.check_rounded, size: 16, color: tokens.ink),
-                  const SizedBox(width: 6),
-                ] else if (leadingIcon != null) ...[
-                  Icon(leadingIcon, size: 16, color: tokens.ink2),
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: LabTheme.fontFamily,
-                      fontFamilyFallback: LabTheme.fontFallback,
-                      fontSize: 14,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                      color: tokens.ink,
-                    ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (selected) ...[
+                Icon(Icons.check_rounded, size: 16, color: tokens.ink),
+                const SizedBox(width: 6),
+              ] else if (leadingIcon != null) ...[
+                Icon(leadingIcon, size: 16, color: tokens.ink2),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: LabTheme.fontFamily,
+                    fontFamilyFallback: LabTheme.fontFallback,
+                    fontSize: 14,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    color: tokens.ink,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

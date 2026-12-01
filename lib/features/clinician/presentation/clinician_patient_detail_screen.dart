@@ -427,6 +427,10 @@ class _ClinicianPatientDetailScreenState
                       children: [
                         Text(
                           record.displayName,
+                          textDirection: RegExp(r'[\u0600-\u06FF]')
+                                  .hasMatch(record.displayName)
+                              ? TextDirection.rtl
+                              : TextDirection.ltr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -616,7 +620,9 @@ class _ClinicianPatientDetailScreenState
       }
       if (norm != null) {
         chartValues.add(norm);
-        chartPointColors.add(trackMoodOptionFor(t.overallMood).color);
+        chartPointColors.add(
+          tokens.readableAccent(trackMoodOptionFor(t.overallMood).color),
+        );
         chartLabels.add('${_formatDate(t.date)} · $lbl');
       }
     }
@@ -1576,6 +1582,7 @@ class _ClinicianPatientDetailScreenState
           MindPressable(
             key: const ValueKey<String>('dossier-history-accordion'),
             semanticLabel: strings.clinicalHistoryAndDetailsTitle,
+            expanded: _historyExpanded,
             onPressed: () =>
                 setState(() => _historyExpanded = !_historyExpanded),
             borderRadius: BorderRadius.circular(10),
@@ -1802,6 +1809,7 @@ class _ClinicianPatientDetailScreenState
         children: [
           MindPressable(
             semanticLabel: strings.patientSelfReportedProfileTitle,
+            expanded: _selfProfileExpanded,
             onPressed: () =>
                 setState(() => _selfProfileExpanded = !_selfProfileExpanded),
             borderRadius: BorderRadius.circular(10),
@@ -1907,6 +1915,7 @@ class _ClinicianPatientDetailScreenState
         children: [
           MindPressable(
             semanticLabel: strings.consentScopeBannerTitle,
+            expanded: _consentExpanded,
             onPressed: () =>
                 setState(() => _consentExpanded = !_consentExpanded),
             borderRadius: BorderRadius.circular(10),
@@ -2274,21 +2283,31 @@ class _ClinicianPatientDetailScreenState
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(
-                            '${trackMoodLabel(t.overallMood, strings)} · ${t.moodIntensity}/10',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: tokens.ink,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          '${strings.formatHumanDate(t.date)} · ${t.formattedTime} (${_dayBucketLabel(t.timeBucket, strings)})',
-                          style: TextStyle(
-                            fontSize: 12.0,
-                            color: tokens.ink3,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 2,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                '${trackMoodLabel(t.overallMood, strings)} · ${t.moodIntensity}/10',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: tokens.ink,
+                                ),
+                              ),
+                              Text(
+                                '${strings.formatHumanDate(t.date)} · ${t.formattedTime} (${_dayBucketLabel(t.timeBucket, strings)})',
+                                style: TextStyle(
+                                  fontSize: 12.0,
+                                  color: tokens.ink3,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],

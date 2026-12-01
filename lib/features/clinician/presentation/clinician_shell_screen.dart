@@ -695,67 +695,62 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
     final isSelected = _tabIndex == index;
     final duration = reduceMotion ? Duration.zero : MindMotion.fast;
     return Expanded(
-      child: Semantics(
-        button: true,
+      child: MindPressable(
         selected: isSelected,
-        label: label,
-        child: MergeSemantics(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              setState(() => _tabIndex = index);
-            },
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 54),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedContainer(
-                      duration: duration,
-                      curve: MindMotion.iosCurve,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? tokens.navCapsuleFill
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: AnimatedScale(
-                        scale: isSelected && !reduceMotion ? 1.05 : 1.0,
-                        duration: duration,
-                        curve: MindMotion.iosCurve,
-                        child: Icon(
-                          isSelected ? activeIcon : icon,
-                          size: 21,
-                          color: isSelected ? tokens.ink : tokens.ink3,
-                        ),
-                      ),
+        semanticLabel: label,
+        excludeChildSemantics: true,
+        borderRadius: BorderRadius.circular(14),
+        onPressed: () {
+          HapticFeedback.selectionClick();
+          setState(() => _tabIndex = index);
+        },
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 54),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: duration,
+                  curve: MindMotion.iosCurve,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? tokens.navCapsuleFill
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: AnimatedScale(
+                    scale: isSelected && !reduceMotion ? 1.05 : 1.0,
+                    duration: duration,
+                    curve: MindMotion.iosCurve,
+                    child: Icon(
+                      isSelected ? activeIcon : icon,
+                      size: 21,
+                      color: isSelected ? tokens.ink : tokens.ink3,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: LabTheme.fontFamily,
-                        fontFamilyFallback: LabTheme.fontFallback,
-                        fontSize: 12.0,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? tokens.ink : tokens.ink3,
-                        letterSpacing: strings.isArabic ? 0 : -0.1,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: LabTheme.fontFamily,
+                    fontFamilyFallback: LabTheme.fontFallback,
+                    fontSize: 12.0,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected ? tokens.ink : tokens.ink3,
+                    letterSpacing: strings.isArabic ? 0 : -0.1,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -1347,7 +1342,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                 ),
               const SizedBox(width: 6),
               Icon(
-                CupertinoIcons.chevron_forward,
+                CupertinoIcons.forward,
                 size: 15,
                 color: tokens.ink3,
               ),
@@ -1697,7 +1692,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                       ),
                     ),
                     Icon(
-                      CupertinoIcons.chevron_forward,
+                      CupertinoIcons.forward,
                       size: 15,
                       color: tokens.ink3,
                     ),
@@ -1752,7 +1747,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                           ),
                         ),
                         Icon(
-                          CupertinoIcons.chevron_forward,
+                          CupertinoIcons.forward,
                           size: 15,
                           color: tokens.ink3,
                         ),
@@ -1866,7 +1861,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                       ),
                     ),
                     Icon(
-                      CupertinoIcons.chevron_forward,
+                      CupertinoIcons.forward,
                       size: 15,
                       color: tokens.ink3,
                     ),
@@ -2380,7 +2375,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               ),
             ),
             Icon(
-              CupertinoIcons.chevron_forward,
+              CupertinoIcons.forward,
               size: 15,
               color: enabled ? tokens.ink3 : tokens.lineStrong,
             ),

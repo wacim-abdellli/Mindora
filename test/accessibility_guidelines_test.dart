@@ -1,4 +1,6 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -9,10 +11,13 @@ import 'package:mind_forensics/core/widgets/fingerprint_thread_signature.dart';
 import 'package:mind_forensics/core/widgets/mind_button.dart';
 import 'package:mind_forensics/core/widgets/mind_segmented.dart';
 import 'package:mind_forensics/core/widgets/organic_mood_orb.dart';
+import 'package:mind_forensics/features/auth/presentation/auth_screen.dart';
 import 'package:mind_forensics/features/clinician/presentation/clinician_patient_detail_screen.dart';
 import 'package:mind_forensics/features/home/presentation/home_screen.dart';
 import 'package:mind_forensics/features/investigation/presentation/widgets/vagal_breathing_visualizer.dart';
+import 'package:mind_forensics/features/mind_trace/domain/mind_trace_model.dart';
 import 'package:mind_forensics/features/support/presentation/contextual_support_sheet.dart';
+import 'package:mind_forensics/features/track/presentation/widgets/track_month_calendar.dart';
 import 'package:mind_forensics/features/track/presentation/widgets/track_mood_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -233,6 +238,94 @@ void main() {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      } finally {
+        handle.dispose();
+      }
+    });
+
+    testWidgets('TrackMonthCalendar dark max-intensity days & Arabic chevrons meet WCAG AA contrast and RTL mirroring',
+        (tester) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final handle = tester.ensureSemantics();
+      try {
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        final traces = [
+          MindTraceModel(
+            id: 'cal_good',
+            date: today,
+            overallMood: 'good',
+            selectedEmotions: const ['good'],
+            moodIntensity: 10,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ];
+
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: const [Locale('en'), Locale('fr'), Locale('ar')],
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            theme: buildMindTheme(Brightness.dark, isArabic: true),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: TrackMonthCalendar(
+                  month: DateTime(today.year, today.month, 1),
+                  traces: traces,
+                  selectedDateKey: traces.first.dateKey,
+                  strings: const AppStrings('ar'),
+                  onPreviousMonth: () {},
+                  onNextMonth: () {},
+                  canGoNextMonth: true,
+                  onSelectDateKey: (_) {},
+                  onInspectTrace: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        expect(CupertinoIcons.back.matchTextDirection, isTrue);
+        expect(CupertinoIcons.forward.matchTextDirection, isTrue);
+      } finally {
+        handle.dispose();
+      }
+    });
+
+    testWidgets('AuthScreen Daylight mode meets labeled targets & text contrast',
+        (tester) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final handle = tester.ensureSemantics();
+      try {
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: buildMindTheme(Brightness.light),
+              home: const AuthScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
       } finally {
         handle.dispose();
       }

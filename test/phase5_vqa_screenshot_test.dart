@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -66,6 +67,33 @@ void main() {
             .then((b) => ByteData.sublistView(Uint8List.fromList(b))),
       );
       await iconLoader.load();
+    }
+
+    final pkgCfgFile = File('.dart_tool/package_config.json');
+    if (pkgCfgFile.existsSync()) {
+      final pkgCfg =
+          jsonDecode(await pkgCfgFile.readAsString()) as Map<String, dynamic>;
+      final packages = (pkgCfg['packages'] as List<dynamic>?) ?? const [];
+      for (final item in packages.whereType<Map<String, dynamic>>()) {
+        if (item['name'] == 'cupertino_icons') {
+          final rawRoot = item['rootUri'] as String;
+          final rootUri = Uri.parse(rawRoot.endsWith('/') ? rawRoot : '$rawRoot/');
+          final resolvedRoot = pkgCfgFile.parent.uri.resolveUri(rootUri);
+          final cupertinoFile =
+              File.fromUri(resolvedRoot.resolve('assets/CupertinoIcons.ttf'));
+          if (cupertinoFile.existsSync()) {
+            final cupLoader =
+                FontLoader('packages/cupertino_icons/CupertinoIcons');
+            cupLoader.addFont(
+              cupertinoFile
+                  .readAsBytes()
+                  .then((b) => ByteData.sublistView(Uint8List.fromList(b))),
+            );
+            await cupLoader.load();
+          }
+          break;
+        }
+      }
     }
   });
 

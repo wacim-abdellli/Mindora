@@ -43,7 +43,7 @@ class HomeActiveCaseCard extends StatelessWidget {
               ),
               const Spacer(),
               Icon(
-                CupertinoIcons.chevron_forward,
+                CupertinoIcons.forward,
                 size: 14,
                 color: tokens.ink2,
               ),

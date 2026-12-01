@@ -306,14 +306,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Previous month button keeps canonical chevron_back (auto-mirrored once by Flutter)
+      // Previous/next month buttons use CupertinoIcons.back / forward (matchTextDirection: true in Flutter SDK)
       final prevBtn = tester.widget<IconButton>(
         find.ancestor(
           of: find.byTooltip(const AppStrings('ar').previousMonthTooltip),
           matching: find.byType(IconButton),
         ),
       );
-      expect((prevBtn.icon as Icon).icon, CupertinoIcons.chevron_back);
+      final prevIcon = (prevBtn.icon as Icon).icon!;
+      expect(prevIcon, CupertinoIcons.back);
+      expect(prevIcon.matchTextDirection, isTrue);
 
       final nextBtn = tester.widget<IconButton>(
         find.ancestor(
@@ -321,7 +323,9 @@ void main() {
           matching: find.byType(IconButton),
         ),
       );
-      expect((nextBtn.icon as Icon).icon, CupertinoIcons.chevron_forward);
+      final nextIcon = (nextBtn.icon as Icon).icon!;
+      expect(nextIcon, CupertinoIcons.forward);
+      expect(nextIcon.matchTextDirection, isTrue);
 
       // HomeWeeklyRhythmCard chronological 7-day strip uses explicit LTR plot direction
       final rhythmRow = find.descendant(
@@ -332,7 +336,7 @@ void main() {
       );
       expect(rhythmRow, findsOneWidget);
 
-      // ContextualSupportSheet in Arabic uses canonical arrow_forward_ios_rounded (auto-mirrored once)
+      // ContextualSupportSheet in Arabic uses matchTextDirection-true forward icon
       await tester.pumpWidget(
         ProviderScope(
           overrides: [initialLocaleProvider.overrideWithValue(const Locale('ar'))],
@@ -351,8 +355,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(CupertinoIcons.chevron_forward), findsOneWidget);
-      expect(find.byIcon(CupertinoIcons.chevron_back), findsNothing);
+      expect(find.byIcon(CupertinoIcons.forward), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.chevron_forward), findsNothing);
     });
 
     testWidgets('ClinicWelcomeScreen and LockOverlay both expose working language switchers', (tester) async {

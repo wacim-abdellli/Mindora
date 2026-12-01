@@ -180,6 +180,7 @@ class MindButton extends StatelessWidget {
         onPressed: enabled ? onPressed : null,
         enabled: enabled,
         semanticLabel: semantic,
+        excludeChildSemantics: true,
         borderRadius: BorderRadius.circular(tokens.buttonRadius),
         child: Container(
           padding: buttonPadding,

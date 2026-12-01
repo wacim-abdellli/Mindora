@@ -12,6 +12,7 @@ import '../theme/lab_theme.dart';
 import '../theme/mind_motion.dart';
 import '../theme/mind_tokens.dart';
 import '../../core/widgets/mind_page_container.dart';
+import '../../core/widgets/mind_pressable.dart';
 
 /// Native iOS-style frosted translucent 5-tab bar (`Today`, `My days`, `Talk`,
 /// `Patterns`, `Me`) built for high legibility (`>= 54dp` hit height,
@@ -228,71 +229,66 @@ class ScaffoldWithNavBar extends ConsumerWidget {
     final duration = reduceMotion ? Duration.zero : MindMotion.fast;
 
     return Expanded(
-      child: Semantics(
-        button: true,
+      child: MindPressable(
         selected: isSelected,
-        label: label,
-        child: MergeSemantics(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => _onTap(index),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: minHeight),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedContainer(
-                      duration: duration,
-                      curve: MindMotion.iosCurve,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? tokens.navCapsuleFill
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: AnimatedScale(
-                        scale: isSelected && !reduceMotion ? 1.05 : 1.0,
-                        duration: duration,
-                        curve: MindMotion.iosCurve,
-                        child: Icon(
-                          isSelected ? activeIcon : icon,
-                          size: 22,
-                          color: isSelected ? tokens.primary : tokens.ink2,
-                        ),
-                      ),
+        semanticLabel: label,
+        excludeChildSemantics: true,
+        borderRadius: BorderRadius.circular(14),
+        onPressed: () => _onTap(index),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minHeight),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: duration,
+                  curve: MindMotion.iosCurve,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? tokens.navCapsuleFill
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: AnimatedScale(
+                    scale: isSelected && !reduceMotion ? 1.05 : 1.0,
+                    duration: duration,
+                    curve: MindMotion.iosCurve,
+                    child: Icon(
+                      isSelected ? activeIcon : icon,
+                      size: 22,
+                      color: isSelected ? tokens.primary : tokens.ink2,
                     ),
-                    const SizedBox(height: 2),
-                    AnimatedDefaultTextStyle(
-                      duration: duration,
-                      curve: MindMotion.iosCurve,
-                      style: TextStyle(
-                        fontFamily: LabTheme.fontFamily,
-                        fontFamilyFallback: LabTheme.fontFallback,
-                        fontSize: 12.0,
-                        height: 1.15,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? tokens.primary : tokens.ink2,
-                      ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          softWrap: false,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                const SizedBox(height: 2),
+                AnimatedDefaultTextStyle(
+                  duration: duration,
+                  curve: MindMotion.iosCurve,
+                  style: TextStyle(
+                    fontFamily: LabTheme.fontFamily,
+                    fontFamilyFallback: LabTheme.fontFallback,
+                    fontSize: 12.0,
+                    height: 1.15,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected ? tokens.primary : tokens.ink2,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      softWrap: false,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

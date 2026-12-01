@@ -1,11 +1,10 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_pill.dart';
 import '../../../../core/widgets/mind_toast.dart';
 import '../../../journey/controllers/journey_controller.dart';
 
@@ -167,31 +166,15 @@ class _RoutineAnchorCardState extends ConsumerState<RoutineAnchorCard> {
                   ? a.titleAr
                   : (isFr ? a.titleFr : a.titleEn);
 
-              return ChoiceChip(
-                label: Text(pillTitle),
-                selected: isSelected,
-                onSelected: (_) {
-                  HapticFeedback.selectionClick();
+              return MindPill(
+                label: pillTitle,
+                isSelected: isSelected,
+                onTap: () {
                   setState(() {
                     _selectedAnchorIndex = idx;
                     _isAdopted = false;
                   });
                 },
-                labelStyle: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? tokens.bg : textSecondary,
-                ),
-                backgroundColor: tokens.surface2,
-                selectedColor: tokens.ink,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6),
-                  side: BorderSide(
-                    color: isSelected ? tokens.ink : borderColor,
-                  ),
-                ),
-                showCheckmark: false,
-                visualDensity: VisualDensity.compact,
               );
             }),
           ),

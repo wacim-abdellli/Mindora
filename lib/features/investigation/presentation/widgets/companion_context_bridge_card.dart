@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -151,7 +152,7 @@ class CompanionContextBridgeCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Icon(
-                      Icons.arrow_forward_rounded,
+                      CupertinoIcons.forward,
                       size: 18,
                       color: tokens.ink,
                     ),
@@ -183,7 +184,7 @@ class CompanionContextBridgeCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.air_rounded, size: 16, color: tokens.ink),
+                      Icon(CupertinoIcons.wind, size: 16, color: tokens.ink),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
@@ -230,7 +231,7 @@ class CompanionContextBridgeCard extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(
-                      Icons.assignment_turned_in_outlined,
+                      CupertinoIcons.check_mark_circled,
                       size: 16,
                       color: tokens.m1,
                     ),
@@ -250,7 +251,7 @@ class CompanionContextBridgeCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Icon(
-                      Icons.arrow_forward_rounded,
+                      CupertinoIcons.forward,
                       size: 16,
                       color: tokens.ink2,
                     ),

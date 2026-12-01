@@ -264,7 +264,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final Color iconColor = isPaused
         ? tokens.safety
         : isSynced
-        ? tokens.m1
+        ? tokens.accentInk
         : tokens.ink2;
     final String label = isPaused
         ? strings.syncPausedQuietLabel
@@ -543,7 +543,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           ),
                         ),
                         Icon(
-                          CupertinoIcons.chevron_forward,
+                          CupertinoIcons.forward,
                           size: 16,
                           color: tokens.ink2,
                         ),

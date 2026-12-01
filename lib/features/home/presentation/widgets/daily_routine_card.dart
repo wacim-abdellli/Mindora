@@ -737,56 +737,54 @@ class _DailyRoutineCardState extends State<DailyRoutineCard> {
     final label = opt.localized(strings);
     final fg = selected ? tokens.onPrimary : tokens.ink;
 
-    return Semantics(
-      button: true,
+    return MindPressable(
+      key: ValueKey<String>(opt.widgetKey),
       selected: selected,
-      label: label,
-      child: MindPressable(
-        key: ValueKey<String>(opt.widgetKey),
-        onPressed: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          constraints: BoxConstraints(minHeight: minHeight),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: selected ? tokens.primary : tokens.surface2,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: selected ? tokens.primary : tokens.lineStrong,
-              width: selected ? 1.5 : 1.0,
+      semanticLabel: label,
+      excludeChildSemantics: true,
+      onPressed: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        constraints: BoxConstraints(minHeight: minHeight),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: selected ? tokens.primary : tokens.surface2,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? tokens.primary : tokens.lineStrong,
+            width: selected ? 1.5 : 1.0,
+          ),
+        ),
+        child: Row(
+          children: [
+            _MetricOptionLeading(
+              spec: spec,
+              opt: opt,
+              selected: selected,
+              tokens: tokens,
             ),
-          ),
-          child: Row(
-            children: [
-              _MetricOptionLeading(
-                spec: spec,
-                opt: opt,
-                selected: selected,
-                tokens: tokens,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: LabTheme.textStyle(
-                    fontSize: widget.largeTargets ? 17.0 : 15.5,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                    color: fg,
-                  ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: LabTheme.textStyle(
+                  fontSize: widget.largeTargets ? 17.0 : 15.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  color: fg,
                 ),
               ),
-              if (selected) ...[
-                const SizedBox(width: 8),
-                Icon(
-                  CupertinoIcons.check_mark_circled_solid,
-                  size: 18,
-                  color: tokens.onPrimary,
-                ),
-              ],
+            ),
+            if (selected) ...[
+              const SizedBox(width: 8),
+              Icon(
+                CupertinoIcons.check_mark_circled_solid,
+                size: 18,
+                color: tokens.onPrimary,
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );

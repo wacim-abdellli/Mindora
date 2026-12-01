@@ -58,7 +58,7 @@ class HomePostVisitFocusCard extends ConsumerWidget {
                 child: Icon(
                   CupertinoIcons.calendar_badge_plus,
                   size: 18,
-                  color: tokens.m1,
+                  color: tokens.accentInk,
                 ),
               ),
               const SizedBox(width: 10),
@@ -87,25 +87,21 @@ class HomePostVisitFocusCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              Semantics(
-                button: true,
-                label: strings.dismissFocusBtn,
-                child: IconButton(
-                  tooltip: strings.dismissFocusBtn,
-                  constraints: const BoxConstraints(
-                    minWidth: 48,
-                    minHeight: 48,
-                  ),
-                  icon: Icon(
-                    CupertinoIcons.xmark,
-                    size: 16,
-                    color: tokens.ink2,
-                  ),
-                  onPressed: () {
-                    HapticFeedback.lightImpact();
-                    onDismiss();
-                  },
+              IconButton(
+                tooltip: strings.dismissFocusBtn,
+                constraints: const BoxConstraints(
+                  minWidth: 48,
+                  minHeight: 48,
                 ),
+                icon: Icon(
+                  CupertinoIcons.xmark,
+                  size: 16,
+                  color: tokens.ink2,
+                ),
+                onPressed: () {
+                  HapticFeedback.lightImpact();
+                  onDismiss();
+                },
               ),
             ],
           ),
@@ -119,53 +115,53 @@ class HomePostVisitFocusCard extends ConsumerWidget {
           if (plan.focusItems.isNotEmpty) ...[
             const SizedBox(height: 10),
             ...plan.focusItems.map(
-              (item) => Semantics(
-                button: true,
+              (item) => MindPressable(
                 checked: item.isCompleted,
-                label: item.title,
-                child: MindPressable(
-                  onPressed: () {
-                    HapticFeedback.selectionClick();
-                    onToggleItem(item.id);
-                  },
-                  borderRadius: BorderRadius.circular(tokens.chipRadius),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 8,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            item.isCompleted
-                                ? CupertinoIcons.check_mark_circled_solid
-                                : CupertinoIcons.circle,
-                            size: 20,
-                            color: item.isCompleted ? tokens.m1 : tokens.ink2,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              item.title,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: item.isCompleted
-                                    ? FontWeight.w500
-                                    : FontWeight.w600,
-                                color: item.isCompleted
-                                    ? tokens.ink2
-                                    : tokens.ink,
-                                decoration: item.isCompleted
-                                    ? TextDecoration.lineThrough
-                                    : null,
-                                height: 1.35,
-                              ),
+                semanticLabel: item.title,
+                excludeChildSemantics: true,
+                onPressed: () {
+                  HapticFeedback.selectionClick();
+                  onToggleItem(item.id);
+                },
+                borderRadius: BorderRadius.circular(tokens.chipRadius),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          item.isCompleted
+                              ? CupertinoIcons.check_mark_circled_solid
+                              : CupertinoIcons.circle,
+                          size: 20,
+                          color: item.isCompleted
+                              ? tokens.accentInk
+                              : tokens.ink2,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            item.title,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: item.isCompleted
+                                  ? FontWeight.w500
+                                  : FontWeight.w600,
+                              color: item.isCompleted
+                                  ? tokens.ink2
+                                  : tokens.ink,
+                              decoration: item.isCompleted
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                              height: 1.35,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

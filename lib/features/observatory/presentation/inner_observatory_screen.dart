@@ -218,7 +218,7 @@ class _InnerObservatoryScreenState extends ConsumerState<InnerObservatoryScreen>
               ),
             ),
             Icon(
-              CupertinoIcons.chevron_forward,
+              CupertinoIcons.forward,
               size: 16,
               color: tokens.ink3,
             ),

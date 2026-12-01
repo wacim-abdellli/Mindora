@@ -442,7 +442,7 @@ class TrackEntryDetailSheet extends ConsumerWidget {
                                 ? CupertinoIcons.shield_lefthalf_fill
                                 : CupertinoIcons.device_phone_portrait),
                       size: 20,
-                      color: liveTrace.isPrivate ? tokens.ink : tokens.m1,
+                      color: liveTrace.isPrivate ? tokens.ink : tokens.accentInk,
                     ),
                     const SizedBox(width: 12),
                     Expanded(

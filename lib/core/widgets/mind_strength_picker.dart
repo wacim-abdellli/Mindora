@@ -62,17 +62,16 @@ class MindStrengthPicker extends StatelessWidget {
       final fg = selected ? tokens.onPrimary : tokens.ink;
       final borderColor = selected ? tokens.primary : tokens.lineStrong;
 
-      return Semantics(
-        button: true,
+      return MindPressable(
+        key: ValueKey<String>(opt.key),
         selected: selected,
-        label: opt.label,
-        child: MindPressable(
-          key: ValueKey<String>(opt.key),
-          onPressed: () {
-            HapticFeedback.selectionClick();
-            onSelected(opt.value);
-          },
-          borderRadius: BorderRadius.circular(tokens.buttonRadius),
+        semanticLabel: opt.label,
+        excludeChildSemantics: true,
+        onPressed: () {
+          HapticFeedback.selectionClick();
+          onSelected(opt.value);
+        },
+        borderRadius: BorderRadius.circular(tokens.buttonRadius),
           child: AnimatedContainer(
             duration: reduceMotion
                 ? Duration.zero
@@ -105,8 +104,7 @@ class MindStrengthPicker extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      );
+        );
     }
 
     return LayoutBuilder(

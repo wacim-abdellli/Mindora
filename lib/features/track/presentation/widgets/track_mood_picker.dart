@@ -1,6 +1,8 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../../app/localization/app_strings.dart';
+import '../../../../app/theme/lab_theme.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/mind_card.dart';
 import '../../../../core/widgets/mind_intensity_picker.dart';
@@ -33,7 +35,7 @@ class TrackMoodPicker extends StatelessWidget {
       builder: (context, constraints) {
         const spacing = 10.0;
         final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-        final singleCol = constraints.maxWidth < 300 && textScale > 1.15;
+        final singleCol = constraints.maxWidth < 300 || textScale > 1.35;
         final colWidth = singleCol
             ? constraints.maxWidth
             : ((constraints.maxWidth - spacing) / 2).clamp(112.0, 360.0);
@@ -49,99 +51,98 @@ class TrackMoodPicker extends StatelessWidget {
 
             return SizedBox(
               width: colWidth,
-              child: Semantics(
-                button: true,
+              child: MindPressable(
                 selected: isSelected,
-                label: label,
-                child: MindPressable(
-                  borderRadius: BorderRadius.circular(tileRadius),
-                  onPressed: () => onSelect(option.key),
-                  child: AnimatedContainer(
-                    duration: reduceMotion
-                        ? Duration.zero
-                        : const Duration(milliseconds: 160),
-                    curve: Curves.easeOutCubic,
-                    constraints: const BoxConstraints(minHeight: 56),
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      12,
-                      10,
-                      12,
-                      10,
+                semanticLabel: label,
+                excludeChildSemantics: true,
+                borderRadius: BorderRadius.circular(tileRadius),
+                onPressed: () => onSelect(option.key),
+                child: AnimatedContainer(
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 160),
+                  curve: Curves.easeOutCubic,
+                  constraints: const BoxConstraints(minHeight: 56),
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    12,
+                    10,
+                    12,
+                    10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected ? moodSoft : tokens.surface,
+                    borderRadius: BorderRadius.circular(tileRadius),
+                    border: Border.all(
+                      color: isSelected ? moodColor : tokens.line,
+                      width: isSelected ? 1.5 : MindTokens.hairline,
                     ),
-                    decoration: BoxDecoration(
-                      color: isSelected ? moodSoft : tokens.surface,
-                      borderRadius: BorderRadius.circular(tileRadius),
-                      border: Border.all(
-                        color: isSelected ? moodColor : tokens.line,
-                        width: isSelected ? 1.5 : MindTokens.hairline,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 34,
-                          height: 34,
-                          decoration: BoxDecoration(
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? tokens.selectedTintFor(moodColor)
+                              : tokens.surface2,
+                          shape: BoxShape.circle,
+                          border: Border.all(
                             color: isSelected
-                                ? tokens.selectedTintFor(moodColor)
-                                : tokens.surface2,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isSelected
-                                  ? moodColor.withValues(alpha: 0.35)
-                                  : tokens.line,
-                            ),
-                          ),
-                          alignment: Alignment.center,
-                          child: MoodEmblem(
-                            moodKey: option.key,
-                            size: 18,
-                            color: moodColor,
+                                ? moodColor.withValues(alpha: 0.35)
+                                : tokens.line,
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Align(
+                        alignment: Alignment.center,
+                        child: MoodEmblem(
+                          moodKey: option.key,
+                          size: 18,
+                          color: tokens.readableAccent(moodColor),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
                             alignment: AlignmentDirectional.centerStart,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Text(
-                                label,
-                                maxLines: 1,
-                                softWrap: false,
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: 13.5,
-                                  height: 1.2,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: tokens.ink,
-                                ),
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              softWrap: false,
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                fontFamilyFallback: LabTheme.fontFallback,
+                                fontSize: 13.5,
+                                height: 1.2,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: tokens.ink,
                               ),
                             ),
                           ),
                         ),
-                        if (isSelected) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            width: 18,
-                            height: 18,
-                            decoration: BoxDecoration(
-                              color: moodColor,
-                              shape: BoxShape.circle,
-                            ),
-                            alignment: Alignment.center,
-                            child: Icon(
-                              Icons.check_rounded,
-                              size: 12,
-                              color: tokens.onMood,
-                            ),
+                      ),
+                      if (isSelected) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          width: 18,
+                          height: 18,
+                          decoration: BoxDecoration(
+                            color: moodColor,
+                            shape: BoxShape.circle,
                           ),
-                        ],
+                          alignment: Alignment.center,
+                          child: Icon(
+                            CupertinoIcons.checkmark,
+                            size: 12,
+                            color: tokens.onMood,
+                          ),
+                        ),
                       ],
-                    ),
+                    ],
                   ),
                 ),
               ),

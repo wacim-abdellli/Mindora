@@ -575,7 +575,7 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 14),
             child: Icon(
-              CupertinoIcons.chevron_forward,
+              CupertinoIcons.forward,
               size: 16,
               color: tokens.ink2,
             ),

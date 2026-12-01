@@ -18,6 +18,9 @@ class MindPressable extends StatefulWidget {
     this.enabled = true,
     this.semanticLabel,
     this.selected,
+    this.checked,
+    this.expanded,
+    this.excludeChildSemantics = false,
     this.pressScale = 0.975,
     this.pressOpacity = 0.86,
     this.enableHaptic = true,
@@ -32,6 +35,9 @@ class MindPressable extends StatefulWidget {
   final bool enabled;
   final String? semanticLabel;
   final bool? selected;
+  final bool? checked;
+  final bool? expanded;
+  final bool excludeChildSemantics;
   final double pressScale;
   final double pressOpacity;
   final bool enableHaptic;
@@ -69,15 +75,33 @@ class _MindPressableState extends State<MindPressable> {
 
     Widget result = widget.child;
 
-    if (showHover || showFocus) {
+    if (showHover) {
       result = DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(
-          color: showHover ? tokens.surfaceHover : Colors.transparent,
+          color: tokens.surfaceHover,
           borderRadius: widget.borderRadius,
-          border: showFocus
-              ? Border.all(color: tokens.focusRing, width: 2.0)
-              : null,
+        ),
+        child: result,
+      );
+    }
+
+    if (showFocus) {
+      // Contrasting dual-ring halo (bg separator + focusRing) maintains >= 3.5:1
+      // WCAG 1.4.11 contrast over light, dark, primary, and safety fills.
+      result = DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: widget.borderRadius,
+          border: Border.all(color: tokens.bg, width: 1.5),
+        ),
+        child: result,
+      );
+      result = DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: widget.borderRadius,
+          border: Border.all(color: tokens.focusRing, width: 2.0),
         ),
         child: result,
       );
@@ -143,11 +167,19 @@ class _MindPressableState extends State<MindPressable> {
       child: result,
     );
 
-    if (interactive || widget.semanticLabel != null || widget.selected != null) {
+    if (interactive ||
+        widget.semanticLabel != null ||
+        widget.selected != null ||
+        widget.checked != null ||
+        widget.expanded != null) {
       return Semantics(
+        container: true,
         button: interactive,
         enabled: interactive,
         selected: widget.selected,
+        checked: widget.checked,
+        expanded: widget.expanded,
+        excludeSemantics: widget.excludeChildSemantics,
         label: widget.semanticLabel,
         child: result,
       );

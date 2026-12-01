@@ -55,7 +55,17 @@ class SmoothSplineChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final effectiveLine = lineColor ?? tokens.m1;
+    final textScale = MediaQuery.textScalerOf(context).clamp(
+      minScaleFactor: 1.0,
+      maxScaleFactor: 2.0,
+    );
+    final rawLine = lineColor ?? tokens.m1;
+    final effectiveLine = lineColor != null
+        ? tokens.readableAccent(rawLine)
+        : (tokens.isDark ? tokens.m1 : tokens.accentInk);
+    final accessiblePoints = pointColors
+        ?.map(tokens.readableAccent)
+        .toList(growable: false);
     final effectiveFill =
         fillColors ??
         [
@@ -80,7 +90,7 @@ class SmoothSplineChart extends StatelessWidget {
                 values: values,
                 lineColor: effectiveLine,
                 fillColors: effectiveFill,
-                pointColors: pointColors,
+                pointColors: accessiblePoints,
                 gridColor: tokens.line,
                 dotRingColor: tokens.surface,
                 tooltipBgColor: tokens.ink,
@@ -89,6 +99,7 @@ class SmoothSplineChart extends StatelessWidget {
                 activePointLabel: activePointLabel,
                 showDots: showDots,
                 textDirection: Directionality.of(context),
+                textScaler: textScale,
               ),
             ),
           );
@@ -97,23 +108,66 @@ class SmoothSplineChart extends StatelessWidget {
             return chart;
           }
 
+          final currentIdx = (activePointIndex ?? (values.length - 1)).clamp(
+            0,
+            values.length - 1,
+          );
+          final isRtl = Directionality.of(context) == TextDirection.rtl;
+          final currentValueLabel = '${currentIdx + 1} / ${values.length}';
           return Semantics(
+            container: true,
+            slider: true,
             label: activePointLabel ?? 'Mood trend curve',
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapDown: (details) =>
-                  _notifyIndex(_nearestIndex(details.localPosition.dx, width)),
-              onHorizontalDragStart: (details) =>
-                  _notifyIndex(_nearestIndex(details.localPosition.dx, width)),
-              onHorizontalDragUpdate: (details) =>
-                  _notifyIndex(_nearestIndex(details.localPosition.dx, width)),
-              child: chart,
+            value: currentValueLabel,
+            increasedValue: currentIdx < values.length - 1
+                ? '${currentIdx + 2} / ${values.length}'
+                : currentValueLabel,
+            decreasedValue: currentIdx > 0
+                ? '$currentIdx / ${values.length}'
+                : currentValueLabel,
+            onIncrease: currentIdx < values.length - 1
+                ? () => _notifyIndex(currentIdx + 1)
+                : null,
+            onDecrease:
+                currentIdx > 0 ? () => _notifyIndex(currentIdx - 1) : null,
+            child: FocusableActionDetector(
+              shortcuts: const <ShortcutActivator, Intent>{
+                SingleActivator(LogicalKeyboardKey.arrowRight):
+                    _StepChartIntent(1),
+                SingleActivator(LogicalKeyboardKey.arrowLeft):
+                    _StepChartIntent(-1),
+              },
+              actions: <Type, Action<Intent>>{
+                _StepChartIntent: CallbackAction<_StepChartIntent>(
+                  onInvoke: (intent) {
+                    final delta = isRtl ? -intent.delta : intent.delta;
+                    final next = (currentIdx + delta).clamp(0, values.length - 1);
+                    _notifyIndex(next);
+                    return null;
+                  },
+                ),
+              },
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (details) =>
+                    _notifyIndex(_nearestIndex(details.localPosition.dx, width)),
+                onHorizontalDragStart: (details) =>
+                    _notifyIndex(_nearestIndex(details.localPosition.dx, width)),
+                onHorizontalDragUpdate: (details) =>
+                    _notifyIndex(_nearestIndex(details.localPosition.dx, width)),
+                child: chart,
+              ),
             ),
           );
         },
       ),
     );
   }
+}
+
+class _StepChartIntent extends Intent {
+  const _StepChartIntent(this.delta);
+  final int delta;
 }
 
 class _SplinePainter extends CustomPainter {
@@ -130,6 +184,7 @@ class _SplinePainter extends CustomPainter {
     this.activePointIndex,
     this.activePointLabel,
     this.showDots = true,
+    this.textScaler = TextScaler.noScaling,
   });
 
   final List<double> values;
@@ -144,6 +199,7 @@ class _SplinePainter extends CustomPainter {
   final int? activePointIndex;
   final String? activePointLabel;
   final bool showDots;
+  final TextScaler textScaler;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -273,7 +329,8 @@ class _SplinePainter extends CustomPainter {
     Offset target,
     String label,
   ) {
-    final textPainter = TextPainter(
+    final textDirectionValue = textDirection;
+    final TextPainter textPainter = TextPainter(
       text: TextSpan(
         text: label,
         style: TextStyle(
@@ -285,11 +342,12 @@ class _SplinePainter extends CustomPainter {
           color: tooltipTextColor,
         ),
       ),
-      textDirection: textDirection,
+      textDirection: textDirectionValue,
+      textScaler: textScaler,
     )..layout();
 
     final tooltipW = textPainter.width + 20;
-    const tooltipH = 26.0;
+    final tooltipH = math.max(26.0, textPainter.height + 10.0);
     final maxX = math.max(4.0, size.width - tooltipW - 4.0);
     final tooltipX = (target.dx - tooltipW / 2).clamp(4.0, maxX);
     final tooltipY = (target.dy - 11.0 - tooltipH).clamp(

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../app/theme/mind_tokens.dart';
@@ -678,7 +679,7 @@ class MindQrCodeView extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(Icons.qr_code_2_outlined, size: 18, color: tokens.ink2),
+            Icon(CupertinoIcons.qrcode, size: 18, color: tokens.ink2),
             const SizedBox(width: 10),
             Expanded(
               child: Text(

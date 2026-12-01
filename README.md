@@ -8,9 +8,9 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.38+-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.10+-0175C2?style=flat-square&logo=dart&logoColor=white)](https://dart.dev)
-[![Tests](https://img.shields.io/badge/Tests-496%20Passing-34D399?style=flat-square)](test/)
-[![Analysis](https://img.shields.io/badge/Analysis-0%20Issues-000000?style=flat-square)](lib/)
-[![Design](https://img.shields.io/badge/Theme-Dawn%20Light%20%7C%20Vercel%20Dark-EDEDED?style=flat-square)]()
+[![Tests](https://img.shields.io/badge/Tests-679%20Passing-34D399?style=flat-square)](test/)
+[![Analysis](https://img.shields.io/badge/Analysis-0%20Issues-111114?style=flat-square)](lib/)
+[![Design](https://img.shields.io/badge/Theme-Warm%20Alabaster%20%7C%20Vercel%20Obsidian-111114?style=flat-square)]()
 [![Languages](https://img.shields.io/badge/Languages-EN%20%7C%20FR%20%7C%20AR%20(RTL)-3B82F6?style=flat-square)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-34D399.svg?style=flat-square)](LICENSE)
 
@@ -89,7 +89,7 @@ Built around a strict **Options-First, Low-Cognitive-Load** UX standard, Mindora
 
 ## Visual Quality Assurance Showcase
 
-All screenshots below are rendered in headless Flutter tests using bundled **Inter**, **Noto Sans Arabic**, and **MaterialIcons** font assets across mobile (`412x915`), tablet (`1180x820`), and narrow stress viewports (`320px` + `1.35x` / Comfort `+15%` Arabic RTL).
+All screenshots below are rendered in headless Flutter tests using bundled **Inter**, **Noto Sans Arabic**, **MaterialIcons**, and **CupertinoIcons** font assets across mobile (`412x915`), tablet (`1180x820`), and narrow stress viewports (`320px` + `1.35x` / Comfort `+15%` Arabic RTL).
 
 ### Phase 8 — Zero-Typing Clarity & Closed Relief Loop Showcase
 
@@ -129,19 +129,19 @@ All screenshots below are rendered in headless Flutter tests using bundled **Int
 
 ---
 
-## Design System: Dawn Light & Vercel Dark
+## Design System: Warm Alabaster Daylight & Vercel Obsidian Dark
 
-Mindora enforces strict token discipline via **`MindTokens`** (`lib/app/theme/mind_tokens.dart`) with zero raw hex colors in feature UI:
+Mindora enforces strict token discipline via **`MindTokens`** (`lib/app/theme/mind_tokens.dart`) with zero raw hex colors in feature UI and zero `#000000` surfaces:
 
-| Token | Light ("Dawn") | Dark ("Vercel") | Role |
+| Token | Light ("Warm Alabaster") | Dark ("Vercel Obsidian") | Role |
 |:---|:---|:---|:---|
-| `bg` | `#F5F6FA` | `#000000` | Ground canvas |
-| `surface` | `#FFFFFF` | `#0A0A0A` | Elevated cards & sheets |
-| `surface2` | `#ECEFF5` | `#111111` | Wells, input fields & tracks |
-| `line` | `rgba(23, 32, 51, 0.09)` | `rgba(255, 255, 255, 0.10)` | 1px hairline structural border |
-| `ink` | `#172033` | `#EDEDED` | Primary typography |
-| `ink2` | `#4A5873` | `#A1A1A1` | Secondary descriptive text |
-| `safety` | `#C0324E` | `#FF6166` | Crisis shield & emergency hotlines |
+| `bg` | `#FAF9F6` | `#09090B` | Ground canvas |
+| `surface` | `#FFFFFF` | `#111114` | Elevated cards & sheets |
+| `surface2` | `#F3F1EC` | `#18181C` | Wells, input fields & tracks |
+| `line` | `rgba(17, 17, 20, 0.09)` | `rgba(255, 255, 255, 0.09)` | 0.5px hairline structural border |
+| `ink` | `#111114` | `#FAFAFA` | Primary typography |
+| `ink2` | `#52525B` | `#A1A1AA` | Secondary descriptive text |
+| `safety` | `#BE123C` | `#FB7185` | Crisis shield & emergency hotlines |
 
 ---
 
@@ -154,12 +154,12 @@ lib/
 ├── app/
 │   ├── localization/                # Trilingual dictionary (EN, FR, Tunisian AR) & RTL controller
 │   ├── router/                      # GoRouter tabs & workspace-aware routes
-│   └── theme/                       # MindTokens, lab_colors.dart & Dawn/Vercel ThemeData builders
+│   └── theme/                       # MindTokens, lab_colors.dart & Daylight/Obsidian ThemeData builders
 ├── core/
 │   ├── notifications/               # Local daily gentle check-in scheduler
 │   ├── safety/                      # Offline crisis keywords regex engine & unblockable hotlines
 │   ├── security/                    # Biometric lock (local_auth), PBKDF2-SHA256 & AES-GCM cipher
-│   └── widgets/                     # MindCard, MindButton, MindQrCodeView, SmoothSplineChart, etc.
+│   └── widgets/                     # MindCard, MindButton, MindSheet, MindToast, MindQrCodeView, etc.
 └── features/
     ├── auth/                        # Local vault onboarding & anonymous mode
     ├── backup/                      # Password-encrypted offline export/restore
@@ -174,7 +174,7 @@ lib/
     ├── observatory/                 # Non-diagnostic symptom log & somatic clarity check-ins
     ├── onboarding/                  # Workspace-first welcome & consent setup
     ├── profile/                     # Personal baseline context & care goals
-    ├── settings/                    # Theme switch (Dawn/Vercel/System), language & security lock
+    ├── settings/                    # Theme switch (Daylight/Dark/Auto), language & security lock
     ├── support/                     # Options-first calming & grounding flows
     ├── tools/                       # Future Toolkit v2 placeholder
     └── track/                       # Somatic dial, context chips & intraday timeline
@@ -197,7 +197,7 @@ flutter pub get
 # 2. Static analysis (0 issues required)
 flutter analyze --no-pub
 
-# 3. Run full test suite (496 passing tests)
+# 3. Run full test suite (679 passing tests)
 flutter test
 
 # 4. Build debug APK with native share & QR camera plugins

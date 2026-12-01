@@ -445,6 +445,18 @@ class MindTokens extends ThemeExtension<MindTokens> {
   Color moodForegroundByKey(String? key) =>
       moodForeground(AppMood.fromKey(key));
 
+  /// Maps raw mood/chart fill colors to WCAG AA >= 4.5:1 foreground ink
+  /// in Daylight while preserving vivid accents on Obsidian Dark surfaces.
+  Color readableAccent(Color rawFill) {
+    if (isDark) return rawFill;
+    for (final mood in AppMood.values) {
+      if (moodColor(mood) == rawFill) {
+        return moodForeground(mood);
+      }
+    }
+    return accentInk;
+  }
+
   /// WCAG AA/AAA foreground text/icon color placed over [safety] fills.
   Color get onSafety => isDark ? darkOnSafety : lightOnSafety;
 

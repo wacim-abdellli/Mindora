@@ -17,7 +17,9 @@ import '../../domain/journal_memory_model.dart';
 /// - Allows the user to confirm, dismiss (reject), or delete any memory item.
 /// - Strictly 0 emojis in UI (Vercel Luxury Dark aesthetic).
 class JournalMemorySheet extends ConsumerWidget {
-  const JournalMemorySheet({super.key});
+  const JournalMemorySheet({super.key, this.showHeader = true});
+
+  final bool showHeader;
 
   static Future<void> show(BuildContext context) {
     final strings = AppStrings.of(context);
@@ -32,7 +34,7 @@ class JournalMemorySheet extends ConsumerWidget {
       showCloseButton: true,
       scrollable: false,
       padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
-      builder: (_) => const JournalMemorySheet(),
+      builder: (_) => const JournalMemorySheet(showHeader: false),
     );
   }
 
@@ -53,7 +55,18 @@ class JournalMemorySheet extends ConsumerWidget {
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.68,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (showHeader) ...[
+            Semantics(
+              header: true,
+              child: Text(
+                strings.memoryVaultTitle,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           const Divider(height: 1),
 
           // Informational Banner

@@ -88,30 +88,33 @@ class MindSegmented extends StatelessWidget {
                         onPressed: () => onChanged(i),
                         selected: clampedIndex == i,
                         semanticLabel: labels[i],
+                        excludeChildSemantics: true,
                         borderRadius: BorderRadius.circular(innerRadius),
                         child: Container(
                           constraints: const BoxConstraints(minHeight: 48),
                           padding: EdgeInsetsDirectional.symmetric(
-                            horizontal: labels.length >= 4 ? 4 : 10,
+                            horizontal: labels.length >= 4 ? 3 : 10,
                             vertical: 8,
                           ),
                           alignment: Alignment.center,
-                          child: Text(
-                            labels[i],
-                            textAlign: TextAlign.center,
-                            maxLines: labels.length >= 4 ? 1 : 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: LabTheme.fontFamily,
-                              fontFamilyFallback: LabTheme.fontFallback,
-                              fontSize: labels.length >= 4 ? 12.5 : 13.5,
-                              height: 1.2,
-                              fontWeight: clampedIndex == i
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: clampedIndex == i
-                                  ? tokens.ink
-                                  : tokens.ink2,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              labels[i],
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontFamily: LabTheme.fontFamily,
+                                fontFamilyFallback: LabTheme.fontFallback,
+                                fontSize: labels.length >= 4 ? 12.5 : 13.5,
+                                height: 1.2,
+                                fontWeight: clampedIndex == i
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: clampedIndex == i
+                                    ? tokens.ink
+                                    : tokens.ink2,
+                              ),
                             ),
                           ),
                         ),

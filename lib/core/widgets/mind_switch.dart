@@ -108,10 +108,8 @@ class _MindSwitchState extends State<MindSwitch> {
                                 : tokens.switchOffTrack),
                       borderRadius: BorderRadius.circular(tokens.chipRadius),
                       border: Border.all(
-                        color: widget.value
-                            ? tokens.accentInk
-                            : tokens.lineStrong,
-                        width: widget.value ? 1.0 : MindTokens.hairline,
+                        color: widget.value ? tokens.accentInk : tokens.ink3,
+                        width: widget.value ? 1.0 : 1.2,
                       ),
                     ),
                     child: AnimatedAlign(

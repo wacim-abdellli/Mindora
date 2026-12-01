@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_pill.dart';
 import '../../../../core/widgets/mind_toast.dart';
 import '../../../journey/controllers/journey_controller.dart';
 
@@ -198,45 +198,24 @@ class _MicroActionCardState extends ConsumerState<MicroActionCard> {
 
           // Action choices chips
           Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: 8,
+            runSpacing: 8,
             children: List.generate(_actions.length, (index) {
               final isSelected = index == _selectedActionIndex;
               final act = _actions[index];
               final label = isAr ? act.titleAr : (isFr ? act.titleFr : act.titleEn);
-              return ChoiceChip(
-                label: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? tokens.bg : textPrimary,
-                  ),
-                ),
-                selected: isSelected,
-                onSelected: (selected) {
-                  if (selected) {
-                    HapticFeedback.selectionClick();
-                    setState(() {
-                      _selectedActionIndex = index;
-                      _secondsLeft = 120;
-                      _isFinished = false;
-                      _timer?.cancel();
-                      _isTimerRunning = false;
-                    });
-                  }
+              return MindPill(
+                label: label,
+                isSelected: isSelected,
+                onTap: () {
+                  setState(() {
+                    _selectedActionIndex = index;
+                    _secondsLeft = 120;
+                    _isFinished = false;
+                    _timer?.cancel();
+                    _isTimerRunning = false;
+                  });
                 },
-                selectedColor: tokens.ink,
-                backgroundColor: tokens.surface2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(tokens.chipRadius),
-                  side: BorderSide(
-                    color: isSelected ? tokens.ink : borderColor,
-                    width: 1,
-                  ),
-                ),
-                showCheckmark: false,
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
               );
             }),
           ),

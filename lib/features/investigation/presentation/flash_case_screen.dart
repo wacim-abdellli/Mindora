@@ -212,6 +212,10 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
       }
     });
 
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final scaledBody = MediaQuery.textScalerOf(context).scale(14);
+    final compactHeader = screenWidth < 360 || scaledBody > 18;
+
     return Scaffold(
       backgroundColor: tokens.bg,
       appBar: MindNavBar(
@@ -262,12 +266,15 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
                   }
                 },
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
                   child: Center(
                     widthFactor: 1.0,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: compactHeader ? 7 : 8,
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
@@ -291,17 +298,19 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
                             size: 13,
                             color: isPrivate ? tokens.ink : tokens.ink2,
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            isPrivate
-                                ? strings.talkPrivateShortPill
-                                : strings.talkSharedShortPill,
-                            style: LabTheme.textStyle(
-                              fontSize: 12.0,
-                              fontWeight: FontWeight.w700,
-                              color: isPrivate ? tokens.ink : tokens.ink2,
+                          if (!compactHeader) ...[
+                            const SizedBox(width: 4),
+                            Text(
+                              isPrivate
+                                  ? strings.talkPrivateShortPill
+                                  : strings.talkSharedShortPill,
+                              style: LabTheme.textStyle(
+                                fontSize: 12.0,
+                                fontWeight: FontWeight.w700,
+                                color: isPrivate ? tokens.ink : tokens.ink2,
+                              ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                     ),
@@ -330,10 +339,11 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
                       minWidth: 48,
                       minHeight: 48,
                     ),
+                    alignment: Alignment.center,
                     padding: EdgeInsets.symmetric(
-                      horizontal: MediaQuery.sizeOf(context).width >= 355
+                      horizontal: (screenWidth >= 355 && scaledBody <= 18)
                           ? 10
-                          : 8,
+                          : 0,
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
@@ -346,15 +356,14 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
                           CupertinoIcons.clock,
                           size: 18,
                           color: tokens.ink,
                         ),
-                        if (MediaQuery.sizeOf(context).width >= 355 &&
-                            MediaQuery.textScalerOf(context).scale(14) <=
-                                18) ...[
+                        if (screenWidth >= 355 && scaledBody <= 18) ...[
                           const SizedBox(width: 5),
                           Text(
                             strings.talkHistoryShortBtn,

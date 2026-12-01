@@ -10,6 +10,7 @@ import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/safety/safety_interceptor.dart';
 import '../../../../core/widgets/mind_pressable.dart';
 import '../../../../core/widgets/mind_sheet.dart';
+import '../../../../core/widgets/mind_toast.dart';
 import '../../../clinician/controllers/clinician_providers.dart';
 import '../../../journey/controllers/journey_controller.dart';
 import '../../../mind_trace/controllers/mind_trace_controller.dart';
@@ -170,34 +171,27 @@ class _LiveDialogueViewState extends ConsumerState<LiveDialogueView> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             item(
-              icon: Icons.bookmark_add_outlined,
+              icon: CupertinoIcons.bookmark,
               label: strings.talkKeepInsightAction,
               onTap: () async {
                 await ref
                     .read(activeCaseControllerProvider.notifier)
                     .bookmarkTakeaway(statement.text);
                 if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(strings.takeawayBookmarkedLabel),
-                    behavior: SnackBarBehavior.floating,
-                  ),
+                showMindToast(
+                  context,
+                  strings.takeawayBookmarkedLabel,
+                  variant: MindToastVariant.success,
                 );
               },
             ),
             item(
-              icon: Icons.copy_rounded,
+              icon: CupertinoIcons.doc_on_clipboard,
               label: strings.talkCopyAction,
               onTap: () async {
                 await Clipboard.setData(ClipboardData(text: statement.text));
                 if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(strings.talkCopiedNotice),
-                    behavior: SnackBarBehavior.floating,
-                    duration: const Duration(seconds: 2),
-                  ),
-                );
+                showMindToast(context, strings.talkCopiedNotice);
               },
             ),
           ],
@@ -248,7 +242,7 @@ class _LiveDialogueViewState extends ConsumerState<LiveDialogueView> {
           child: Row(
             children: [
               Icon(
-                Icons.auto_awesome_outlined,
+                CupertinoIcons.sparkles,
                 size: 14,
                 color: tokens.ink2,
               ),

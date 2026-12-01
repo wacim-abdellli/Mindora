@@ -201,16 +201,15 @@ class MoodFaceTile extends StatelessWidget {
     final compact = width <= 345 || scaledFont > 16.5;
     final effectiveFaceSize = compact && faceSize >= 50.0 ? 44.0 : faceSize;
 
-    return Semantics(
-      button: true,
+    return MindPressable(
       selected: isSelected,
-      label: label,
-      child: MindPressable(
-        onPressed: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        borderRadius: BorderRadius.circular(tokens.tileRadius),
+      semanticLabel: label,
+      excludeChildSemantics: true,
+      onPressed: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      borderRadius: BorderRadius.circular(tokens.tileRadius),
         child: AnimatedContainer(
           duration: reduceMotion
               ? Duration.zero
@@ -260,8 +259,7 @@ class MoodFaceTile extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }
 

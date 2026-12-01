@@ -39,7 +39,7 @@ class MindIntensityPicker extends StatelessWidget {
     final tokens = context.tokens;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final selected = value.clamp(1, 10);
-    final activeColor = accentColor ?? tokens.m1;
+    final activeColor = tokens.readableAccent(accentColor ?? tokens.m1);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -254,7 +254,9 @@ class _PrecisionEqualizerCapsule extends StatelessWidget {
                                         ),
                                         border: level == selected
                                             ? Border.all(
-                                                color: tokens.controlThumbBorder,
+                                                color: tokens.isDark
+                                                    ? tokens.controlThumbBorder
+                                                    : tokens.ink,
                                                 width: 2.0,
                                               )
                                             : null,

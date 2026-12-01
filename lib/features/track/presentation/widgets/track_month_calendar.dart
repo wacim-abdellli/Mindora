@@ -80,7 +80,7 @@ class TrackMonthCalendar extends StatelessWidget {
                 onPressed: onPreviousMonth,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(
-                  CupertinoIcons.chevron_back,
+                  CupertinoIcons.back,
                   size: 20,
                   color: tokens.ink2,
                 ),
@@ -90,7 +90,7 @@ class TrackMonthCalendar extends StatelessWidget {
                 onPressed: canGoNextMonth ? onNextMonth : null,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(
-                  CupertinoIcons.chevron_forward,
+                  CupertinoIcons.forward,
                   size: 20,
                   color: canGoNextMonth
                       ? tokens.ink2
@@ -195,14 +195,23 @@ class TrackMonthCalendar extends StatelessWidget {
                 circleBorder = null;
               } else if (isSelected) {
                 circleBg = isLogged ? moodFill : tokens.primary;
-                textColor = isLogged ? tokens.ink : tokens.onPrimary;
+                textColor = isLogged
+                    ? (ThemeData.estimateBrightnessForColor(circleBg) ==
+                              Brightness.light
+                          ? tokens.onMood
+                          : tokens.ink)
+                    : tokens.onPrimary;
                 circleBorder = Border.all(
                   color: isLogged ? tokens.ink : tokens.primary,
                   width: 2.2,
                 );
               } else if (isLogged) {
                 circleBg = moodFill;
-                textColor = tokens.ink;
+                textColor =
+                    ThemeData.estimateBrightnessForColor(circleBg) ==
+                        Brightness.light
+                    ? tokens.onMood
+                    : tokens.ink;
                 circleBorder = Border.all(
                   color: moodColor.withValues(alpha: isToday ? 0.9 : 0.45),
                   width: isToday ? 1.8 : 1.2,
@@ -222,6 +231,8 @@ class TrackMonthCalendar extends StatelessWidget {
                 child: MindPressable(
                     borderRadius: BorderRadius.circular(999),
                     enabled: !isFuture,
+                    selected: isSelected,
+                    excludeChildSemantics: true,
                     semanticLabel:
                         '$day ${strings.monthName(month.month)}${isLogged ? ' · ${trackMoodLabel(matchedTrace.overallMood, strings)}' : ''}',
                     onPressed: isFuture
@@ -262,7 +273,12 @@ class TrackMonthCalendar extends StatelessWidget {
                                   width: 5,
                                   height: 5,
                                   decoration: BoxDecoration(
-                                    color: moodColor,
+                                    color: ThemeData.estimateBrightnessForColor(
+                                              circleBg,
+                                            ) ==
+                                            Brightness.light
+                                        ? tokens.onMood
+                                        : moodColor,
                                     shape: BoxShape.circle,
                                   ),
                                 )
@@ -345,8 +361,12 @@ class _SelectedDayBanner extends StatelessWidget {
         ? MindTokens.moodColor(AppMood.fromKey(trace!.overallMood))
         : tokens.ink2;
 
+    final bannerText = hasTrace
+        ? '${strings.filteredByDateLabel(dateKey)} · ${trackMoodLabel(trace!.overallMood, strings)} (${trace!.moodIntensity}/10)${dayCount > 1 ? ' · ${strings.momentsCountLabel(dayCount)}' : ''}'
+        : strings.filteredByDateLabel(dateKey);
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: tokens.surface2,
         borderRadius: BorderRadius.circular(14),
@@ -358,36 +378,51 @@ class _SelectedDayBanner extends StatelessWidget {
             MoodEmblem(
               moodKey: trace!.overallMood,
               size: 18,
-              color: moodColor,
+              color: tokens.readableAccent(moodColor),
             ),
             const SizedBox(width: 8),
           ] else ...[
             Icon(
-              Icons.calendar_today_outlined,
+              CupertinoIcons.calendar,
               size: 16,
               color: tokens.ink2,
             ),
             const SizedBox(width: 8),
           ],
           Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: hasTrace && onInspectTrace != null
-                  ? () => onInspectTrace!(trace!)
-                  : null,
-              child: Text(
-                hasTrace
-                    ? '${strings.filteredByDateLabel(dateKey)} · ${trackMoodLabel(trace!.overallMood, strings)} (${trace!.moodIntensity}/10)${dayCount > 1 ? ' · ${strings.momentsCountLabel(dayCount)}' : ''}'
-                    : strings.filteredByDateLabel(dateKey),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: tokens.ink,
-                ),
-              ),
-            ),
+            child: hasTrace && onInspectTrace != null
+                ? MindPressable(
+                    semanticLabel: bannerText,
+                    excludeChildSemantics: true,
+                    borderRadius: BorderRadius.circular(10),
+                    onPressed: () => onInspectTrace!(trace!),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          bannerText,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: tokens.ink,
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                : Text(
+                    bannerText,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: tokens.ink,
+                    ),
+                  ),
           ),
           const SizedBox(width: 8),
           Flexible(
@@ -395,26 +430,26 @@ class _SelectedDayBanner extends StatelessWidget {
             child: MindPressable(
               onPressed: onClear,
               semanticLabel: strings.showAllEntriesBtn,
+              excludeChildSemantics: true,
               borderRadius: BorderRadius.circular(10),
               child: Container(
-                constraints: const BoxConstraints(minHeight: 48, maxWidth: 108),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                constraints: const BoxConstraints(minHeight: 48, maxWidth: 120),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: tokens.surface,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: tokens.line),
                 ),
                 alignment: Alignment.center,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    strings.showAllEntriesBtn,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 12.0,
-                      fontWeight: FontWeight.w700,
-                      color: tokens.ink,
-                    ),
+                child: Text(
+                  strings.showAllEntriesBtn,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.0,
+                    fontWeight: FontWeight.w700,
+                    color: tokens.ink,
                   ),
                 ),
               ),

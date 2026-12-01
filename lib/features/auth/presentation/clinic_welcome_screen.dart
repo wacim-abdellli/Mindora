@@ -174,6 +174,7 @@ class _ClinicWelcomeScreenState extends ConsumerState<ClinicWelcomeScreen> {
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.5,
                   color: tokens.ink,
+                  isArabic: strings.isArabic,
                 ),
               ),
               const SizedBox(height: 10),
@@ -404,15 +405,19 @@ class _ClinicWelcomeScreenState extends ConsumerState<ClinicWelcomeScreen> {
                                 ),
                                 if (_pinError != null) ...[
                                   const SizedBox(height: 8),
-                                  Text(
-                                    _pinError!,
-                                    style: LabTheme.textStyle(
-                                      fontSize: 13,
-                                      color: tokens.safety,
-                                      fontWeight: FontWeight.w600,
-                                      isArabic:
-                                          Directionality.of(context) ==
-                                          TextDirection.rtl,
+                                  Semantics(
+                                    container: true,
+                                    liveRegion: true,
+                                    child: Text(
+                                      _pinError!,
+                                      style: LabTheme.textStyle(
+                                        fontSize: 13,
+                                        color: tokens.safety,
+                                        fontWeight: FontWeight.w600,
+                                        isArabic:
+                                            Directionality.of(context) ==
+                                            TextDirection.rtl,
+                                      ),
                                     ),
                                   ),
                                 ],

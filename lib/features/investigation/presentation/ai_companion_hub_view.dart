@@ -186,7 +186,7 @@ class _AiCompanionHubViewState extends ConsumerState<AiCompanionHubView> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.add_rounded, size: 18, color: tokens.bg),
+                        Icon(CupertinoIcons.plus, size: 18, color: tokens.bg),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
@@ -275,7 +275,7 @@ class _AiCompanionHubViewState extends ConsumerState<AiCompanionHubView> {
                   child: Row(
                     children: [
                       Icon(
-                        Icons.history_toggle_off_rounded,
+                        CupertinoIcons.clock,
                         size: 20,
                         color: tokens.ink2,
                       ),
@@ -317,7 +317,7 @@ class _AiCompanionHubViewState extends ConsumerState<AiCompanionHubView> {
                     decoration: InputDecoration(
                       hintText: strings.searchPastTalksHint,
                       prefixIcon: Icon(
-                        Icons.search_rounded,
+                        CupertinoIcons.search,
                         size: 20,
                         color: tokens.ink2,
                       ),
@@ -325,7 +325,7 @@ class _AiCompanionHubViewState extends ConsumerState<AiCompanionHubView> {
                           ? IconButton(
                               tooltip: strings.closeBtn,
                               icon: Icon(
-                                Icons.close_rounded,
+                                CupertinoIcons.xmark,
                                 size: 18,
                                 color: tokens.ink2,
                               ),
@@ -410,8 +410,8 @@ class _AiCompanionHubViewState extends ConsumerState<AiCompanionHubView> {
                                       ),
                                       child: Icon(
                                         c.isPrivate
-                                            ? Icons.lock_outline_rounded
-                                            : Icons.chat_bubble_outline_rounded,
+                                            ? CupertinoIcons.lock
+                                            : CupertinoIcons.chat_bubble,
                                         size: 17,
                                         color: tokens.ink2,
                                       ),
@@ -473,7 +473,7 @@ class _AiCompanionHubViewState extends ConsumerState<AiCompanionHubView> {
                                     ),
                                     PopupMenuButton<String>(
                                       icon: Icon(
-                                        Icons.more_vert_rounded,
+                                        CupertinoIcons.ellipsis,
                                         size: 19,
                                         color: tokens.ink2,
                                       ),
@@ -587,7 +587,7 @@ class _AiCompanionHubViewState extends ConsumerState<AiCompanionHubView> {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Icon(
-                                              Icons.fact_check_outlined,
+                                              CupertinoIcons.doc_checkmark,
                                               size: 14,
                                               color: tokens.ink,
                                             ),

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../../app/theme/lab_theme.dart';
 import '../../app/theme/mind_tokens.dart';
 
 /// Presents a token-styled modal bottom sheet (`surface` fill, `24dp` top
@@ -152,31 +153,34 @@ class MindSheet extends StatelessWidget {
                       ],
                       if (title != null || subtitle != null)
                         Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (title != null)
-                                  Text(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (title != null)
+                                Semantics(
+                                  header: true,
+                                  child: Text(
                                     title!,
-                                    style: Theme.of(context).textTheme.headlineSmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.headlineSmall,
                                   ),
-                                if (subtitle != null) ...[
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    subtitle!,
-                                    style: TextStyle(
-                                      fontFamily: isRtl ? 'Noto Sans Arabic' : 'Inter',
-                                      fontSize: 13.0,
-                                      height: 1.4,
-                                      color: tokens.ink2,
-                                    ),
+                                ),
+                              if (subtitle != null) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  subtitle!,
+                                  style: TextStyle(
+                                    fontFamily: isRtl ? 'Noto Sans Arabic' : 'Inter',
+                                    fontFamilyFallback: LabTheme.fontFallback,
+                                    fontSize: 13.0,
+                                    height: 1.4,
+                                    color: tokens.ink2,
                                   ),
-                                ],
+                                ),
                               ],
-                            ),
+                            ],
                           ),
                         )
                       else

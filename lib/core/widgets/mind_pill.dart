@@ -41,6 +41,7 @@ class MindPill extends StatelessWidget {
       },
       selected: isSelected,
       semanticLabel: label,
+      excludeChildSemantics: true,
       borderRadius: BorderRadius.circular(tokens.chipRadius),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),

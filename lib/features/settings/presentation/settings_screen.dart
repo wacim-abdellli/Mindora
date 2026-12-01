@@ -495,8 +495,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         .read(displayComfortProvider.notifier)
                         .setComfortMode(val),
                   ),
+                  const SizedBox(height: 6),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -1084,7 +1085,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
             const SizedBox(width: 6),
             Icon(
-              CupertinoIcons.chevron_forward,
+              CupertinoIcons.forward,
               size: 16,
               color: tokens.ink3,
             ),

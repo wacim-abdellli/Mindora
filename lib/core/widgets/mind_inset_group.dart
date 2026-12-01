@@ -224,7 +224,7 @@ class MindListRow extends StatelessWidget {
             ] else if (onTap != null && showChevron) ...[
               const SizedBox(width: 6),
               Icon(
-                CupertinoIcons.chevron_forward,
+                CupertinoIcons.forward,
                 size: 16,
                 color: tokens.ink3,
               ),
@@ -235,9 +235,18 @@ class MindListRow extends StatelessWidget {
     );
 
     if (onTap == null) return rowContent;
+    final resolvedLabel = semanticLabel ??
+        (trailing == null
+            ? [
+                title,
+                ?subtitle,
+                ?trailingText,
+              ].join(', ')
+            : null);
     return MindPressable(
       onPressed: onTap,
-      semanticLabel: semanticLabel ?? title,
+      semanticLabel: resolvedLabel,
+      excludeChildSemantics: resolvedLabel != null && trailing == null,
       child: rowContent,
     );
   }

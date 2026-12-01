@@ -279,7 +279,7 @@ class _PrivacyManagementSheetState extends ConsumerState<PrivacyManagementSheet>
                     ),
                   ),
                   Icon(
-                    CupertinoIcons.chevron_forward,
+                    CupertinoIcons.forward,
                     size: 16,
                     color: textSecondary,
                   ),

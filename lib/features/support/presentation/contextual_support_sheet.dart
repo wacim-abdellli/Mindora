@@ -120,7 +120,7 @@ class _ContextualSupportSheetState
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                CupertinoIcons.chevron_back,
+                                CupertinoIcons.back,
                                 size: 15,
                                 color: textSecondary,
                               ),
@@ -400,7 +400,7 @@ class _ContextualSupportSheetState
                       ),
                     ),
                     Icon(
-                      CupertinoIcons.chevron_forward,
+                      CupertinoIcons.forward,
                       size: 14,
                       color: sheetTokens.safety,
                     ),

@@ -238,7 +238,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       );
 
                     final stackVertically = constraints.maxWidth < 330 ||
-                        MediaQuery.textScalerOf(context).scale(14) > 16.5;
+                        MediaQuery.textScalerOf(context).scale(14) > 15.5;
                     if (stackVertically) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -279,6 +279,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.5,
                     color: tokens.ink,
+                    isArabic: strings.isArabic,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -289,41 +290,47 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     fontSize: 15,
                     height: 1.45,
                     color: tokens.ink2,
+                    isArabic: strings.isArabic,
                   ),
                 ),
                 if (authState.errorMessage != null) ...[
                   const SizedBox(height: 14),
-                  Container(
-                    key: const ValueKey<String>('auth-error-banner'),
-                    padding: const EdgeInsets.all(12),
-                    margin: const EdgeInsets.only(bottom: 14),
-                    decoration: BoxDecoration(
-                      color: tokens.safetySoft,
-                      borderRadius: BorderRadius.circular(tokens.inputRadius),
-                      border: Border.all(
-                        color: tokens.safety.withValues(alpha: 0.35),
-                        width: MindTokens.hairline,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          CupertinoIcons.exclamationmark_circle,
-                          size: 18,
-                          color: tokens.safety,
+                  Semantics(
+                    container: true,
+                    liveRegion: true,
+                    child: Container(
+                      key: const ValueKey<String>('auth-error-banner'),
+                      padding: const EdgeInsets.all(12),
+                      margin: const EdgeInsets.only(bottom: 14),
+                      decoration: BoxDecoration(
+                        color: tokens.safetySoft,
+                        borderRadius: BorderRadius.circular(tokens.inputRadius),
+                        border: Border.all(
+                          color: tokens.safety.withValues(alpha: 0.35),
+                          width: MindTokens.hairline,
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            authState.errorMessage!,
-                            style: LabTheme.textStyle(
-                              color: tokens.safety,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            CupertinoIcons.exclamationmark_circle,
+                            size: 18,
+                            color: tokens.safety,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              authState.errorMessage!,
+                              style: LabTheme.textStyle(
+                                color: tokens.safety,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                isArabic: strings.isArabic,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ] else

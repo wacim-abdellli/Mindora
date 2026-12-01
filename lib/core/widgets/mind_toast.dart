@@ -39,6 +39,11 @@ void showMindToast(
       ),
   };
 
+  final effectiveDuration = MediaQuery.accessibleNavigationOf(context) &&
+          duration < const Duration(seconds: 6)
+      ? const Duration(seconds: 6)
+      : duration;
+
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay != null) {
     if (_activeToastEntry?.mounted == true) {
@@ -54,7 +59,7 @@ void showMindToast(
         foregroundColor: fg,
         icon: icon,
         radius: tokens.inputRadius,
-        duration: duration,
+        duration: effectiveDuration,
         onDismissed: () {
           if (entry.mounted) {
             entry.remove();
@@ -77,7 +82,7 @@ void showMindToast(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        duration: duration,
+        duration: effectiveDuration,
         behavior: SnackBarBehavior.floating,
         backgroundColor: bg,
         elevation: 0,
@@ -195,6 +200,7 @@ class _MindToastOverlayState extends State<_MindToastOverlay> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 460),
                 child: Semantics(
+                  container: true,
                   liveRegion: true,
                   child: Material(
                     color: widget.backgroundColor,
