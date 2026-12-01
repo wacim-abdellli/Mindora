@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,11 +103,7 @@ class _ClinicalConditionSearchSheetState
       hour: 9,
     );
 
-    final keyboardBottom = MediaQuery.viewInsetsOf(context).bottom;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: keyboardBottom),
-      child: Column(
+    return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -133,7 +130,7 @@ class _ClinicalConditionSearchSheetState
             onChanged: (val) => setState(() => _query = val),
             style: LabTheme.textStyle(fontSize: 15, color: tokens.ink),
             decoration: InputDecoration(
-              prefixIcon: Icon(Icons.search_rounded, color: tokens.ink2),
+              prefixIcon: Icon(CupertinoIcons.search, color: tokens.ink2),
               suffixIcon: _query.isNotEmpty
                   ? IconButton(
                       tooltip:
@@ -146,7 +143,7 @@ class _ClinicalConditionSearchSheetState
                         _searchCtrl.clear();
                         setState(() => _query = '');
                       },
-                      icon: Icon(Icons.close_rounded, color: tokens.ink2),
+                      icon: Icon(CupertinoIcons.xmark, color: tokens.ink2),
                     )
                   : null,
               hintText: strings.searchConditionsFieldHint,
@@ -265,8 +262,8 @@ class _ClinicalConditionSearchSheetState
                                 ),
                                 icon: Icon(
                                   isTrackSelected
-                                      ? Icons.check_circle_rounded
-                                      : Icons.add_circle_outline_rounded,
+                                      ? CupertinoIcons.check_mark_circled_solid
+                                      : CupertinoIcons.plus_circle,
                                   size: 22,
                                   color: isTrackSelected ? tokens.primary : tokens.ink3,
                                 ),
@@ -361,8 +358,8 @@ class _ClinicalConditionSearchSheetState
                                   const SizedBox(width: 10),
                                   Icon(
                                     selected
-                                        ? Icons.check_circle_rounded
-                                        : Icons.add_circle_outline_rounded,
+                                        ? CupertinoIcons.check_mark_circled_solid
+                                        : CupertinoIcons.plus_circle,
                                     size: 22,
                                     color: selected ? tokens.primary : tokens.ink3,
                                   ),
@@ -399,7 +396,7 @@ class _ClinicalConditionSearchSheetState
                   children: [
                     for (final m in previewMetrics)
                       MindBadge(
-                        icon: Icons.auto_awesome_outlined,
+                        icon: CupertinoIcons.sparkles,
                         label: m.localizedClinicianLabel(strings),
                       ),
                   ],
@@ -422,7 +419,6 @@ class _ClinicalConditionSearchSheetState
             },
           ),
         ],
-      ),
-    );
+      );
   }
 }

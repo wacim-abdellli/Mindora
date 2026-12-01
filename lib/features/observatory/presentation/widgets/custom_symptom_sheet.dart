@@ -1,24 +1,37 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
+import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_chip.dart';
 import '../../../../core/widgets/mind_sheet.dart';
 import '../../controllers/observatory_controllers.dart';
 import '../../domain/symptom_entry.dart';
 
 class CustomSymptomSheet extends ConsumerStatefulWidget {
-  const CustomSymptomSheet({super.key});
+  const CustomSymptomSheet({super.key, this.showHeader = true});
+
+  final bool showHeader;
+
+  static String _title(AppStrings strings) => strings.isArabic
+      ? 'إضافة تجربة أو عرض خاص'
+      : (strings.isFrench
+            ? 'Ajouter un ressenti personnalisé'
+            : 'Add Custom Symptom / Experience');
 
   static Future<void> show(BuildContext context) {
     HapticFeedback.lightImpact();
+    final strings = AppStrings.of(context);
     return showMindSheet(
       context: context,
-      showGrabHandle: false,
-      scrollable: false,
-      padding: EdgeInsets.zero,
-      builder: (_) => const CustomSymptomSheet(),
+      title: _title(strings),
+      showCloseButton: true,
+      scrollable: true,
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+      builder: (_) => const CustomSymptomSheet(showHeader: false),
     );
   }
 
@@ -67,103 +80,72 @@ class _CustomSymptomSheetState extends ConsumerState<CustomSymptomSheet> {
     final strings = ref.watch(appStringsProvider);
     final isAr = strings.isArabic;
 
-    final bg = tokens.surface;
     final borderColor = tokens.line;
     final textPrimary = tokens.ink;
     final textSecondary = tokens.ink2;
 
-    return Container(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
-        top: 16,
-        left: 20,
-        right: 20,
-      ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(tokens.sheetRadius)),
-        border: Border.all(color: borderColor, width: 1),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Drag Handle
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 12),
-                  decoration: BoxDecoration(
-                    color: tokens.lineStrong,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    isAr
-                        ? 'إضافة تجربة أو عرض خاص'
-                        : (strings.isFrench
-                            ? 'Ajouter un ressenti personnalisé'
-                            : 'Add Custom Symptom / Experience'),
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.showHeader) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    CustomSymptomSheet._title(strings),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       color: textPrimary,
                     ),
                   ),
-                  IconButton(
-                    tooltip: strings.closeBtn,
-                    icon: Icon(Icons.close_rounded, size: 20, color: textSecondary),
-                    onPressed: () => Navigator.of(context).pop(),
+                ),
+                IconButton(
+                  tooltip: strings.closeBtn,
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
+                  icon: Icon(
+                    CupertinoIcons.xmark,
+                    size: 20,
+                    color: textSecondary,
+                  ),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
 
-              // Domain selection pills
-              Text(
-                isAr
-                    ? 'المجال:'
-                    : (strings.isFrench ? 'Domaine :' : 'Category Domain:'),
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: textSecondary),
-              ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: SymptomDomain.values.map((d) {
-                  final isSelected = d == _selectedDomain;
-                  return ChoiceChip(
-                    label: Text(d.localized(strings)),
-                    selected: isSelected,
-                    onSelected: (_) => setState(() => _selectedDomain = d),
-                    labelStyle: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected ? textPrimary : textSecondary,
-                    ),
-                    backgroundColor: tokens.surface2,
-                    selectedColor: tokens.selectedTintFor(tokens.m1),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(tokens.chipRadius),
-                      side: BorderSide(
-                        color: isSelected ? tokens.m1 : borderColor,
-                      ),
-                    ),
-                    showCheckmark: false,
-                    visualDensity: VisualDensity.compact,
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 16),
+          // Domain selection pills
+          Text(
+            isAr
+                ? 'المجال:'
+                : (strings.isFrench ? 'Domaine :' : 'Category Domain:'),
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: textSecondary,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: SymptomDomain.values.map((d) {
+              final isSelected = d == _selectedDomain;
+              return MindChip(
+                label: d.localized(strings),
+                selected: isSelected,
+                onTap: () => setState(() => _selectedDomain = d),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 16),
 
               // Title input
               Text(
@@ -245,31 +227,18 @@ class _CustomSymptomSheetState extends ConsumerState<CustomSymptomSheet> {
               const SizedBox(height: 20),
 
               // Action button
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: FilledButton(
-                  onPressed: _saveSymptom,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: tokens.ink,
-                    foregroundColor: tokens.bg,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.buttonRadius)),
-                  ),
-                  child: Text(
-                    isAr
-                        ? 'حفظ العرض في المرصد'
-                        : (strings.isFrench
-                            ? 'Enregistrer dans l’Observatoire'
-                            : 'Save to Observatory'),
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                  ),
-                ),
+              MindButton(
+                text: isAr
+                    ? 'حفظ العرض في المرصد'
+                    : (strings.isFrench
+                        ? 'Enregistrer dans l’Observatoire'
+                        : 'Save to Observatory'),
+                isFullWidth: true,
+                onPressed: _saveSymptom,
               ),
             ],
           ),
-        ),
-      ),
-    );
+        );
   }
 }
 

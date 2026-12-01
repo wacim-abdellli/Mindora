@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/mind_button.dart';
 import '../../../../core/widgets/mind_sheet.dart';
+import '../../../../core/widgets/mind_toast.dart';
 import '../../controllers/clinician_providers.dart';
 import '../../data/clinician_sync_service.dart';
 import '../../domain/post_visit_focus_model.dart';
@@ -13,15 +15,21 @@ import '../../domain/post_visit_focus_model.dart';
 /// Patient-side modal sheet to decrypt and activate an `MF-CAREPLAN-V1:...`
 /// between-session focus plan sent by their psychiatrist or clinician.
 class ImportCareFocusSheet extends ConsumerStatefulWidget {
-  const ImportCareFocusSheet({super.key});
+  const ImportCareFocusSheet({super.key, this.showHeader = true});
+
+  final bool showHeader;
 
   static Future<PostVisitFocusPlan?> show(BuildContext context) {
+    final strings = AppStrings.of(context);
     return showMindSheet<PostVisitFocusPlan?>(
       context: context,
-      showGrabHandle: false,
-      scrollable: false,
-      padding: EdgeInsets.zero,
-      builder: (_) => const ImportCareFocusSheet(),
+      title: strings.importCareFocusTitle,
+      subtitle: strings.importCareFocusSubtitle,
+      headerIcon: CupertinoIcons.tray_arrow_down,
+      showCloseButton: true,
+      scrollable: true,
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+      builder: (_) => const ImportCareFocusSheet(showHeader: false),
     );
   }
 
@@ -34,6 +42,7 @@ class _ImportCareFocusSheetState extends ConsumerState<ImportCareFocusSheet> {
   final TextEditingController _codeCtrl = TextEditingController();
   final TextEditingController _passphraseCtrl = TextEditingController();
   bool _isDecrypting = false;
+  bool _obscurePassphrase = true;
   String? _errorText;
 
   @override
@@ -68,7 +77,7 @@ class _ImportCareFocusSheetState extends ConsumerState<ImportCareFocusSheet> {
     });
 
     final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.maybeOf(context);
+    final rootNav = Navigator.of(context, rootNavigator: true);
 
     try {
       final plan = await ref
@@ -78,15 +87,15 @@ class _ImportCareFocusSheetState extends ConsumerState<ImportCareFocusSheet> {
       if (!mounted) return;
       HapticFeedback.mediumImpact();
       navigator.pop(plan);
-      messenger?.showSnackBar(
-        SnackBar(
-          backgroundColor: tokens.surface2,
-          content: Text(
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (rootNav.mounted) {
+          showMindToast(
+            rootNav.context,
             strings.carePlanImportedSnackbar,
-            style: TextStyle(color: tokens.ink, fontSize: 13),
-          ),
-        ),
-      );
+            variant: MindToastVariant.success,
+          );
+        }
+      });
     } on ClinicianSyncException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -137,168 +146,159 @@ class _ImportCareFocusSheetState extends ConsumerState<ImportCareFocusSheet> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final strings = ref.watch(appStringsProvider);
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-      ),
-      decoration: BoxDecoration(
-        color: tokens.surface,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(tokens.sheetRadius),
-        ),
-        border: Border(top: BorderSide(color: tokens.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: bottomInset),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.showHeader) ...[
+            Row(
               children: [
-                Center(
-                  child: Container(
-                    width: 38,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: tokens.line,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
+                Icon(
+                  CupertinoIcons.tray_arrow_down,
+                  size: 20,
+                  color: tokens.accentInk,
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.assignment_returned_outlined,
-                      size: 20,
-                      color: tokens.accentInk,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        strings.importCareFocusTitle,
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: tokens.ink,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip:
-                          MaterialLocalizations.of(context).closeButtonTooltip,
-                      constraints: const BoxConstraints(
-                        minWidth: 48,
-                        minHeight: 48,
-                      ),
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(Icons.close_rounded, color: tokens.ink2),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  strings.importCareFocusSubtitle,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: tokens.ink2,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  strings.carePlanCodeFieldLabel,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: tokens.ink2,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: _codeCtrl,
-                  maxLines: 3,
-                  style: TextStyle(fontSize: 12.5, color: tokens.ink),
-                  decoration: _fieldDecoration(
-                    tokens,
-                    strings.carePlanCodeFieldHint,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                MindButton(
-                  text: strings.scanInRoomQrBtn,
-                  variant: MindButtonVariant.secondary,
-                  leadingIcon: Icons.qr_code_scanner_rounded,
-                  isFullWidth: true,
-                  onPressed: () => _scanQrCode(strings),
-                ),
-                const SizedBox(height: 8),
-                MindButton(
-                  text: strings.pasteFromClipboardBtn,
-                  variant: MindButtonVariant.soft,
-                  leadingIcon: Icons.content_paste_rounded,
-                  isFullWidth: true,
-                  onPressed: _pasteFromClipboard,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  strings.handoffPassphraseLabel,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: tokens.ink2,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: _passphraseCtrl,
-                  obscureText: true,
-                  style: TextStyle(fontSize: 14, color: tokens.ink),
-                  decoration: _fieldDecoration(
-                    tokens,
-                    strings.handoffPassphraseHint,
-                  ),
-                ),
-                if (_errorText != null) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    _errorText!,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    strings.importCareFocusTitle,
                     style: TextStyle(
-                      fontSize: 12.5,
-                      color: tokens.safety,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.ink,
                     ),
                   ),
-                ],
-                const SizedBox(height: 16),
-                MindButton(
-                  text: strings.decryptAndImportBtn,
-                  variant: MindButtonVariant.primary,
-                  leadingIcon: Icons.lock_open_rounded,
-                  isFullWidth: true,
-                  isLoading: _isDecrypting,
-                  onPressed: () => _decryptAndSave(context, strings, tokens),
+                ),
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: Icon(CupertinoIcons.xmark, color: tokens.ink2),
                 ),
               ],
             ),
+            const SizedBox(height: 4),
+            Text(
+              strings.importCareFocusSubtitle,
+              style: TextStyle(
+                fontSize: 12.5,
+                color: tokens.ink2,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          Text(
+            strings.carePlanCodeFieldLabel,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: tokens.ink2,
+            ),
           ),
-        ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _codeCtrl,
+            maxLines: 3,
+            style: TextStyle(fontSize: 12.5, color: tokens.ink),
+            decoration: _fieldDecoration(
+              tokens,
+              strings.carePlanCodeFieldHint,
+            ),
+          ),
+          const SizedBox(height: 8),
+          MindButton(
+            text: strings.scanInRoomQrBtn,
+            variant: MindButtonVariant.secondary,
+            leadingIcon: CupertinoIcons.qrcode_viewfinder,
+            isFullWidth: true,
+            onPressed: () => _scanQrCode(strings),
+          ),
+          const SizedBox(height: 8),
+          MindButton(
+            text: strings.pasteFromClipboardBtn,
+            variant: MindButtonVariant.soft,
+            leadingIcon: CupertinoIcons.doc_on_clipboard,
+            isFullWidth: true,
+            onPressed: _pasteFromClipboard,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            strings.handoffPassphraseLabel,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: tokens.ink2,
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _passphraseCtrl,
+            obscureText: _obscurePassphrase,
+            style: TextStyle(fontSize: 14, color: tokens.ink),
+            decoration: _fieldDecoration(
+              tokens,
+              strings.handoffPassphraseHint,
+              suffixIcon: IconButton(
+                tooltip: strings.toggleVisibilityTooltip,
+                constraints: const BoxConstraints(
+                  minWidth: 48,
+                  minHeight: 48,
+                ),
+                icon: Icon(
+                  _obscurePassphrase
+                      ? CupertinoIcons.eye
+                      : CupertinoIcons.eye_slash,
+                  size: 18,
+                  color: tokens.ink2,
+                ),
+                onPressed: () =>
+                    setState(() => _obscurePassphrase = !_obscurePassphrase),
+              ),
+            ),
+          ),
+          if (_errorText != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              _errorText!,
+              style: TextStyle(
+                fontSize: 12.5,
+                color: tokens.safety,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          MindButton(
+            text: strings.decryptAndImportBtn,
+            variant: MindButtonVariant.primary,
+            leadingIcon: CupertinoIcons.lock_open,
+            isFullWidth: true,
+            isLoading: _isDecrypting,
+            onPressed: () => _decryptAndSave(context, strings, tokens),
+          ),
+        ],
       ),
     );
   }
 
-  InputDecoration _fieldDecoration(MindTokens tokens, String hint) {
+  InputDecoration _fieldDecoration(
+    MindTokens tokens,
+    String hint, {
+    Widget? suffixIcon,
+  }) {
     return InputDecoration(
       hintText: hint,
       hintStyle: TextStyle(fontSize: 12.5, color: tokens.ink3),
       filled: true,
       fillColor: tokens.surface2,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      suffixIcon: suffixIcon,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(tokens.buttonRadius),
         borderSide: BorderSide(color: tokens.line),

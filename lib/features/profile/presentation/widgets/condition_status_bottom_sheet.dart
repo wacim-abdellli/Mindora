@@ -1,10 +1,12 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
-import '../../../../core/widgets/bouncing_widget.dart';
+import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_pressable.dart';
 import '../../../../core/widgets/mind_sheet.dart';
 import '../../controllers/profile_controller.dart';
 import '../../domain/condition_type.dart';
@@ -19,12 +21,14 @@ class ConditionStatusBottomSheet extends ConsumerStatefulWidget {
     this.initialStatus = DiagnosticStatus.selfIdentifiedExploring,
     this.initialNote = '',
     this.isSelected = false,
+    this.showHeader = true,
   });
 
   final ConditionType condition;
   final DiagnosticStatus initialStatus;
   final String initialNote;
   final bool isSelected;
+  final bool showHeader;
 
   static Future<void> show(
     BuildContext context, {
@@ -33,16 +37,19 @@ class ConditionStatusBottomSheet extends ConsumerStatefulWidget {
     String initialNote = '',
     bool isSelected = false,
   }) {
+    final strings = AppStrings.of(context);
     return showMindSheet(
       context: context,
-      showGrabHandle: false,
-      scrollable: false,
-      padding: EdgeInsets.zero,
+      title: strings.conditionName(condition),
+      subtitle: strings.conditionsSectionSubtitle,
+      showCloseButton: true,
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
       builder: (ctx) => ConditionStatusBottomSheet(
         condition: condition,
         initialStatus: initialStatus,
         initialNote: initialNote,
         isSelected: isSelected,
+        showHeader: false,
       ),
     );
   }
@@ -75,89 +82,41 @@ class _ConditionStatusBottomSheetState
     final strings = ref.watch(appStringsProvider);
     final tokens = context.tokens;
 
-    final bg = tokens.surface;
     final border = tokens.line;
     final textPrimary = tokens.ink;
     final textSecondary = tokens.ink2;
 
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
-          border: Border.all(color: border, width: 1),
-        ),
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.showHeader) ...[
+            Text(
+              strings.conditionName(widget.condition),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: textPrimary,
+                letterSpacing: -0.2,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              strings.conditionsSectionSubtitle,
+              style: TextStyle(
+                fontSize: 12.5,
+                color: textSecondary,
+                height: 1.35,
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
+
+          // Status Selector
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Grab handle
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: border,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Condition title
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      strings.conditionName(widget.condition),
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: textPrimary,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ),
-                  if (widget.isSelected)
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        foregroundColor: context.tokens.safety,
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      onPressed: () {
-                        HapticFeedback.lightImpact();
-                        ref
-                            .read(profileControllerProvider.notifier)
-                            .toggleCondition(widget.condition);
-                        Navigator.pop(context);
-                      },
-                      child: Text(
-                        strings.isArabic ? 'إزالة من الملف' : (strings.isFrench ? 'Retirer' : 'Remove'),
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                strings.conditionsSectionSubtitle,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: textSecondary,
-                  height: 1.35,
-                ),
-              ),
-
-              const SizedBox(height: 18),
-
-              // Status Selector
               Text(
                 strings.statusTitle,
                 style: TextStyle(
@@ -166,163 +125,173 @@ class _ConditionStatusBottomSheetState
                   color: textSecondary,
                 ),
               ),
-              const SizedBox(height: 8),
-
-              Column(
-                children: DiagnosticStatus.values.map((status) {
-                  final isCurrent = _selectedStatus == status;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: InkWell(
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        setState(() => _selectedStatus = status);
-                      },
-                      borderRadius: BorderRadius.circular(8),
-                      child: AnimatedContainer(
-                        duration: MediaQuery.disableAnimationsOf(context)
-                            ? Duration.zero
-                            : const Duration(milliseconds: 140),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: isCurrent
-                              ? context.tokens.cardTint
-                              : context.tokens.surface2,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: isCurrent
-                                ? context.tokens.ink
-                                : border,
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              strings.statusName(status),
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: isCurrent
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: isCurrent
-                                    ? textPrimary
-                                    : textSecondary,
-                              ),
-                            ),
-                            if (isCurrent)
-                              Icon(
-                                Icons.check_circle_rounded,
-                                size: 16,
-                                color: context.tokens.ink,
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-
-              const SizedBox(height: 14),
-
-              // Optional note input
-              Text(
-                strings.conditionNoteLabel,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: textSecondary,
+              if (widget.isSelected)
+                MindButton(
+                  text: strings.isArabic
+                      ? 'إزالة من الملف'
+                      : (strings.isFrench ? 'Retirer' : 'Remove'),
+                  variant: MindButtonVariant.ghost,
+                  size: MindButtonSize.sm,
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    ref
+                        .read(profileControllerProvider.notifier)
+                        .toggleCondition(widget.condition);
+                    Navigator.pop(context);
+                  },
                 ),
-              ),
-              const SizedBox(height: 6),
-              TextField(
-                controller: _noteController,
-                style: TextStyle(fontSize: 13.0, color: textPrimary),
-                maxLines: 2,
-                decoration: InputDecoration(
-                  hintText: strings.isArabic
-                      ? 'ملاحظة خاصة إن وجدت (مثل: تتكرر في المواقف الاجتماعية)...'
-                      : (strings.isFrench
-                          ? 'Note personnelle (ex: principalement en public)...'
-                          : 'Personal nuance (e.g., primarily in social contexts)...'),
-                  hintStyle: TextStyle(
-                    fontSize: 12.5,
-                    color: textSecondary.withValues(alpha: 0.6),
-                  ),
-                  filled: true,
-                  fillColor: context.tokens.surface2,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: border, width: 1),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: border, width: 1),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: textPrimary, width: 1),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 18),
-
-              // Save button
-              BouncingWidget(
-                onTap: () {
-                  HapticFeedback.mediumImpact();
-                  final notifier = ref.read(profileControllerProvider.notifier);
-                  if (widget.isSelected) {
-                    notifier.updateConditionStatus(
-                      widget.condition,
-                      _selectedStatus,
-                      note: _noteController.text.trim(),
-                    );
-                  } else {
-                    notifier.toggleCondition(
-                      widget.condition,
-                      status: _selectedStatus,
-                    );
-                    if (_noteController.text.trim().isNotEmpty) {
-                      notifier.updateConditionStatus(
-                        widget.condition,
-                        _selectedStatus,
-                        note: _noteController.text.trim(),
-                      );
-                    }
-                  }
-                  Navigator.pop(context);
-                },
-                child: Container(
-                  width: double.infinity,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: context.tokens.ink,
-                    borderRadius: BorderRadius.circular(context.tokens.buttonRadius),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    widget.isSelected
-                        ? (strings.isArabic ? 'تحديث الحالة' : (strings.isFrench ? 'Mettre à jour' : 'Update Status'))
-                        : (strings.isArabic ? 'إضافة إلى الملف' : (strings.isFrench ? 'Ajouter au profil' : 'Add to Profile')),
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.4,
-                      color: context.tokens.bg,
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
-        ),
+          const SizedBox(height: 8),
+
+          Column(
+            children: DiagnosticStatus.values.map((status) {
+              final isCurrent = _selectedStatus == status;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: MindPressable(
+                  selected: isCurrent,
+                  semanticLabel: strings.statusName(status),
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _selectedStatus = status);
+                  },
+                  borderRadius: BorderRadius.circular(14),
+                  child: AnimatedContainer(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 140),
+                    constraints: const BoxConstraints(minHeight: 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isCurrent
+                          ? context.tokens.cardTint
+                          : context.tokens.surface2,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: isCurrent ? context.tokens.ink : border,
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            strings.statusName(status),
+                            style: TextStyle(
+                              fontSize: 13.0,
+                              fontWeight: isCurrent
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: isCurrent ? textPrimary : textSecondary,
+                            ),
+                          ),
+                        ),
+                        if (isCurrent)
+                          Icon(
+                            CupertinoIcons.check_mark_circled_solid,
+                            size: 18,
+                            color: context.tokens.ink,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+
+          const SizedBox(height: 14),
+
+          // Optional note input
+          Text(
+            strings.conditionNoteLabel,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: textSecondary,
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _noteController,
+            style: TextStyle(fontSize: 13.0, color: textPrimary),
+            maxLines: 2,
+            decoration: InputDecoration(
+              hintText: strings.isArabic
+                  ? 'ملاحظة خاصة إن وجدت (مثل: تتكرر في المواقف الاجتماعية)...'
+                  : (strings.isFrench
+                      ? 'Note personnelle (ex: principalement en public)...'
+                      : 'Personal nuance (e.g., primarily in social contexts)...'),
+              hintStyle: TextStyle(
+                fontSize: 12.5,
+                color: textSecondary.withValues(alpha: 0.6),
+              ),
+              filled: true,
+              fillColor: context.tokens.surface2,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(color: border, width: 1),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(color: border, width: 1),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(color: textPrimary, width: 1),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          // Save button
+          MindButton(
+            text: widget.isSelected
+                ? (strings.isArabic
+                    ? 'تحديث الحالة'
+                    : (strings.isFrench ? 'Mettre à jour' : 'Update Status'))
+                : (strings.isArabic
+                    ? 'إضافة إلى الملف'
+                    : (strings.isFrench
+                        ? 'Ajouter au profil'
+                        : 'Add to Profile')),
+            isFullWidth: true,
+            onPressed: () {
+              HapticFeedback.mediumImpact();
+              final notifier = ref.read(profileControllerProvider.notifier);
+              if (widget.isSelected) {
+                notifier.updateConditionStatus(
+                  widget.condition,
+                  _selectedStatus,
+                  note: _noteController.text.trim(),
+                );
+              } else {
+                notifier.toggleCondition(
+                  widget.condition,
+                  status: _selectedStatus,
+                );
+                if (_noteController.text.trim().isNotEmpty) {
+                  notifier.updateConditionStatus(
+                    widget.condition,
+                    _selectedStatus,
+                    note: _noteController.text.trim(),
+                  );
+                }
+              }
+              Navigator.pop(context);
+            },
+          ),
+        ],
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,24 +6,37 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/lab_theme.dart';
 import '../../../../app/theme/mind_tokens.dart';
-import '../../../../core/widgets/bouncing_widget.dart';
+import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_pressable.dart';
 import '../../../../core/widgets/mind_sheet.dart';
 import '../../controllers/profile_controller.dart';
 import '../../domain/communication_preferences_catalog.dart';
 import '../../domain/psychological_profile_model.dart';
 
 class EditCommunicationSheet extends ConsumerStatefulWidget {
-  const EditCommunicationSheet({super.key, required this.profile});
+  const EditCommunicationSheet({
+    super.key,
+    required this.profile,
+    this.showHeader = true,
+  });
 
   final PsychologicalProfileModel profile;
+  final bool showHeader;
 
-  static Future<void> show(BuildContext context, PsychologicalProfileModel profile) {
+  static Future<void> show(
+    BuildContext context,
+    PsychologicalProfileModel profile,
+  ) {
+    final strings = AppStrings.of(context);
     return showMindSheet(
       context: context,
-      showGrabHandle: false,
+      title: strings.sectionCommunication,
+      subtitle: strings.sectionCommunicationDesc,
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
-      builder: (_) => EditCommunicationSheet(profile: profile),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+      builder: (_) =>
+          EditCommunicationSheet(profile: profile, showHeader: false),
     );
   }
 
@@ -69,354 +83,382 @@ class _EditCommunicationSheetState extends ConsumerState<EditCommunicationSheet>
     final strings = ref.watch(appStringsProvider);
     final tokens = context.tokens;
 
-    final bg = tokens.surface;
     final border = tokens.line;
     final textPrimary = tokens.ink;
     final textSecondary = tokens.ink2;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Container(
-        height: MediaQuery.sizeOf(context).height * 0.85,
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
-          border: Border.all(color: border),
-        ),
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: border,
-                    borderRadius: BorderRadius.circular(2),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight:
+            MediaQuery.sizeOf(context).height *
+            (widget.showHeader ? 0.85 : 0.72),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.showHeader) ...[
+            Text(
+              strings.sectionCommunication,
+              style: LabTheme.textStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              strings.sectionCommunicationDesc,
+              style: TextStyle(fontSize: 12.5, color: textSecondary),
+            ),
+            const SizedBox(height: 12),
+          ],
+          Divider(color: border, height: 1),
+          const SizedBox(height: 12),
+
+          Expanded(
+            child: ListView(
+              physics: const BouncingScrollPhysics(),
+              children: [
+                // 1. Tone
+                Text(
+                  strings.isArabic
+                      ? 'النبرة وأسلوب الحوار'
+                      : (strings.isFrench
+                          ? 'Ton du compagnon'
+                          : 'Companion tone'),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: context.tokens.ink,
                   ),
                 ),
-              ),
-              const SizedBox(height: 14),
-
-              Text(
-                strings.sectionCommunication,
-                style: LabTheme.textStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: textPrimary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                strings.sectionCommunicationDesc,
-                style: TextStyle(fontSize: 12.5, color: textSecondary),
-              ),
-
-              const SizedBox(height: 12),
-              Divider(color: border, height: 1),
-              const SizedBox(height: 12),
-
-              Expanded(
-                child: ListView(
-                  physics: const BouncingScrollPhysics(),
-                  children: [
-                    // 1. Tone
-                    Text(
-                      strings.isArabic
-                          ? 'النبرة وأسلوب الحوار'
-                          : (strings.isFrench
-                              ? 'Ton du compagnon'
-                              : 'Companion tone'),
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: context.tokens.ink,
+                const SizedBox(height: 8),
+                ...CommunicationPreferencesCatalog.tones.map((tone) {
+                  final isSelected = _selectedTone == tone.key;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: MindPressable(
+                      selected: isSelected,
+                      semanticLabel: tone.localized(strings),
+                      onPressed: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _selectedTone = tone.key);
+                      },
+                      borderRadius: BorderRadius.circular(14),
+                      child: AnimatedContainer(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 140),
+                        constraints: const BoxConstraints(minHeight: 48),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 9,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? context.tokens.cardTint
+                              : context.tokens.surface2,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: isSelected ? context.tokens.ink : border,
+                            width: isSelected ? 1.2 : 0.8,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            if (tone.icon != null) ...[
+                              Icon(
+                                tone.icon,
+                                size: 16,
+                                color: isSelected
+                                    ? context.tokens.ink
+                                    : textSecondary,
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                            Expanded(
+                              child: Text(
+                                tone.localized(strings),
+                                style: TextStyle(
+                                  fontSize: 13.0,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: textPrimary,
+                                ),
+                              ),
+                            ),
+                            if (isSelected)
+                              Icon(
+                                CupertinoIcons.checkmark,
+                                size: 14,
+                                color: context.tokens.ink,
+                              ),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    ...CommunicationPreferencesCatalog.tones.map((tone) {
-                      final isSelected = _selectedTone == tone.key;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: InkWell(
-                          onTap: () {
+                  );
+                }),
+
+                const SizedBox(height: 18),
+
+                // 2. Response Length
+                Text(
+                  strings.isArabic
+                      ? 'طول الشروحات والردود'
+                      : (strings.isFrench
+                          ? 'Longueur des réponses'
+                          : 'Response length'),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: context.tokens.ink,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: CommunicationPreferencesCatalog.responseLengths.map((len) {
+                    final isSelected = _selectedLength == len.key;
+                    return Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        child: MindPressable(
+                          selected: isSelected,
+                          semanticLabel: len.localized(strings),
+                          onPressed: () {
                             HapticFeedback.selectionClick();
-                            setState(() => _selectedTone = tone.key);
+                            setState(() => _selectedLength = len.key);
                           },
-                          borderRadius: BorderRadius.circular(14),
-                          child: AnimatedContainer(
-                            duration: MediaQuery.disableAnimationsOf(context)
-                                ? Duration.zero
-                                : const Duration(milliseconds: 140),
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                          borderRadius: BorderRadius.circular(
+                            context.tokens.chipRadius,
+                          ),
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: isSelected
                                   ? context.tokens.cardTint
                                   : context.tokens.surface2,
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(
+                                context.tokens.chipRadius,
+                              ),
                               border: Border.all(
                                 color: isSelected ? context.tokens.ink : border,
-                                width: isSelected ? 1.2 : 0.8,
                               ),
                             ),
-                            child: Row(
-                              children: [
-                                if (tone.icon != null) ...[
-                                  Icon(tone.icon, size: 16, color: isSelected ? context.tokens.ink : textSecondary),
-                                  const SizedBox(width: 8),
-                                ],
-                                Expanded(
-                                  child: Text(
-                                    tone.localized(strings),
-                                    style: TextStyle(
-                                      fontSize: 13.0,
-                                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                      color: textPrimary,
-                                    ),
-                                  ),
-                                ),
-                                if (isSelected)
-                                  Icon(Icons.check_rounded, size: 14, color: context.tokens.ink),
-                              ],
+                            child: Text(
+                              len.localized(strings),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12.0,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: isSelected
+                                    ? context.tokens.ink
+                                    : textSecondary,
+                              ),
                             ),
                           ),
                         ),
-                      );
-                    }),
-
-                    const SizedBox(height: 18),
-
-                    // 2. Response Length
-                    Text(
-                      strings.isArabic
-                          ? 'طول الشروحات والردود'
-                          : (strings.isFrench
-                              ? 'Longueur des réponses'
-                              : 'Response length'),
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: context.tokens.ink,
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: CommunicationPreferencesCatalog.responseLengths.map((len) {
-                        final isSelected = _selectedLength == len.key;
-                        return Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 3),
-                            child: InkWell(
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                setState(() => _selectedLength = len.key);
-                              },
-                              borderRadius: BorderRadius.circular(context.tokens.chipRadius),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 8),
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? context.tokens.cardTint
-                                      : context.tokens.surface2,
-                                  borderRadius: BorderRadius.circular(context.tokens.chipRadius),
-                                  border: Border.all(
-                                    color: isSelected ? context.tokens.ink : border,
-                                  ),
-                                ),
-                                child: Text(
-                                  len.localized(strings),
-                                  textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 12.0,
-                                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                    color: isSelected ? context.tokens.ink : textSecondary,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    // 3. When distressed
-                    Text(
-                      strings.isArabic
-                          ? 'عندما أشعر بالتوتر أو الضيق، أفضّل'
-                          : (strings.isFrench
-                              ? 'En cas de détresse, je préfère'
-                              : 'When I feel distressed, I prefer'),
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: context.tokens.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: CommunicationPreferencesCatalog.distressPreferences.map((pref) {
-                        final isSelected = _distressPreferences.contains(pref.key);
-                        return InkWell(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setState(() {
-                              if (isSelected) {
-                                _distressPreferences.remove(pref.key);
-                              } else {
-                                _distressPreferences.add(pref.key);
-                              }
-                            });
-                          },
-                          borderRadius: BorderRadius.circular(context.tokens.chipRadius),
-                          child: AnimatedContainer(
-                            duration: MediaQuery.disableAnimationsOf(context)
-                                ? Duration.zero
-                                : const Duration(milliseconds: 140),
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? context.tokens.cardTint
-                                  : context.tokens.surface2,
-                              borderRadius: BorderRadius.circular(context.tokens.chipRadius),
-                              border: Border.all(
-                                color: isSelected ? context.tokens.ink : border,
-                                width: isSelected ? 1 : 0.8,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (isSelected) ...[
-                                  Icon(Icons.check_rounded, size: 12, color: context.tokens.ink),
-                                  const SizedBox(width: 4),
-                                ],
-                                Text(
-                                  pref.localized(strings),
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                    color: isSelected ? context.tokens.ink : textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    // 4. What I dislike
-                    Text(
-                      strings.isArabic
-                          ? 'أساليب أنفر منها ولا تناسبني'
-                          : (strings.isFrench
-                              ? 'Ce que je préfère éviter'
-                              : 'What I dislike or avoid'),
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: context.tokens.safety,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: CommunicationPreferencesCatalog.dislikedApproaches.map((item) {
-                        final isSelected = _dislikedApproaches.contains(item.key);
-                        return InkWell(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setState(() {
-                              if (isSelected) {
-                                _dislikedApproaches.remove(item.key);
-                              } else {
-                                _dislikedApproaches.add(item.key);
-                              }
-                            });
-                          },
-                          borderRadius: BorderRadius.circular(context.tokens.chipRadius),
-                          child: AnimatedContainer(
-                            duration: MediaQuery.disableAnimationsOf(context)
-                                ? Duration.zero
-                                : const Duration(milliseconds: 140),
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? context.tokens.safetySoft
-                                  : context.tokens.surface2,
-                              borderRadius: BorderRadius.circular(context.tokens.chipRadius),
-                              border: Border.all(
-                                color: isSelected ? context.tokens.safety : border,
-                                width: isSelected ? 1 : 0.8,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (isSelected) ...[
-                                  Icon(Icons.remove_circle_outline_rounded, size: 12, color: context.tokens.safety),
-                                  const SizedBox(width: 4),
-                                ],
-                                Text(
-                                  item.localized(strings),
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                    color: isSelected ? context.tokens.safety : textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-
-                    const SizedBox(height: 20),
-                  ],
+                    );
+                  }).toList(),
                 ),
-              ),
 
-              const SizedBox(height: 10),
+                const SizedBox(height: 20),
 
-              BouncingWidget(
-                onTap: _save,
-                child: Container(
-                  width: double.infinity,
-                  height: 48,
-                  decoration: BoxDecoration(
+                // 3. When distressed
+                Text(
+                  strings.isArabic
+                      ? 'عندما أشعر بالتوتر أو الضيق، أفضّل'
+                      : (strings.isFrench
+                          ? 'En cas de détresse, je préfère'
+                          : 'When I feel distressed, I prefer'),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
                     color: context.tokens.ink,
-                    borderRadius: BorderRadius.circular(context.tokens.buttonRadius),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    strings.isArabic
-                        ? 'حفظ تفضيلات التواصل'
-                        : (strings.isFrench
-                            ? 'Enregistrer les préférences'
-                            : 'Save preferences'),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: context.tokens.bg,
-                    ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: CommunicationPreferencesCatalog.distressPreferences.map((pref) {
+                    final isSelected = _distressPreferences.contains(pref.key);
+                    return MindPressable(
+                      selected: isSelected,
+                      semanticLabel: pref.localized(strings),
+                      onPressed: () {
+                        HapticFeedback.selectionClick();
+                        setState(() {
+                          if (isSelected) {
+                            _distressPreferences.remove(pref.key);
+                          } else {
+                            _distressPreferences.add(pref.key);
+                          }
+                        });
+                      },
+                      borderRadius: BorderRadius.circular(
+                        context.tokens.chipRadius,
+                      ),
+                      child: AnimatedContainer(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 140),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? context.tokens.cardTint
+                              : context.tokens.surface2,
+                          borderRadius: BorderRadius.circular(
+                            context.tokens.chipRadius,
+                          ),
+                          border: Border.all(
+                            color: isSelected ? context.tokens.ink : border,
+                            width: isSelected ? 1 : 0.8,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (isSelected) ...[
+                              Icon(
+                                CupertinoIcons.checkmark,
+                                size: 12,
+                                color: context.tokens.ink,
+                              ),
+                              const SizedBox(width: 4),
+                            ],
+                            Text(
+                              pref.localized(strings),
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: isSelected
+                                    ? context.tokens.ink
+                                    : textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+
+                const SizedBox(height: 20),
+
+                // 4. What I dislike
+                Text(
+                  strings.isArabic
+                      ? 'أساليب أنفر منها ولا تناسبني'
+                      : (strings.isFrench
+                          ? 'Ce que je préfère éviter'
+                          : 'What I dislike or avoid'),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: context.tokens.safety,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: CommunicationPreferencesCatalog.dislikedApproaches.map((item) {
+                    final isSelected = _dislikedApproaches.contains(item.key);
+                    return MindPressable(
+                      selected: isSelected,
+                      semanticLabel: item.localized(strings),
+                      onPressed: () {
+                        HapticFeedback.selectionClick();
+                        setState(() {
+                          if (isSelected) {
+                            _dislikedApproaches.remove(item.key);
+                          } else {
+                            _dislikedApproaches.add(item.key);
+                          }
+                        });
+                      },
+                      borderRadius: BorderRadius.circular(
+                        context.tokens.chipRadius,
+                      ),
+                      child: AnimatedContainer(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 140),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? context.tokens.safetySoft
+                              : context.tokens.surface2,
+                          borderRadius: BorderRadius.circular(
+                            context.tokens.chipRadius,
+                          ),
+                          border: Border.all(
+                            color: isSelected ? context.tokens.safety : border,
+                            width: isSelected ? 1 : 0.8,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (isSelected) ...[
+                              Icon(
+                                CupertinoIcons.minus_circle,
+                                size: 12,
+                                color: context.tokens.safety,
+                              ),
+                              const SizedBox(width: 4),
+                            ],
+                            Text(
+                              item.localized(strings),
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: isSelected
+                                    ? context.tokens.safety
+                                    : textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+
+                const SizedBox(height: 20),
+              ],
+            ),
           ),
-        ),
+
+          const SizedBox(height: 10),
+
+          MindButton(
+            text: strings.isArabic
+                ? 'حفظ تفضيلات التواصل'
+                : (strings.isFrench
+                    ? 'Enregistrer les préférences'
+                    : 'Save preferences'),
+            isFullWidth: true,
+            onPressed: _save,
+          ),
+        ],
       ),
     );
   }

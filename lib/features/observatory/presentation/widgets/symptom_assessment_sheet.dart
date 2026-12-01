@@ -1,9 +1,13 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
+import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_chip.dart';
+import '../../../../core/widgets/mind_pressable.dart';
 import '../../../../core/widgets/mind_sheet.dart';
 import '../../../../core/widgets/mind_spinner.dart';
 import '../../../../core/widgets/mind_toast.dart';
@@ -18,9 +22,17 @@ class SymptomAssessmentSheet extends ConsumerStatefulWidget {
   const SymptomAssessmentSheet({
     super.key,
     required this.selectedSymptoms,
+    this.showHeader = true,
   });
 
   final List<SymptomEntry> selectedSymptoms;
+  final bool showHeader;
+
+  static String _title(AppStrings strings, int count) => strings.isArabic
+      ? 'تقييم تجارب الأعراض ($count)'
+      : (strings.isFrench
+            ? 'Évaluation des ressentis ($count)'
+            : 'Symptom assessment ($count)');
 
   static Future<void> show(
     BuildContext context, {
@@ -28,12 +40,18 @@ class SymptomAssessmentSheet extends ConsumerStatefulWidget {
   }) {
     if (selectedSymptoms.isEmpty) return Future.value();
     HapticFeedback.lightImpact();
+    final strings = AppStrings.of(context);
     return showMindSheet(
       context: context,
-      showGrabHandle: false,
+      title: _title(strings, selectedSymptoms.length),
+      headerIcon: CupertinoIcons.waveform_path_ecg,
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
-      builder: (_) => SymptomAssessmentSheet(selectedSymptoms: selectedSymptoms),
+      padding: const EdgeInsets.fromLTRB(18, 6, 18, 16),
+      builder: (_) => SymptomAssessmentSheet(
+        selectedSymptoms: selectedSymptoms,
+        showHeader: false,
+      ),
     );
   }
 
@@ -123,92 +141,80 @@ class _SymptomAssessmentSheetState extends ConsumerState<SymptomAssessmentSheet>
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final strings = ref.watch(appStringsProvider);
-    final isAr = strings.isArabic;
 
-    final bg = tokens.surface;
     final surfaceColor = tokens.surface2;
     final borderColor = tokens.line;
     final textPrimary = tokens.ink;
     final textSecondary = tokens.ink2;
 
-    return Container(
+    return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.90,
+        maxHeight:
+            MediaQuery.sizeOf(context).height *
+            (widget.showHeader ? 0.90 : 0.72),
       ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(tokens.sheetRadius)),
-        border: Border.all(color: borderColor, width: 1),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Drag handle
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                margin: const EdgeInsets.only(top: 10, bottom: 8),
-                decoration: BoxDecoration(
-                  color: tokens.lineStrong,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-
-            // Header bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.assessment_outlined, size: 16, color: tokens.m1),
-                      const SizedBox(width: 8),
-                      Text(
-                        isAr
-                            ? 'تقييم تجارب الأعراض (${widget.selectedSymptoms.length})'
-                            : (strings.isFrench
-                                ? 'Évaluation des ressentis (${widget.selectedSymptoms.length})'
-                                : 'Symptom assessment (${widget.selectedSymptoms.length})'),
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.2,
-                          color: textSecondary,
-                        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.showHeader) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      CupertinoIcons.waveform_path_ecg,
+                      size: 16,
+                      color: tokens.m1,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      SymptomAssessmentSheet._title(
+                        strings,
+                        widget.selectedSymptoms.length,
                       ),
-                    ],
+                      style: TextStyle(
+                        fontSize: 13.0,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.2,
+                        color: textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                IconButton(
+                  tooltip: strings.closeBtn,
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
                   ),
-                  IconButton(
-                    tooltip: strings.closeBtn,
-                    icon: Icon(Icons.close_rounded, size: 18, color: textSecondary),
-                    onPressed: () => Navigator.of(context).pop(),
+                  icon: Icon(
+                    CupertinoIcons.xmark,
+                    size: 18,
+                    color: textSecondary,
                   ),
-                ],
-              ),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ],
             ),
             const Divider(height: 1, thickness: 1),
+          ],
 
-            // Content
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(18),
-                child: _buildCurrentStep(
-                  strings,
-                  tokens,
-                  textPrimary,
-                  textSecondary,
-                  surfaceColor,
-                  borderColor,
-                ),
+          // Content
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(top: 10, bottom: 8),
+              child: _buildCurrentStep(
+                strings,
+                tokens,
+                textPrimary,
+                textSecondary,
+                surfaceColor,
+                borderColor,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -381,22 +387,10 @@ class _SymptomAssessmentSheetState extends ConsumerState<SymptomAssessmentSheet>
             ),
           ].map((item) {
             final isSelected = _selectedSomatic == item.id;
-            return ChoiceChip(
-              label: Text(item.label),
+            return MindChip(
+              label: item.label,
               selected: isSelected,
-              onSelected: (_) => setState(() => _selectedSomatic = item.id),
-              labelStyle: TextStyle(
-                fontSize: 12.5,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? textPrimary : textSecondary,
-              ),
-              backgroundColor: surfaceColor,
-              selectedColor: tokens.selectedTintFor(tokens.m1),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(tokens.chipRadius),
-                side: BorderSide(color: isSelected ? tokens.m1 : borderColor),
-              ),
-              showCheckmark: false,
+              onTap: () => setState(() => _selectedSomatic = item.id),
             );
           }).toList(),
         ),
@@ -454,46 +448,23 @@ class _SymptomAssessmentSheetState extends ConsumerState<SymptomAssessmentSheet>
             ),
           ].map((item) {
             final isSelected = _selectedContext == item.id;
-            return ChoiceChip(
-              label: Text(item.label),
+            return MindChip(
+              label: item.label,
               selected: isSelected,
-              onSelected: (_) => setState(() => _selectedContext = item.id),
-              labelStyle: TextStyle(
-                fontSize: 12.5,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? textPrimary : textSecondary,
-              ),
-              backgroundColor: surfaceColor,
-              selectedColor: tokens.selectedTintFor(tokens.m1),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(tokens.chipRadius),
-                side: BorderSide(color: isSelected ? tokens.m1 : borderColor),
-              ),
-              showCheckmark: false,
+              onTap: () => setState(() => _selectedContext = item.id),
             );
           }).toList(),
         ),
         const SizedBox(height: 24),
 
-        SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: FilledButton(
-            onPressed: () => setState(() => _step = 1),
-            style: FilledButton.styleFrom(
-              backgroundColor: tokens.ink,
-              foregroundColor: tokens.bg,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.buttonRadius)),
-            ),
-            child: Text(
-              isAr
-                  ? 'متابعة الاستكشاف'
-                  : (strings.isFrench
-                      ? 'Poursuivre l’exploration'
-                      : 'Continue Exploration'),
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
-            ),
-          ),
+        MindButton(
+          text: isAr
+              ? 'متابعة الاستكشاف'
+              : (strings.isFrench
+                  ? 'Poursuivre l’exploration'
+                  : 'Continue Exploration'),
+          isFullWidth: true,
+          onPressed: () => setState(() => _step = 1),
         ),
       ],
     );
@@ -553,7 +524,7 @@ class _SymptomAssessmentSheetState extends ConsumerState<SymptomAssessmentSheet>
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.psychology_outlined, size: 20, color: tokens.m1),
+              Icon(CupertinoIcons.lightbulb, size: 20, color: tokens.m1),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -584,12 +555,16 @@ class _SymptomAssessmentSheetState extends ConsumerState<SymptomAssessmentSheet>
           final isSelected = _userAdaptiveAnswer == opt;
           return Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: InkWell(
+            child: MindPressable(
+              selected: isSelected,
+              semanticLabel: opt,
               borderRadius: BorderRadius.circular(tokens.rowRadius),
-              onTap: () => setState(() => _userAdaptiveAnswer = opt),
+              onPressed: () => setState(() => _userAdaptiveAnswer = opt),
               child: Container(
                 width: double.infinity,
+                constraints: const BoxConstraints(minHeight: 48),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                alignment: AlignmentDirectional.centerStart,
                 decoration: BoxDecoration(
                   color: isSelected
                       ? tokens.selectedTintFor(tokens.m1)
@@ -602,7 +577,7 @@ class _SymptomAssessmentSheetState extends ConsumerState<SymptomAssessmentSheet>
                 child: Text(
                   opt,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 12.5,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     color: textPrimary,
                   ),
@@ -646,36 +621,24 @@ class _SymptomAssessmentSheetState extends ConsumerState<SymptomAssessmentSheet>
         Row(
           children: [
             Expanded(
-              child: OutlinedButton(
+              child: MindButton(
+                text: isAr
+                    ? 'رجوع'
+                    : (strings.isFrench ? 'Retour' : 'Back'),
+                variant: MindButtonVariant.secondary,
                 onPressed: () => setState(() => _step = 0),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: textSecondary,
-                  side: BorderSide(color: borderColor),
-                  minimumSize: const Size(48, 48),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.buttonRadius)),
-                ),
-                child: Text(isAr ? 'رجوع' : (strings.isFrench ? 'Retour' : 'Back')),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               flex: 2,
-              child: FilledButton(
+              child: MindButton(
+                text: isAr
+                    ? 'استخلاص التحليل الفوري'
+                    : (strings.isFrench
+                        ? 'Générer l’analyse immédiate'
+                        : 'Generate Immediate Analysis'),
                 onPressed: _runAnalysis,
-                style: FilledButton.styleFrom(
-                  backgroundColor: tokens.ink,
-                  foregroundColor: tokens.bg,
-                  minimumSize: const Size(48, 48),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.buttonRadius)),
-                ),
-                child: Text(
-                  isAr
-                      ? 'استخلاص التحليل الفوري'
-                      : (strings.isFrench
-                          ? 'Générer l’analyse immédiate'
-                          : 'Generate Immediate Analysis'),
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                ),
               ),
             ),
           ],
@@ -715,7 +678,11 @@ class _SymptomAssessmentSheetState extends ConsumerState<SymptomAssessmentSheet>
             children: [
               Row(
                 children: [
-                  Icon(Icons.insights_outlined, size: 16, color: tokens.m1),
+                  Icon(
+                    CupertinoIcons.chart_bar_alt_fill,
+                    size: 16,
+                    color: tokens.m1,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     isAr
@@ -774,16 +741,22 @@ class _SymptomAssessmentSheetState extends ConsumerState<SymptomAssessmentSheet>
                       ),
                     ),
                     const SizedBox(width: 8),
-                    InkWell(
-                      onTap: () {
+                    MindPressable(
+                      onPressed: () {
                         Navigator.of(context).pop();
                         ContextualSupportSheet.show(
                           context,
-                          initialChoice: _intensity >= 7 ? SupportChoice.settle : SupportChoice.action,
+                          initialChoice: _intensity >= 7
+                              ? SupportChoice.settle
+                              : SupportChoice.action,
                         );
                       },
+                      borderRadius: BorderRadius.circular(8),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 8,
+                        ),
                         child: Text(
                           isAr
                               ? 'فتح الدعم الفوري →'
@@ -824,7 +797,11 @@ class _SymptomAssessmentSheetState extends ConsumerState<SymptomAssessmentSheet>
             ),
             child: Row(
               children: [
-                Icon(Icons.tune_outlined, size: 16, color: tokens.m1),
+                Icon(
+                  CupertinoIcons.slider_horizontal_3,
+                  size: 16,
+                  color: tokens.m1,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -842,25 +819,14 @@ class _SymptomAssessmentSheetState extends ConsumerState<SymptomAssessmentSheet>
         const SizedBox(height: 20),
 
         // Action buttons
-        SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: FilledButton(
-            onPressed: _saveReportAndClose,
-            style: FilledButton.styleFrom(
-              backgroundColor: tokens.ink,
-              foregroundColor: tokens.bg,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.buttonRadius)),
-            ),
-            child: Text(
-              isAr
-                  ? 'توثيق التقرير في أرشيف المرصد'
-                  : (strings.isFrench
-                      ? 'Enregistrer dans l’Observatoire'
-                      : 'Log to Observatory Timeline'),
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-            ),
-          ),
+        MindButton(
+          text: isAr
+              ? 'توثيق التقرير في أرشيف المرصد'
+              : (strings.isFrench
+                  ? 'Enregistrer dans l’Observatoire'
+                  : 'Log to Observatory Timeline'),
+          isFullWidth: true,
+          onPressed: _saveReportAndClose,
         ),
       ],
     );

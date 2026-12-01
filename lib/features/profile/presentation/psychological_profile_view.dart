@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import '../../../app/theme/mind_tokens.dart';
 import '../../../core/widgets/fingerprint_thread_signature.dart';
 import '../../../core/widgets/mind_empty_state.dart';
 import '../../../core/widgets/mind_page_container.dart';
+import '../../../core/widgets/mind_pressable.dart';
 import '../../../core/widgets/mind_spinner.dart';
 import '../../../core/widgets/mind_switch.dart';
 import '../../auth/controllers/auth_controller.dart';
@@ -108,7 +110,7 @@ class PsychologicalProfileView extends ConsumerWidget {
                 context: context,
                 title: strings.sectionAboutMe,
                 subtitle: strings.sectionAboutMeDesc,
-                icon: Icons.person_outline_rounded,
+                icon: CupertinoIcons.person,
                 isCompleted: profile.hasAboutMe,
                 strings: strings,
                 isDark: isDark,
@@ -134,7 +136,7 @@ class PsychologicalProfileView extends ConsumerWidget {
                 context: context,
                 title: strings.conditionsSectionTitle,
                 subtitle: strings.conditionsSectionSubtitle,
-                icon: Icons.psychology_outlined,
+                icon: CupertinoIcons.lightbulb,
                 isCompleted: profile.hasExperiences,
                 strings: strings,
                 isDark: isDark,
@@ -161,7 +163,7 @@ class PsychologicalProfileView extends ConsumerWidget {
                 context: context,
                 title: strings.sectionSymptoms,
                 subtitle: strings.sectionSymptomsDesc,
-                icon: Icons.grain_outlined,
+                icon: CupertinoIcons.square_grid_2x2,
                 isCompleted: profile.hasSymptoms,
                 strings: strings,
                 isDark: isDark,
@@ -188,7 +190,7 @@ class PsychologicalProfileView extends ConsumerWidget {
                 context: context,
                 title: strings.sectionGoals,
                 subtitle: strings.sectionGoalsDesc,
-                icon: Icons.track_changes_outlined,
+                icon: CupertinoIcons.compass,
                 isCompleted: profile.hasGoals,
                 strings: strings,
                 isDark: isDark,
@@ -215,7 +217,7 @@ class PsychologicalProfileView extends ConsumerWidget {
                 context: context,
                 title: strings.optionalDetailsTitle,
                 subtitle: strings.sectionContextDesc,
-                icon: Icons.edit_note_rounded,
+                icon: CupertinoIcons.doc_text,
                 isCompleted: profile.hasContext,
                 strings: strings,
                 isDark: isDark,
@@ -240,7 +242,7 @@ class PsychologicalProfileView extends ConsumerWidget {
                 context: context,
                 title: strings.sectionCommunication,
                 subtitle: strings.sectionCommunicationDesc,
-                icon: Icons.tune_rounded,
+                icon: CupertinoIcons.slider_horizontal_3,
                 isCompleted: profile.hasCommunicationPrefs,
                 strings: strings,
                 isDark: isDark,
@@ -322,7 +324,7 @@ class PsychologicalProfileView extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Icons.medical_services_outlined,
+                    CupertinoIcons.heart_circle,
                     size: 16,
                     color: tokens.ink,
                   ),
@@ -452,11 +454,7 @@ class PsychologicalProfileView extends ConsumerWidget {
                   const FingerprintThreadSignature(size: 20, animated: false),
                   const SizedBox(width: 8),
                   Text(
-                    strings.isArabic
-                        ? 'نظرة عامة على الملف'
-                        : (strings.isFrench
-                              ? 'Aperçu du profil'
-                              : 'Profile overview'),
+                    strings.profileOverviewTitle,
                     style: TextStyle(
                       fontSize: 13.0,
                       fontWeight: FontWeight.w800,
@@ -481,11 +479,7 @@ class PsychologicalProfileView extends ConsumerWidget {
                 child: Text(
                   isClinicAccount
                       ? strings.connectedToClinicBadge
-                      : (strings.isArabic
-                            ? 'حساب محلي آمن'
-                            : (strings.isFrench
-                                  ? 'Compte local sécurisé'
-                                  : 'Private on device')),
+                      : strings.privacyBadgeTitle,
                   style: TextStyle(
                     fontSize: 12.0,
                     fontWeight: FontWeight.w700,
@@ -538,86 +532,84 @@ class PsychologicalProfileView extends ConsumerWidget {
         borderRadius: BorderRadius.circular(context.tokens.cardRadius),
         border: Border.all(color: borderColor, width: 1),
       ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onEdit,
-          borderRadius: BorderRadius.circular(context.tokens.cardRadius),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top Header Row
-                Row(
-                  children: [
-                    Icon(icon, size: 16, color: context.tokens.ink),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: strings.isArabic ? 0 : 0.4,
-                          color: textPrimary,
-                        ),
+      child: MindPressable(
+        onPressed: onEdit,
+        borderRadius: BorderRadius.circular(context.tokens.cardRadius),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Top Header Row
+              Row(
+                children: [
+                  Icon(icon, size: 16, color: context.tokens.ink),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: strings.isArabic ? 0 : 0.4,
+                        color: textPrimary,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 2,
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isCompleted
+                          ? context.tokens.cardTint
+                          : context.tokens.surface2,
+                      borderRadius: BorderRadius.circular(
+                        context.tokens.chipRadius,
                       ),
-                      decoration: BoxDecoration(
+                      border: Border.all(
                         color: isCompleted
-                            ? context.tokens.cardTint
-                            : context.tokens.surface2,
-                        borderRadius: BorderRadius.circular(
-                          context.tokens.chipRadius,
-                        ),
-                        border: Border.all(
-                          color: isCompleted
-                              ? context.tokens.ink.withValues(alpha: 0.35)
-                              : borderColor,
-                          width: 0.8,
-                        ),
+                            ? context.tokens.ink.withValues(alpha: 0.35)
+                            : borderColor,
+                        width: 0.8,
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (isCompleted) ...[
-                            Icon(
-                              Icons.check,
-                              size: 10,
-                              color: context.tokens.ink,
-                            ),
-                            const SizedBox(width: 4),
-                          ],
-                      Text(
-                            isCompleted
-                                ? strings.profileCompletedBadge
-                                : strings.profileNotCompletedBadge,
-                            style: TextStyle(
-                              fontSize: 12.0,
-                              fontWeight: FontWeight.w700,
-                              color: isCompleted
-                                  ? context.tokens.ink
-                                  : textSecondary,
-                            ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isCompleted) ...[
+                          Icon(
+                            CupertinoIcons.checkmark,
+                            size: 10,
+                            color: context.tokens.ink,
                           ),
+                          const SizedBox(width: 4),
                         ],
-                      ),
+                        Text(
+                          isCompleted
+                              ? strings.profileCompletedBadge
+                              : strings.profileNotCompletedBadge,
+                          style: TextStyle(
+                            fontSize: 12.0,
+                            fontWeight: FontWeight.w700,
+                            color: isCompleted
+                                ? context.tokens.ink
+                                : textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.edit_outlined,
-                      size: 14,
-                      color: context.tokens.ink,
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(
+                    CupertinoIcons.pencil,
+                    size: 14,
+                    color: context.tokens.ink,
+                  ),
+                ],
+              ),
                 const SizedBox(height: 6),
                 Text(
                   subtitle,
@@ -631,10 +623,9 @@ class PsychologicalProfileView extends ConsumerWidget {
                 Divider(color: borderColor, height: 1),
                 const SizedBox(height: 10),
 
-                // Section Specific Content Summary
-                content,
-              ],
-            ),
+              // Section Specific Content Summary
+              content,
+            ],
           ),
         ),
       ),
@@ -1108,7 +1099,7 @@ class PsychologicalProfileView extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.shield_outlined, size: 16, color: context.tokens.ink),
+              Icon(CupertinoIcons.shield, size: 16, color: context.tokens.ink),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1123,7 +1114,7 @@ class PsychologicalProfileView extends ConsumerWidget {
               ),
               IconButton(
                 icon: Icon(
-                  Icons.tune_rounded,
+                  CupertinoIcons.slider_horizontal_3,
                   size: 16,
                   color: context.tokens.ink,
                 ),

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -604,6 +605,50 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(MindSegmented), findsOneWidget);
         expect(find.text('Share with Psychiatrist'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      '9. ShareWithPsychiatristSheet passphrase toggle works and editing consent invalidates stale sync code',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: buildMindTheme(Brightness.light),
+              home: const Scaffold(body: ShareWithPsychiatristSheet()),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final fields = find.byType(TextField);
+        await tester.ensureVisible(fields.last);
+        await tester.enterText(fields.last, 'clinic-pass-99');
+        await tester.pumpAndSettle();
+
+        // Eye toggle flips obscureText on the passphrase field
+        expect(
+          tester.widget<TextField>(fields.last).obscureText,
+          isTrue,
+        );
+        await tester.tap(find.byIcon(CupertinoIcons.eye));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<TextField>(fields.last).obscureText,
+          isFalse,
+        );
+
+        await tester.ensureVisible(find.text('Generate Encrypted Sync Code'));
+        await tester.tap(find.text('Generate Encrypted Sync Code'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('MF-CLINIC-V1:'), findsOneWidget);
+
+        // Changing consent window invalidates the previously generated code
+        const en = AppStrings('en');
+        await tester.ensureVisible(find.text(en.daysWindowLabel(7)));
+        await tester.tap(find.text(en.daysWindowLabel(7)));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('MF-CLINIC-V1:'), findsNothing);
       },
     );
   });

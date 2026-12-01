@@ -825,7 +825,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             child: Row(
                               children: [
                                 Icon(
-                                  Icons.notifications_active_outlined,
+                                  CupertinoIcons.bell_fill,
                                   size: 16,
                                   color: tokens.primary,
                                 ),
@@ -860,7 +860,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   _buildSwitchRow(
                     tokens: tokens,
-                    icon: Icons.fingerprint_rounded,
+                    icon: CupertinoIcons.lock_shield,
                     title: strings.biometricLockTitle,
                     subtitle: strings.biometricLockDesc,
                     value: appLock.isEnabled,
@@ -1390,7 +1390,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (isSelected) ...[
-              Icon(Icons.check_rounded, size: 15, color: tokens.ink),
+              Icon(CupertinoIcons.checkmark, size: 15, color: tokens.ink),
               const SizedBox(width: 6),
             ],
             Flexible(
@@ -1493,6 +1493,8 @@ class _ChangePinDialogState extends ConsumerState<_ChangePinDialog> {
   final TextEditingController _newCtrl = TextEditingController();
   String? _errorMsg;
   bool _saving = false;
+  bool _obscureCurrent = true;
+  bool _obscureNew = true;
 
   @override
   void dispose() {
@@ -1514,21 +1516,46 @@ class _ChangePinDialogState extends ConsumerState<_ChangePinDialog> {
         children: [
           TextField(
             controller: _currentCtrl,
-            obscureText: true,
+            obscureText: _obscureCurrent,
             keyboardType: TextInputType.number,
             style: TextStyle(color: tokens.ink, fontSize: 14.5),
             decoration: InputDecoration(
               labelText: strings.currentPinLabel,
+              suffixIcon: IconButton(
+                tooltip: strings.toggleVisibilityTooltip,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: Icon(
+                  _obscureCurrent
+                      ? CupertinoIcons.eye
+                      : CupertinoIcons.eye_slash,
+                  size: 18,
+                  color: tokens.ink2,
+                ),
+                onPressed: () =>
+                    setState(() => _obscureCurrent = !_obscureCurrent),
+              ),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _newCtrl,
-            obscureText: true,
+            obscureText: _obscureNew,
             keyboardType: TextInputType.number,
             style: TextStyle(color: tokens.ink, fontSize: 14.5),
             decoration: InputDecoration(
               labelText: strings.newPinLabel,
+              suffixIcon: IconButton(
+                tooltip: strings.toggleVisibilityTooltip,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: Icon(
+                  _obscureNew
+                      ? CupertinoIcons.eye
+                      : CupertinoIcons.eye_slash,
+                  size: 18,
+                  color: tokens.ink2,
+                ),
+                onPressed: () => setState(() => _obscureNew = !_obscureNew),
+              ),
             ),
           ),
           if (_errorMsg != null) ...[

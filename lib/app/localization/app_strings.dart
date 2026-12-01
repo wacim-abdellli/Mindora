@@ -8295,6 +8295,10 @@ class AppStrings {
       ? 'تسجّل لليوم'
       : (isFrench ? 'Enregistré pour aujourd’hui' : 'Saved for today');
 
+  String get profileOverviewTitle => isArabic
+      ? 'نظرة عامة على الملف'
+      : (isFrench ? 'Aperçu du profil' : 'Profile overview');
+
   // Helper factory
   static AppStrings of(BuildContext context) {
     final locale = Localizations.localeOf(context);

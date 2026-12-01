@@ -1,9 +1,14 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/mind_tokens.dart';
+import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_chip.dart';
+import '../../../../core/widgets/mind_pressable.dart';
+import '../../../../core/widgets/mind_segmented.dart';
 import '../../../../core/widgets/mind_undo_banner.dart';
 import '../../../profile/controllers/profile_controller.dart';
 import '../../controllers/observatory_controllers.dart';
@@ -65,62 +70,19 @@ class _SymptomLibraryViewState extends ConsumerState<SymptomLibraryView> {
         // 0. Library vs Saved Reports Switcher
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-          child: Row(
-            children: [
-              Expanded(
-                child: ChoiceChip(
-                  label: Text(
-                    isAr
-                        ? 'مكتبة الأعراض'
-                        : (strings.isFrench ? 'Bibliothèque' : 'Symptom Library'),
-                  ),
-                  selected: !_showHistory,
-                  onSelected: (_) => setState(() => _showHistory = false),
-                  labelStyle: TextStyle(
-                    fontSize: 12,
-                    fontWeight: !_showHistory ? FontWeight.w700 : FontWeight.w500,
-                    color: !_showHistory ? textPrimary : textSecondary,
-                  ),
-                  backgroundColor: surfaceColor,
-                  selectedColor: tokens.selectedTintFor(tokens.m1),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(tokens.chipRadius),
-                    side: BorderSide(
-                      color: !_showHistory ? tokens.m1 : borderColor,
-                    ),
-                  ),
-                  showCheckmark: false,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ChoiceChip(
-                  label: Text(
-                    isAr
-                        ? 'السجل المحفوظ (${reports.length})'
-                        : (strings.isFrench
-                            ? 'Historique (${reports.length})'
-                            : 'Saved Logs (${reports.length})'),
-                  ),
-                  selected: _showHistory,
-                  onSelected: (_) => setState(() => _showHistory = true),
-                  labelStyle: TextStyle(
-                    fontSize: 12,
-                    fontWeight: _showHistory ? FontWeight.w700 : FontWeight.w500,
-                    color: _showHistory ? textPrimary : textSecondary,
-                  ),
-                  backgroundColor: surfaceColor,
-                  selectedColor: tokens.selectedTintFor(tokens.m1),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(tokens.chipRadius),
-                    side: BorderSide(
-                      color: _showHistory ? tokens.m1 : borderColor,
-                    ),
-                  ),
-                  showCheckmark: false,
-                ),
-              ),
+          child: MindSegmented(
+            index: _showHistory ? 1 : 0,
+            labels: [
+              isAr
+                  ? 'مكتبة الأعراض'
+                  : (strings.isFrench ? 'Bibliothèque' : 'Symptom Library'),
+              isAr
+                  ? 'السجل المحفوظ (${reports.length})'
+                  : (strings.isFrench
+                        ? 'Historique (${reports.length})'
+                        : 'Saved Logs (${reports.length})'),
             ],
+            onChanged: (idx) => setState(() => _showHistory = idx == 1),
           ),
         ),
         if (_showHistory) ...[
@@ -194,8 +156,21 @@ class _SymptomLibraryViewState extends ConsumerState<SymptomLibraryView> {
                                 ),
                                 IconButton(
                                   tooltip: strings.deleteEntryBtn,
-                                  icon: Icon(Icons.delete_outline_rounded, size: 18, color: textSecondary),
-                                  onPressed: () => _confirmDeleteReport(context, r, strings, tokens),
+                                  constraints: const BoxConstraints(
+                                    minWidth: 48,
+                                    minHeight: 48,
+                                  ),
+                                  icon: Icon(
+                                    CupertinoIcons.trash,
+                                    size: 18,
+                                    color: textSecondary,
+                                  ),
+                                  onPressed: () => _confirmDeleteReport(
+                                    context,
+                                    r,
+                                    strings,
+                                    tokens,
+                                  ),
                                 ),
                               ],
                             ),
@@ -270,7 +245,11 @@ class _SymptomLibraryViewState extends ConsumerState<SymptomLibraryView> {
                       color: tokens.ink3,
                       fontSize: 12,
                     ),
-                    prefixIcon: Icon(Icons.search_rounded, size: 18, color: textSecondary),
+                    prefixIcon: Icon(
+                      CupertinoIcons.search,
+                      size: 18,
+                      color: textSecondary,
+                    ),
                     filled: true,
                     fillColor: tokens.surface2,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -296,7 +275,11 @@ class _SymptomLibraryViewState extends ConsumerState<SymptomLibraryView> {
                     : (strings.isFrench
                         ? 'Ajouter un ressenti personnalisé'
                         : 'Add custom symptom'),
-                icon: const Icon(Icons.add_rounded, size: 20),
+                constraints: const BoxConstraints(
+                  minWidth: 48,
+                  minHeight: 48,
+                ),
+                icon: const Icon(CupertinoIcons.plus, size: 20),
                 style: IconButton.styleFrom(
                   foregroundColor: textPrimary,
                   side: BorderSide(color: borderColor),
@@ -314,53 +297,23 @@ class _SymptomLibraryViewState extends ConsumerState<SymptomLibraryView> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              ChoiceChip(
-                label: Text(isAr ? 'الكل' : (strings.isFrench ? 'Tout' : 'All')),
+              MindChip(
+                label: isAr ? 'الكل' : (strings.isFrench ? 'Tout' : 'All'),
                 selected: activeDomain == null,
-                onSelected: (_) =>
+                onTap: () =>
                     ref.read(selectedDomainFilterProvider.notifier).select(null),
-                labelStyle: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: activeDomain == null ? FontWeight.w700 : FontWeight.w500,
-                  color: activeDomain == null ? textPrimary : textSecondary,
-                ),
-                backgroundColor: surfaceColor,
-                selectedColor: tokens.selectedTintFor(tokens.m1),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(tokens.chipRadius),
-                  side: BorderSide(
-                    color: activeDomain == null ? tokens.m1 : borderColor,
-                  ),
-                ),
-                showCheckmark: false,
-                visualDensity: VisualDensity.compact,
               ),
               const SizedBox(width: 6),
               ...SymptomDomain.values.map((d) {
                 final isSelected = activeDomain == d;
                 return Padding(
                   padding: const EdgeInsetsDirectional.only(end: 6),
-                  child: ChoiceChip(
-                    label: Text(d.localized(strings)),
+                  child: MindChip(
+                    label: d.localized(strings),
                     selected: isSelected,
-                    onSelected: (_) =>
-                        ref.read(selectedDomainFilterProvider.notifier).select(
-                            isSelected ? null : d),
-                    labelStyle: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected ? textPrimary : textSecondary,
-                    ),
-                    backgroundColor: surfaceColor,
-                    selectedColor: tokens.selectedTintFor(tokens.m1),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(tokens.chipRadius),
-                      side: BorderSide(
-                        color: isSelected ? tokens.m1 : borderColor,
-                      ),
-                    ),
-                    showCheckmark: false,
-                    visualDensity: VisualDensity.compact,
+                    onTap: () => ref
+                        .read(selectedDomainFilterProvider.notifier)
+                        .select(isSelected ? null : d),
                   ),
                 );
               }),
@@ -390,13 +343,18 @@ class _SymptomLibraryViewState extends ConsumerState<SymptomLibraryView> {
                     final symptom = filteredSymptoms[index];
                     final isSelected = selectedIds.contains(symptom.id);
 
-                    return InkWell(
+                    return MindPressable(
+                      selected: isSelected,
+                      semanticLabel: symptom.title(strings),
                       borderRadius: BorderRadius.circular(tokens.rowRadius),
-                      onTap: () {
+                      onPressed: () {
                         HapticFeedback.selectionClick();
-                        ref.read(selectedSymptomIdsProvider.notifier).toggle(symptom.id);
+                        ref
+                            .read(selectedSymptomIdsProvider.notifier)
+                            .toggle(symptom.id);
                       },
                       child: Container(
+                        constraints: const BoxConstraints(minHeight: 56),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: isSelected
@@ -411,19 +369,17 @@ class _SymptomLibraryViewState extends ConsumerState<SymptomLibraryView> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Checkbox(
-                              value: isSelected,
-                              activeColor: tokens.m1,
-                              checkColor: tokens.onMood,
-                              visualDensity: VisualDensity.compact,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 1),
+                              child: Icon(
+                                isSelected
+                                    ? CupertinoIcons.check_mark_circled_solid
+                                    : CupertinoIcons.circle,
+                                size: 22,
+                                color: isSelected ? tokens.m1 : tokens.ink3,
                               ),
-                              onChanged: (_) {
-                                ref.read(selectedSymptomIdsProvider.notifier).toggle(symptom.id);
-                              },
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -537,43 +493,40 @@ class _SymptomLibraryViewState extends ConsumerState<SymptomLibraryView> {
                             color: textPrimary,
                           ),
                         ),
-                        InkWell(
-                          onTap: () =>
+                        MindPressable(
+                          onPressed: () =>
                               ref.read(selectedSymptomIdsProvider.notifier).clear(),
-                          child: Text(
-                            isAr
-                                ? 'إلغاء التحديد'
-                                : (strings.isFrench
-                                    ? 'Tout désélectionner'
-                                    : 'Clear selection'),
-                            style: TextStyle(fontSize: 12.5, color: textSecondary),
+                          borderRadius: BorderRadius.circular(8),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Text(
+                              isAr
+                                  ? 'إلغاء التحديد'
+                                  : (strings.isFrench
+                                      ? 'Tout désélectionner'
+                                      : 'Clear selection'),
+                              style: TextStyle(fontSize: 12.5, color: textSecondary),
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  FilledButton(
+                  MindButton(
+                    text: isAr
+                        ? 'تقييم الأعراض الآن'
+                        : (strings.isFrench
+                            ? 'Évaluer ces ressentis'
+                            : 'Assess Symptoms'),
                     onPressed: () {
                       final all = ref.read(filteredSymptomsProvider);
                       final selected =
                           all.where((s) => selectedIds.contains(s.id)).toList();
-                      SymptomAssessmentSheet.show(context, selectedSymptoms: selected);
+                      SymptomAssessmentSheet.show(
+                        context,
+                        selectedSymptoms: selected,
+                      );
                     },
-                    style: FilledButton.styleFrom(
-                      backgroundColor: tokens.ink,
-                      foregroundColor: tokens.bg,
-                      minimumSize: const Size(48, 48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.buttonRadius)),
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                    ),
-                    child: Text(
-                      isAr
-                          ? 'تقييم الأعراض الآن'
-                          : (strings.isFrench
-                              ? 'Évaluer ces ressentis'
-                              : 'Assess Symptoms'),
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
-                    ),
                   ),
                 ],
               ),

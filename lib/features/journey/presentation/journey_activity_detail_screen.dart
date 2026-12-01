@@ -1,11 +1,14 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/app_strings.dart';
 import '../../../app/theme/mind_tokens.dart';
-import '../../../core/widgets/bouncing_widget.dart';
+import '../../../core/widgets/mind_button.dart';
 import '../../../core/widgets/mind_nav_bar.dart';
+import '../../../core/widgets/mind_pressable.dart';
+import '../../../core/widgets/mind_toast.dart';
 import '../controllers/journey_controller.dart';
 import '../domain/journey_activity.dart';
 
@@ -80,26 +83,10 @@ class _JourneyActivityDetailScreenState
 
     if (mounted) {
       final strings = ref.read(appStringsProvider);
-      final tokens = context.tokens;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: tokens.surface,
-          content: Text(
-            strings.reflectionSavedSnackbar,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: tokens.ink,
-            ),
-          ),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-            side: BorderSide(
-              color: tokens.line,
-            ),
-          ),
-        ),
+      showMindToast(
+        context,
+        strings.reflectionSavedSnackbar,
+        variant: MindToastVariant.success,
       );
     }
   }
@@ -151,17 +138,24 @@ class _JourneyActivityDetailScreenState
                     ),
                   ),
                 ),
-                InkWell(
-                  onTap: _toggleCompleted,
-                  borderRadius: BorderRadius.circular(8),
+                MindPressable(
+                  selected: _isCompleted,
+                  semanticLabel: _isCompleted
+                      ? strings.activityCompletedBadge
+                      : strings.activityInProgressBadge,
+                  onPressed: _toggleCompleted,
+                  borderRadius: BorderRadius.circular(10),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    constraints: const BoxConstraints(minHeight: 40),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: _isCompleted
                           ? context.tokens.cardTint
                           : context.tokens.surface2,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: _isCompleted
                             ? context.tokens.ink
@@ -174,12 +168,10 @@ class _JourneyActivityDetailScreenState
                       children: [
                         Icon(
                           _isCompleted
-                              ? Icons.check_circle_rounded
-                              : Icons.radio_button_unchecked_rounded,
-                          size: 13,
-                          color: _isCompleted
-                              ? tokens.m1
-                              : textSecondary,
+                              ? CupertinoIcons.check_mark_circled_solid
+                              : CupertinoIcons.circle,
+                          size: 14,
+                          color: _isCompleted ? tokens.m1 : textSecondary,
                         ),
                         const SizedBox(width: 5),
                         Text(
@@ -189,9 +181,7 @@ class _JourneyActivityDetailScreenState
                           style: TextStyle(
                             fontSize: 12.0,
                             fontWeight: FontWeight.w700,
-                            color: _isCompleted
-                                ? tokens.m1
-                                : textSecondary,
+                            color: _isCompleted ? tokens.m1 : textSecondary,
                           ),
                         ),
                       ],
@@ -370,8 +360,8 @@ class _JourneyActivityDetailScreenState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Icon(
-                            Icons.help_outline_rounded,
-                            size: 15,
+                            CupertinoIcons.question_circle,
+                            size: 16,
                             color: MindTokens.moodRestless,
                           ),
                           const SizedBox(width: 8),
@@ -479,51 +469,24 @@ class _JourneyActivityDetailScreenState
             const SizedBox(height: 24),
 
             // Action Buttons
-            BouncingWidget(
-              onTap: _saveReflection,
-              child: Container(
-                width: double.infinity,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: context.tokens.ink,
-                  borderRadius: BorderRadius.circular(context.tokens.buttonRadius),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  strings.saveReflectionBtn,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6,
-                    color: context.tokens.bg,
-                  ),
-                ),
-              ),
+            MindButton(
+              text: strings.saveReflectionBtn,
+              isFullWidth: true,
+              onPressed: _saveReflection,
             ),
 
             const SizedBox(height: 10),
 
             Center(
-              child: TextButton.icon(
-                style: TextButton.styleFrom(
-                  foregroundColor: _isCompleted
-                      ? MindTokens.moodCalm
-                      : textSecondary,
-                  visualDensity: VisualDensity.compact,
-                ),
-                icon: Icon(
-                  _isCompleted
-                      ? Icons.check_circle_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  size: 15,
-                ),
-                label: Text(
-                  _isCompleted
-                      ? strings.activityCompletedBadge
-                      : strings.markAsCompletedBtn,
-                  style: const TextStyle(
-                      fontSize: 12.5, fontWeight: FontWeight.w700),
-                ),
+              child: MindButton(
+                text: _isCompleted
+                    ? strings.activityCompletedBadge
+                    : strings.markAsCompletedBtn,
+                variant: MindButtonVariant.ghost,
+                size: MindButtonSize.sm,
+                leadingIcon: _isCompleted
+                    ? CupertinoIcons.check_mark_circled_solid
+                    : CupertinoIcons.circle,
                 onPressed: () {
                   _toggleCompleted();
                   _saveReflection();

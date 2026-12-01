@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,15 +20,21 @@ import 'share_with_psychiatrist_sheet.dart';
 /// Synthesizes period highlights, between-session focus completion, and
 /// consultation priorities before handing off into [ShareWithPsychiatristSheet].
 class PreVisitBriefSheet extends ConsumerStatefulWidget {
-  const PreVisitBriefSheet({super.key});
+  const PreVisitBriefSheet({super.key, this.showHeader = true});
+
+  final bool showHeader;
 
   static Future<void> show(BuildContext context) {
+    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      showGrabHandle: false,
+      title: strings.preVisitBriefTitle,
+      subtitle: strings.preVisitBriefSubtitle,
+      headerIcon: CupertinoIcons.doc_plaintext,
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
-      builder: (_) => const PreVisitBriefSheet(),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+      builder: (_) => const PreVisitBriefSheet(showHeader: false),
     );
   }
 
@@ -79,7 +86,6 @@ class _PreVisitBriefSheetState extends ConsumerState<PreVisitBriefSheet> {
     final traces = ref.watch(mindTraceControllerProvider).value ?? const [];
     final baseline = PersonalBaseline.fromTraces(traces, baselineDays: 30);
     final activeFocus = ref.watch(postVisitFocusControllerProvider).value;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     final stabilizers = baseline.recoveryLedger.stabilizers.take(2).toList();
     final feedbackChoices = [
@@ -88,106 +94,88 @@ class _PreVisitBriefSheetState extends ConsumerState<PreVisitBriefSheet> {
       strings.focusFeedbackAdjust,
     ];
 
-    return Container(
+    return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.90,
+        maxHeight:
+            MediaQuery.sizeOf(context).height *
+            (widget.showHeader ? 0.90 : 0.72),
       ),
-      decoration: BoxDecoration(
-        color: tokens.surface,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(tokens.sheetRadius),
-        ),
-        border: Border(top: BorderSide(color: tokens.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: bottomInset),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 10),
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: tokens.line,
-                    borderRadius: BorderRadius.circular(2),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.showHeader) ...[
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Icon(
+                    CupertinoIcons.doc_plaintext,
+                    size: 20,
+                    color: tokens.m1,
                   ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 12, 8),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.assignment_outlined,
-                      size: 20,
-                      color: tokens.m1,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            strings.preVisitBriefTitle,
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                              color: tokens.ink,
-                            ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          strings.preVisitBriefTitle,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: tokens.ink,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            strings.preVisitBriefSubtitle,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: tokens.ink2,
-                              height: 1.35,
-                            ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          strings.preVisitBriefSubtitle,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: tokens.ink2,
+                            height: 1.35,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      tooltip:
-                          MaterialLocalizations.of(context).closeButtonTooltip,
-                      constraints: const BoxConstraints(
-                        minWidth: 48,
-                        minHeight: 48,
-                      ),
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(Icons.close_rounded, color: tokens.ink2),
+                  ),
+                  IconButton(
+                    tooltip:
+                        MaterialLocalizations.of(context).closeButtonTooltip,
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
                     ),
-                  ],
-                ),
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(CupertinoIcons.xmark, color: tokens.ink2),
+                  ),
+                ],
               ),
-              Divider(height: 1, color: tokens.line),
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // 1. Period Snapshot Highlights
-                      MindCard(
-                        variant: MindCardVariant.flat,
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+          ],
+          Divider(height: 1, color: tokens.line),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // 1. Period Snapshot Highlights
+                  MindCard(
+                    variant: MindCardVariant.flat,
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
                           children: [
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                MindBadge(
-                                  icon: Icons.calendar_today_outlined,
-                                  label: strings.daysWindowLabel(
-                                    baseline.totalRecordedDays,
-                                  ),
-                                ),
+                            MindBadge(
+                              icon: CupertinoIcons.calendar,
+                              label: strings.daysWindowLabel(
+                                baseline.totalRecordedDays,
+                              ),
+                            ),
                                 if (baseline.averageMoodIntensity != null)
                                   MindBadge(
                                     label:
@@ -334,7 +322,9 @@ class _PreVisitBriefSheetState extends ConsumerState<PreVisitBriefSheet> {
                       MindButton(
                         text: strings.continueToShareBtn,
                         variant: MindButtonVariant.primary,
-                        leadingIcon: Icons.arrow_forward_rounded,
+                        leadingIcon: strings.isArabic
+                            ? CupertinoIcons.arrow_left
+                            : CupertinoIcons.arrow_right,
                         isFullWidth: true,
                         onPressed: () => _continueToShare(context),
                       ),
@@ -344,8 +334,6 @@ class _PreVisitBriefSheetState extends ConsumerState<PreVisitBriefSheet> {
               ),
             ],
           ),
-        ),
-      ),
-    );
+        );
   }
 }

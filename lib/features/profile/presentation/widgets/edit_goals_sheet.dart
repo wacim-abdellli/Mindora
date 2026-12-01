@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,27 +6,42 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/lab_theme.dart';
 import '../../../../app/theme/mind_tokens.dart';
-import '../../../../core/widgets/bouncing_widget.dart';
+import '../../../../core/widgets/mind_button.dart';
+import '../../../../core/widgets/mind_pressable.dart';
 import '../../../../core/widgets/mind_sheet.dart';
 import '../../controllers/profile_controller.dart';
 import '../../domain/profile_goals_catalog.dart';
 import '../../domain/psychological_profile_model.dart';
 
 class EditGoalsSheet extends ConsumerStatefulWidget {
-  const EditGoalsSheet({super.key, required this.profile});
+  const EditGoalsSheet({
+    super.key,
+    required this.profile,
+    this.showHeader = true,
+  });
 
   final PsychologicalProfileModel profile;
+  final bool showHeader;
+
+  static String _subtitle(AppStrings strings) => strings.isArabic
+      ? 'ما الذي ترغب في استيعابه أو تطويره من خلال Mindora؟'
+      : (strings.isFrench
+            ? 'Que souhaitez-vous mieux comprendre ou améliorer avec Mindora ?'
+            : 'What would you like to understand or improve through Mindora?');
 
   static Future<void> show(
     BuildContext context,
     PsychologicalProfileModel profile,
   ) {
+    final strings = AppStrings.of(context);
     return showMindSheet(
       context: context,
-      showGrabHandle: false,
+      title: strings.sectionGoals,
+      subtitle: _subtitle(strings),
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
-      builder: (_) => EditGoalsSheet(profile: profile),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+      builder: (_) => EditGoalsSheet(profile: profile, showHeader: false),
     );
   }
 
@@ -71,229 +87,189 @@ class _EditGoalsSheetState extends ConsumerState<EditGoalsSheet> {
     final strings = ref.watch(appStringsProvider);
     final tokens = context.tokens;
 
-    final bg = tokens.surface;
     final border = tokens.line;
     final textPrimary = tokens.ink;
     final textSecondary = tokens.ink2;
 
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight:
+            MediaQuery.sizeOf(context).height *
+            (widget.showHeader ? 0.85 : 0.72),
       ),
-      child: Container(
-        height: MediaQuery.sizeOf(context).height * 0.85,
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
-          border: Border.all(color: border),
-        ),
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: border,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.showHeader) ...[
+            Text(
+              strings.sectionGoals,
+              style: LabTheme.textStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: textPrimary,
               ),
-              const SizedBox(height: 14),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              EditGoalsSheet._subtitle(strings),
+              style: TextStyle(fontSize: 12.5, color: textSecondary),
+            ),
+            const SizedBox(height: 12),
+          ],
+          Divider(color: border, height: 1),
+          const SizedBox(height: 12),
 
-              Text(
-                strings.sectionGoals,
-                style: LabTheme.textStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: textPrimary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                strings.isArabic
-                    ? 'ما الذي ترغب في استيعابه أو تطويره من خلال Mindora؟'
-                    : (strings.isFrench
-                          ? 'Que souhaitez-vous mieux comprendre ou améliorer avec Mindora ?'
-                          : 'What would you like to understand or improve through Mindora?'),
-                style: TextStyle(fontSize: 12.5, color: textSecondary),
-              ),
+          Expanded(
+            child: ListView(
+              physics: const BouncingScrollPhysics(),
+              children: [
+                ...ProfileGoalsCatalog.standardGoals.map((goal) {
+                  final label = goal.localized(strings);
+                  final isSelected =
+                      _selectedGoals.contains(label) ||
+                      _selectedGoals.contains(goal.english) ||
+                      _selectedGoals.contains(goal.french) ||
+                      _selectedGoals.contains(goal.arabic);
 
-              const SizedBox(height: 12),
-              Divider(color: border, height: 1),
-              const SizedBox(height: 12),
-
-              Expanded(
-                child: ListView(
-                  physics: const BouncingScrollPhysics(),
-                  children: [
-                    ...ProfileGoalsCatalog.standardGoals.map((goal) {
-                      final label = goal.localized(strings);
-                      final isSelected =
-                          _selectedGoals.contains(label) ||
-                          _selectedGoals.contains(goal.english) ||
-                          _selectedGoals.contains(goal.french) ||
-                          _selectedGoals.contains(goal.arabic);
-
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: InkWell(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setState(() {
-                              if (isSelected) {
-                                _selectedGoals.remove(label);
-                                _selectedGoals.remove(goal.english);
-                                _selectedGoals.remove(goal.french);
-                                _selectedGoals.remove(goal.arabic);
-                              } else {
-                                _selectedGoals.add(label);
-                              }
-                            });
-                          },
-                          borderRadius: BorderRadius.circular(8),
-                          child: AnimatedContainer(
-                            duration: MediaQuery.disableAnimationsOf(context)
-                                ? Duration.zero
-                                : const Duration(milliseconds: 140),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? context.tokens.cardTint
-                                  : context.tokens.surface2,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: isSelected ? context.tokens.ink : border,
-                                width: isSelected ? 1.2 : 0.8,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  isSelected
-                                      ? Icons.check_circle_rounded
-                                      : Icons.radio_button_unchecked_rounded,
-                                  size: 16,
-                                  color: isSelected
-                                      ? context.tokens.ink
-                                      : textSecondary,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    label,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                      color: isSelected
-                                          ? context.tokens.ink
-                                          : textPrimary,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
-
-                    const SizedBox(height: 14),
-
-                    // Custom Goal Input
-                    Text(
-                      strings.isArabic
-                          ? 'هدف شخصي مخصص'
-                          : (strings.isFrench
-                                ? 'Objectif personnel personnalisé'
-                                : 'Custom personal goal'),
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    TextField(
-                      controller: _customGoalController,
-                      style: TextStyle(fontSize: 13.0, color: textPrimary),
-                      decoration: InputDecoration(
-                        hintText: strings.isArabic
-                            ? 'أضف هدفاً إضافياً خاصاً بك...'
-                            : (strings.isFrench
-                                  ? 'Saisissez tout autre objectif important pour vous...'
-                                  : 'Enter any other goal meaningful to you...'),
-                        hintStyle: TextStyle(
-                          fontSize: 12.5,
-                          color: textSecondary.withValues(alpha: 0.6),
-                        ),
-                        filled: true,
-                        fillColor: context.tokens.surface2,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: MindPressable(
+                      selected: isSelected,
+                      semanticLabel: label,
+                      onPressed: () {
+                        HapticFeedback.selectionClick();
+                        setState(() {
+                          if (isSelected) {
+                            _selectedGoals.remove(label);
+                            _selectedGoals.remove(goal.english);
+                            _selectedGoals.remove(goal.french);
+                            _selectedGoals.remove(goal.arabic);
+                          } else {
+                            _selectedGoals.add(label);
+                          }
+                        });
+                      },
+                      borderRadius: BorderRadius.circular(14),
+                      child: AnimatedContainer(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 140),
+                        constraints: const BoxConstraints(minHeight: 48),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
                           vertical: 10,
                         ),
-                        border: OutlineInputBorder(
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? context.tokens.cardTint
+                              : context.tokens.surface2,
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(color: border),
+                          border: Border.all(
+                            color: isSelected ? context.tokens.ink : border,
+                            width: isSelected ? 1.2 : 0.8,
+                          ),
                         ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(color: border),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(color: context.tokens.ink),
+                        child: Row(
+                          children: [
+                            Icon(
+                              isSelected
+                                  ? CupertinoIcons.check_mark_circled_solid
+                                  : CupertinoIcons.circle,
+                              size: 18,
+                              color: isSelected
+                                  ? context.tokens.ink
+                                  : textSecondary,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                label,
+                                style: TextStyle(
+                                  fontSize: 13.0,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: isSelected
+                                      ? context.tokens.ink
+                                      : textPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
+                  );
+                }),
 
-                    const SizedBox(height: 20),
-                  ],
-                ),
-              ),
+                const SizedBox(height: 14),
 
-              const SizedBox(height: 10),
-
-              // Save Button
-              BouncingWidget(
-                onTap: _save,
-                child: Container(
-                  width: double.infinity,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: context.tokens.ink,
-                    borderRadius: BorderRadius.circular(
-                      context.tokens.buttonRadius,
-                    ),
+                // Custom Goal Input
+                Text(
+                  strings.isArabic
+                      ? 'هدف شخصي مخصص'
+                      : (strings.isFrench
+                            ? 'Objectif personnel personnalisé'
+                            : 'Custom personal goal'),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: textSecondary,
                   ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    strings.isArabic
-                        ? 'حفظ الأهداف'
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: _customGoalController,
+                  style: TextStyle(fontSize: 13.0, color: textPrimary),
+                  decoration: InputDecoration(
+                    hintText: strings.isArabic
+                        ? 'أضف هدفاً إضافياً خاصاً بك...'
                         : (strings.isFrench
-                              ? 'Enregistrer les objectifs'
-                              : 'Save goals'),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: context.tokens.bg,
+                              ? 'Saisissez tout autre objectif important pour vous...'
+                              : 'Enter any other goal meaningful to you...'),
+                    hintStyle: TextStyle(
+                      fontSize: 12.5,
+                      color: textSecondary.withValues(alpha: 0.6),
+                    ),
+                    filled: true,
+                    fillColor: context.tokens.surface2,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: context.tokens.ink),
                     ),
                   ),
                 ),
-              ),
-            ],
+
+                const SizedBox(height: 20),
+              ],
+            ),
           ),
-        ),
+
+          const SizedBox(height: 10),
+
+          // Save Button
+          MindButton(
+            text: strings.isArabic
+                ? 'حفظ الأهداف'
+                : (strings.isFrench
+                      ? 'Enregistrer les objectifs'
+                      : 'Save goals'),
+            isFullWidth: true,
+            onPressed: _save,
+          ),
+        ],
       ),
     );
   }

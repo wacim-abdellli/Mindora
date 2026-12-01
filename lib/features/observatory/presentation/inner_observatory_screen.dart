@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/app_strings.dart';
 import '../../../app/theme/mind_tokens.dart';
+import '../../../core/widgets/mind_button.dart';
 import '../../../core/widgets/mind_nav_bar.dart';
 import '../../../core/widgets/mind_pressable.dart';
 import '../../../core/widgets/mind_spinner.dart';
@@ -105,7 +106,7 @@ class _InnerObservatoryScreenState extends ConsumerState<InnerObservatoryScreen>
                           child: _buildSectionTab(
                             index: 0,
                             label: strings.sectionPerspectiveExploration,
-                            icon: Icons.psychology_outlined,
+                            icon: CupertinoIcons.lightbulb,
                             tokens: tokens,
                           ),
                         ),
@@ -114,7 +115,7 @@ class _InnerObservatoryScreenState extends ConsumerState<InnerObservatoryScreen>
                           child: _buildSectionTab(
                             index: 1,
                             label: strings.sectionExperimentsStrategies,
-                            icon: Icons.lightbulb_outline_rounded,
+                            icon: CupertinoIcons.compass,
                             tokens: tokens,
                           ),
                         ),
@@ -127,7 +128,7 @@ class _InnerObservatoryScreenState extends ConsumerState<InnerObservatoryScreen>
                           child: _buildSectionTab(
                             index: 2,
                             label: strings.sectionPersonalDiscoveries,
-                            icon: Icons.auto_awesome_outlined,
+                            icon: CupertinoIcons.sparkles,
                             tokens: tokens,
                           ),
                         ),
@@ -136,7 +137,7 @@ class _InnerObservatoryScreenState extends ConsumerState<InnerObservatoryScreen>
                           child: _buildSectionTab(
                             index: 3,
                             label: strings.sectionSymptomExploration,
-                            icon: Icons.radar_outlined,
+                            icon: CupertinoIcons.waveform_path_ecg,
                             tokens: tokens,
                           ),
                         ),
@@ -188,7 +189,7 @@ class _InnerObservatoryScreenState extends ConsumerState<InnerObservatoryScreen>
                 color: tokens.cardTint,
                 borderRadius: BorderRadius.circular(tokens.buttonRadius),
               ),
-              child: Icon(Icons.air_rounded, size: 19, color: tokens.ink),
+              child: Icon(CupertinoIcons.wind, size: 19, color: tokens.ink),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -217,8 +218,8 @@ class _InnerObservatoryScreenState extends ConsumerState<InnerObservatoryScreen>
               ),
             ),
             Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 15,
+              CupertinoIcons.chevron_forward,
+              size: 16,
               color: tokens.ink3,
             ),
           ],
@@ -429,28 +430,16 @@ class _InnerObservatoryScreenState extends ConsumerState<InnerObservatoryScreen>
                       color: textPrimary,
                     ),
                   ),
-                  TextButton.icon(
+                  MindButton(
+                    text: strings.isArabic
+                        ? 'إضافة خلاصة'
+                        : (strings.isFrench
+                            ? 'Ajouter une découverte'
+                            : 'Add Discovery'),
+                    variant: MindButtonVariant.soft,
+                    size: MindButtonSize.sm,
+                    leadingIcon: CupertinoIcons.plus,
                     onPressed: () => AddDiscoverySheet.show(context),
-                    icon: const Icon(Icons.add_rounded, size: 16),
-                    label: Text(
-                      strings.isArabic
-                          ? 'إضافة خلاصة'
-                          : (strings.isFrench
-                              ? 'Ajouter une découverte'
-                              : 'Add Discovery'),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    style: TextButton.styleFrom(
-                      foregroundColor: context.tokens.ink,
-                      minimumSize: const Size(48, 48),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                    ),
                   ),
                 ],
               ),
@@ -476,7 +465,7 @@ class _InnerObservatoryScreenState extends ConsumerState<InnerObservatoryScreen>
                   child: Column(
                     children: [
                       Icon(
-                        Icons.auto_awesome_outlined,
+                        CupertinoIcons.sparkles,
                         size: 36,
                         color: textSecondary,
                       ),
@@ -580,42 +569,39 @@ class _InnerObservatoryScreenState extends ConsumerState<InnerObservatoryScreen>
                 ),
                 const SizedBox(width: 4),
               ],
-              Semantics(
-                button: true,
-                label: 'Delete discovery',
-                child: InkWell(
-                  onTap: () async {
-                    HapticFeedback.mediumImpact();
-                    final notifier = ref.read(journeyControllerProvider.notifier);
-                    await notifier.deleteDiscovery(activity.id);
-                    if (!mounted) return;
-                    showMindUndoBanner(
-                      context,
-                      message: strings.itemRemovedUndo,
-                      undoLabel: strings.undoBtn,
-                      onUndo: () {
-                        notifier.addCustomDiscovery(
-                          title: activity.title,
-                          notes: activity.personalNotes.isNotEmpty
-                              ? activity.personalNotes
-                              : activity.shortExplanation,
-                          category: activity.purpose,
-                        );
-                      },
-                    );
-                  },
-                  borderRadius: BorderRadius.circular(12),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    child: Center(
-                      child: Icon(
-                        Icons.close_rounded,
-                        size: 18,
-                        color: textSecondary.withValues(alpha: 0.75),
-                      ),
+              MindPressable(
+                semanticLabel: 'Delete discovery',
+                onPressed: () async {
+                  HapticFeedback.mediumImpact();
+                  final notifier = ref.read(journeyControllerProvider.notifier);
+                  await notifier.deleteDiscovery(activity.id);
+                  if (!mounted) return;
+                  showMindUndoBanner(
+                    context,
+                    message: strings.itemRemovedUndo,
+                    undoLabel: strings.undoBtn,
+                    onUndo: () {
+                      notifier.addCustomDiscovery(
+                        title: activity.title,
+                        notes: activity.personalNotes.isNotEmpty
+                            ? activity.personalNotes
+                            : activity.shortExplanation,
+                        category: activity.purpose,
+                      );
+                    },
+                  );
+                },
+                borderRadius: BorderRadius.circular(12),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  child: Center(
+                    child: Icon(
+                      CupertinoIcons.xmark,
+                      size: 18,
+                      color: textSecondary.withValues(alpha: 0.75),
                     ),
                   ),
                 ),
@@ -678,7 +664,11 @@ class _InnerObservatoryScreenState extends ConsumerState<InnerObservatoryScreen>
             ),
             child: Row(
               children: [
-                Icon(Icons.radar_outlined, size: 16, color: context.tokens.ink),
+                Icon(
+                  CupertinoIcons.waveform_path_ecg,
+                  size: 16,
+                  color: context.tokens.ink,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
@@ -703,23 +693,11 @@ class _InnerObservatoryScreenState extends ConsumerState<InnerObservatoryScreen>
                     ],
                   ),
                 ),
-                TextButton(
+                MindButton(
+                  text: strings.contextualSupportTitle,
+                  variant: MindButtonVariant.soft,
+                  size: MindButtonSize.sm,
                   onPressed: () => ContextualSupportSheet.show(context),
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    foregroundColor: context.tokens.ink,
-                  ),
-                  child: Text(
-                    strings.contextualSupportTitle,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
                 ),
               ],
             ),

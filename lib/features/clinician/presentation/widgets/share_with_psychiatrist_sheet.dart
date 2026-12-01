@@ -1,10 +1,9 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../app/localization/app_strings.dart';
-import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/mind_badge.dart';
 import '../../../../core/widgets/mind_button.dart';
@@ -14,6 +13,7 @@ import '../../../../core/widgets/mind_pressable.dart';
 import '../../../../core/widgets/mind_qr_code.dart';
 import '../../../../core/widgets/mind_sheet.dart';
 import '../../../../core/widgets/mind_switch.dart';
+import '../../../../core/widgets/mind_toast.dart';
 import '../../../auth/controllers/auth_controller.dart';
 import '../../../case_file/data/clinical_export_log_service.dart';
 import '../../../investigation/controllers/investigation_providers.dart';
@@ -37,11 +37,13 @@ class ShareWithPsychiatristSheet extends ConsumerStatefulWidget {
     this.initialTopics = const [],
     this.initialQuestion = '',
     this.initialFocusFeedback = '',
+    this.showHeader = true,
   });
 
   final List<String> initialTopics;
   final String initialQuestion;
   final String initialFocusFeedback;
+  final bool showHeader;
 
   static Future<void> show(
     BuildContext context, {
@@ -49,15 +51,20 @@ class ShareWithPsychiatristSheet extends ConsumerStatefulWidget {
     String initialQuestion = '',
     String initialFocusFeedback = '',
   }) {
+    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      showGrabHandle: false,
+      title: strings.shareWithPsychiatristTitle,
+      subtitle: strings.careHandoffSubtitle,
+      headerIcon: CupertinoIcons.heart_circle,
+      showCloseButton: true,
       scrollable: false,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
       builder: (_) => ShareWithPsychiatristSheet(
         initialTopics: initialTopics,
         initialQuestion: initialQuestion,
         initialFocusFeedback: initialFocusFeedback,
+        showHeader: false,
       ),
     );
   }
@@ -79,8 +86,17 @@ class _ShareWithPsychiatristSheetState
   bool _isGeneratingCode = false;
   bool _isDeliveringLocal = false;
   bool _showQr = false;
+  bool _obscurePassphrase = true;
   String? _generatedCode;
   String? _errorText;
+
+  void _invalidateGeneratedCode() {
+    if (_generatedCode != null || _showQr || _errorText != null) {
+      _generatedCode = null;
+      _showQr = false;
+      _errorText = null;
+    }
+  }
 
   Future<void> _openPrintableBrief() async {
     final packet = await _buildCurrentPacket();
@@ -231,15 +247,7 @@ class _ShareWithPsychiatristSheetState
     await Clipboard.setData(ClipboardData(text: code));
     HapticFeedback.lightImpact();
     if (!mounted) return;
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(
-        backgroundColor: tokens.surface2,
-        content: Text(
-          strings.syncCodeCopiedSnackbar,
-          style: TextStyle(color: tokens.ink, fontSize: 13),
-        ),
-      ),
-    );
+    showMindToast(context, strings.syncCodeCopiedSnackbar);
   }
 
   Future<void> _sendToLocalWorkspace(
@@ -253,8 +261,7 @@ class _ShareWithPsychiatristSheetState
     });
 
     final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final router = GoRouter.maybeOf(context);
+    final rootNav = Navigator.of(context, rootNavigator: true);
 
     try {
       final packet = await _buildCurrentPacket();
@@ -263,22 +270,15 @@ class _ShareWithPsychiatristSheetState
       if (!mounted) return;
       HapticFeedback.mediumImpact();
       navigator.pop();
-      messenger?.showSnackBar(
-        SnackBar(
-          backgroundColor: tokens.surface2,
-          content: Text(
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (rootNav.mounted) {
+          showMindToast(
+            rootNav.context,
             strings.sentToLocalClinicianSnackbar,
-            style: TextStyle(color: tokens.ink, fontSize: 13),
-          ),
-          action: router == null
-              ? null
-              : SnackBarAction(
-                  label: strings.openClinicianWorkspaceBtn,
-                  textColor: tokens.accentInk,
-                  onPressed: () => router.go(AppRouter.clinician),
-                ),
-        ),
-      );
+            variant: MindToastVariant.success,
+          );
+        }
+      });
     } on ClinicianSyncException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -305,449 +305,451 @@ class _ShareWithPsychiatristSheetState
     final casesAsync = ref.watch(savedCasesProvider);
     final allCases = casesAsync.value ?? const [];
     final privateCount = allCases.where((c) => c.isPrivate).length;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return Container(
+    return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.90,
+        maxHeight:
+            MediaQuery.sizeOf(context).height *
+            (widget.showHeader ? 0.90 : 0.72),
       ),
-      decoration: BoxDecoration(
-        color: tokens.surface,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(tokens.sheetRadius),
-        ),
-        border: Border(top: BorderSide(color: tokens.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: bottomInset),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 10),
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: tokens.line,
-                    borderRadius: BorderRadius.circular(2),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.showHeader) ...[
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Icon(
+                    CupertinoIcons.heart_circle,
+                    size: 20,
+                    color: tokens.accentInk,
                   ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 12, 8),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.health_and_safety_outlined,
-                      size: 20,
-                      color: tokens.accentInk,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            strings.shareWithPsychiatristTitle,
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                              color: tokens.ink,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            strings.careHandoffSubtitle,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: tokens.ink2,
-                              height: 1.35,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      tooltip:
-                          MaterialLocalizations.of(context).closeButtonTooltip,
-                      constraints: const BoxConstraints(
-                        minWidth: 48,
-                        minHeight: 48,
-                      ),
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(Icons.close_rounded, color: tokens.ink2),
-                    ),
-                  ],
-                ),
-              ),
-              Divider(height: 1, color: tokens.line),
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Hard Privacy Exclusion Banner
-                      MindCard(
-                        variant: MindCardVariant.flat,
-                        padding: const EdgeInsets.all(12),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              Icons.lock_outline_rounded,
-                              size: 16,
-                              color: tokens.safety,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                strings.privateCasesExcludedBanner(privateCount),
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: tokens.ink,
-                                  height: 1.35,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 16),
-
-                      // Share Window Selector
-                      Text(
-                        strings.timeWindowLabel,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: tokens.ink2,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [7, 14, 30, 90].map((days) {
-                          return MindPill(
-                            label: strings.daysWindowLabel(days),
-                            isSelected: _scope.windowDays == days,
-                            onTap: () => setState(
-                              () => _scope = _scope.copyWith(windowDays: days),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-
-                      const SizedBox(height: 18),
-
-                      // Granular Consent Toggles
-                      Text(
-                        strings.whatToShareLabel,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: tokens.ink2,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      MindCard(
-                        padding: EdgeInsets.zero,
-                        child: Column(
-                          children: [
-                            _consentRow(
-                              tokens: tokens,
-                              title: strings.scopeMoodMetricsLabel,
-                              value: _scope.includeMoodMetrics,
-                              onChanged: (v) => setState(
-                                () => _scope =
-                                    _scope.copyWith(includeMoodMetrics: v),
-                              ),
-                            ),
-                            Divider(height: 1, color: tokens.line),
-                            _consentRow(
-                              tokens: tokens,
-                              title: strings.scopeSleepEnergyAnxietyLabel,
-                              value: _scope.includeSleepEnergyAnxiety,
-                              onChanged: (v) => setState(
-                                () => _scope = _scope.copyWith(
-                                  includeSleepEnergyAnxiety: v,
-                                ),
-                              ),
-                            ),
-                            Divider(height: 1, color: tokens.line),
-                            _consentRow(
-                              tokens: tokens,
-                              title: strings.scopePersonalNotesLabel,
-                              value: _scope.includePersonalNotes,
-                              onChanged: (v) => setState(
-                                () => _scope =
-                                    _scope.copyWith(includePersonalNotes: v),
-                              ),
-                            ),
-                            Divider(height: 1, color: tokens.line),
-                            _consentRow(
-                              tokens: tokens,
-                              title: strings.scopeSharedCasesLabel,
-                              value: _scope.includeSharedCases,
-                              onChanged: (v) => setState(
-                                () => _scope =
-                                    _scope.copyWith(includeSharedCases: v),
-                              ),
-                            ),
-                            Divider(height: 1, color: tokens.line),
-                            _consentRow(
-                              tokens: tokens,
-                              title: strings.scopeSymptomReportsLabel,
-                              value: _scope.includeSymptomReports,
-                              onChanged: (v) => setState(
-                                () => _scope =
-                                    _scope.copyWith(includeSymptomReports: v),
-                              ),
-                            ),
-                            Divider(height: 1, color: tokens.line),
-                            _consentRow(
-                              tokens: tokens,
-                              title: strings.scopeProfileSnapshotLabel,
-                              value: _scope.includePsychologicalProfile,
-                              onChanged: (v) => setState(
-                                () => _scope = _scope.copyWith(
-                                  includePsychologicalProfile: v,
-                                ),
-                              ),
-                            ),
-                            Divider(height: 1, color: tokens.line),
-                            _consentRow(
-                              tokens: tokens,
-                              title: strings.scopePreVisitAgendaLabel,
-                              value: _scope.includePreVisitAgenda,
-                              onChanged: (v) => setState(
-                                () => _scope =
-                                    _scope.copyWith(includePreVisitAgenda: v),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      if (_scope.includePreVisitAgenda) ...[
-                        const SizedBox(height: 18),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                strings.preVisitAgendaSectionTitle,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: tokens.ink2,
-                                ),
-                              ),
-                            ),
-                            MindBadge(
-                              icon: Icons.assignment_outlined,
-                              label: strings.prepareForVisitBtn,
-                              onTap: () {
-                                final nav = Navigator.of(context);
-                                final rootCtx = nav.context;
-                                nav.pop();
-                                PreVisitBriefSheet.show(rootCtx);
-                              },
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        if (_focusPlanFeedback.isNotEmpty) ...[
-                          MindBadge(
-                            icon: Icons.event_available_outlined,
-                            label:
-                                '${strings.focusFeedbackClinicianLabel}: $_focusPlanFeedback',
-                            isSelected: true,
-                          ),
-                          const SizedBox(height: 8),
-                        ],
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: _topicOptions(strings).map((topic) {
-                            final selected = _selectedTopics.contains(topic);
-                            return MindPill(
-                              label: topic,
-                              isSelected: selected,
-                              onTap: () {
-                                setState(() {
-                                  if (selected) {
-                                    _selectedTopics.remove(topic);
-                                  } else {
-                                    _selectedTopics.add(topic);
-                                  }
-                                });
-                              },
-                            );
-                          }).toList(),
-                        ),
-                        const SizedBox(height: 10),
-                        TextField(
-                          controller: _questionController,
-                          maxLines: 2,
-                          style: TextStyle(fontSize: 13.5, color: tokens.ink),
-                          decoration: _fieldDecoration(
-                            tokens,
-                            strings.preVisitQuestionHint,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: _helpedController,
-                          maxLines: 2,
-                          style: TextStyle(fontSize: 13.5, color: tokens.ink),
-                          decoration: _fieldDecoration(
-                            tokens,
-                            strings.preVisitHelpedHint,
-                          ),
-                        ),
-                      ],
-
-                      const SizedBox(height: 18),
-
-                      // Channel 1: Encrypted Offline Handoff Code
-                      Text(
-                        strings.handoffPassphraseLabel,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: tokens.ink2,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextField(
-                        controller: _passphraseController,
-                        obscureText: true,
-                        style: TextStyle(fontSize: 14, color: tokens.ink),
-                        decoration: _fieldDecoration(
-                          tokens,
-                          strings.handoffPassphraseHint,
-                        ),
-                      ),
-
-                      if (_errorText != null) ...[
-                        const SizedBox(height: 8),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          _errorText!,
+                          strings.shareWithPsychiatristTitle,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: tokens.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          strings.careHandoffSubtitle,
                           style: TextStyle(
                             fontSize: 12.5,
-                            color: tokens.safety,
-                            fontWeight: FontWeight.w600,
+                            color: tokens.ink2,
+                            height: 1.35,
                           ),
                         ),
                       ],
-
-                      const SizedBox(height: 12),
-                      MindButton(
-                        text: strings.generateSyncCodeBtn,
-                        variant: MindButtonVariant.soft,
-                        leadingIcon: Icons.enhanced_encryption_outlined,
-                        isFullWidth: true,
-                        isLoading: _isGeneratingCode,
-                        onPressed: () => _generateEncryptedCode(strings),
-                      ),
-
-                      if (_generatedCode != null) ...[
-                        const SizedBox(height: 10),
-                        MindCard(
-                          variant: MindCardVariant.flat,
-                          padding: const EdgeInsets.all(12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              SelectableText(
-                                _generatedCode!,
-                                maxLines: 4,
-                                style: TextStyle(
-                                  fontSize: 12.0,
-                                  color: tokens.ink2,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              MindButton(
-                                text: strings.copySyncCodeBtn,
-                                variant: MindButtonVariant.secondary,
-                                leadingIcon: Icons.copy_rounded,
-                                isFullWidth: true,
-                                onPressed: () =>
-                                    _copyGeneratedCode(strings, tokens),
-                              ),
-                              const SizedBox(height: 8),
-                              MindButton(
-                                text: _showQr
-                                    ? strings.hideInRoomQrBtn
-                                    : strings.showInRoomQrBtn,
-                                variant: MindButtonVariant.soft,
-                                leadingIcon: Icons.qr_code_2_rounded,
-                                isFullWidth: true,
-                                onPressed: () =>
-                                    setState(() => _showQr = !_showQr),
-                              ),
-                              if (_showQr) ...[
-                                const SizedBox(height: 12),
-                                MindQrCodeView(
-                                  data: _generatedCode!,
-                                  size: 196,
-                                  semanticLabel: strings.showInRoomQrBtn,
-                                  overflowNotice:
-                                      strings.qrCapacityExceededNote,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  strings.inRoomQrPinReminder,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 12.0,
-                                    color: tokens.ink2,
-                                    height: 1.35,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-
-                      const SizedBox(height: 12),
-
-                      // Channel 2: Direct On-Device Clinical Workspace Delivery
-                      MindButton(
-                        text: strings.sendToLocalClinicianBtn,
-                        variant: MindButtonVariant.primary,
-                        leadingIcon: Icons.medical_services_outlined,
-                        isFullWidth: true,
-                        isLoading: _isDeliveringLocal,
-                        onPressed: () =>
-                            _sendToLocalWorkspace(context, strings, tokens),
-                      ),
-
-                      const SizedBox(height: 10),
-
-                      // Channel 3: Printable 1-Page A4 Clinical Brief (PDF)
-                      MindButton(
-                        text: strings.previewClinicalBriefBtn,
-                        variant: MindButtonVariant.secondary,
-                        leadingIcon: Icons.picture_as_pdf_outlined,
-                        isFullWidth: true,
-                        onPressed: _openPrintableBrief,
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                  IconButton(
+                    tooltip:
+                        MaterialLocalizations.of(context).closeButtonTooltip,
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(CupertinoIcons.xmark, color: tokens.ink2),
+                  ),
+                ],
               ),
-            ],
+            ),
+          ],
+          Divider(height: 1, color: tokens.line),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Hard Privacy Exclusion Banner
+                  MindCard(
+                    variant: MindCardVariant.flat,
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          CupertinoIcons.lock,
+                          size: 16,
+                          color: tokens.safety,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            strings.privateCasesExcludedBanner(privateCount),
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: tokens.ink,
+                              height: 1.35,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Share Window Selector
+                  Text(
+                    strings.timeWindowLabel,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.ink2,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [7, 14, 30, 90].map((days) {
+                      return MindPill(
+                        label: strings.daysWindowLabel(days),
+                        isSelected: _scope.windowDays == days,
+                        onTap: () => setState(() {
+                          _scope = _scope.copyWith(windowDays: days);
+                          _invalidateGeneratedCode();
+                        }),
+                      );
+                    }).toList(),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  // Granular Consent Toggles
+                  Text(
+                    strings.whatToShareLabel,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.ink2,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  MindCard(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        _consentRow(
+                          tokens: tokens,
+                          title: strings.scopeMoodMetricsLabel,
+                          value: _scope.includeMoodMetrics,
+                          onChanged: (v) => setState(() {
+                            _scope = _scope.copyWith(includeMoodMetrics: v);
+                            _invalidateGeneratedCode();
+                          }),
+                        ),
+                        Divider(height: 1, color: tokens.line),
+                        _consentRow(
+                          tokens: tokens,
+                          title: strings.scopeSleepEnergyAnxietyLabel,
+                          value: _scope.includeSleepEnergyAnxiety,
+                          onChanged: (v) => setState(() {
+                            _scope = _scope.copyWith(
+                              includeSleepEnergyAnxiety: v,
+                            );
+                            _invalidateGeneratedCode();
+                          }),
+                        ),
+                        Divider(height: 1, color: tokens.line),
+                        _consentRow(
+                          tokens: tokens,
+                          title: strings.scopePersonalNotesLabel,
+                          value: _scope.includePersonalNotes,
+                          onChanged: (v) => setState(() {
+                            _scope = _scope.copyWith(includePersonalNotes: v);
+                            _invalidateGeneratedCode();
+                          }),
+                        ),
+                        Divider(height: 1, color: tokens.line),
+                        _consentRow(
+                          tokens: tokens,
+                          title: strings.scopeSharedCasesLabel,
+                          value: _scope.includeSharedCases,
+                          onChanged: (v) => setState(() {
+                            _scope = _scope.copyWith(includeSharedCases: v);
+                            _invalidateGeneratedCode();
+                          }),
+                        ),
+                        Divider(height: 1, color: tokens.line),
+                        _consentRow(
+                          tokens: tokens,
+                          title: strings.scopeSymptomReportsLabel,
+                          value: _scope.includeSymptomReports,
+                          onChanged: (v) => setState(() {
+                            _scope = _scope.copyWith(includeSymptomReports: v);
+                            _invalidateGeneratedCode();
+                          }),
+                        ),
+                        Divider(height: 1, color: tokens.line),
+                        _consentRow(
+                          tokens: tokens,
+                          title: strings.scopeProfileSnapshotLabel,
+                          value: _scope.includePsychologicalProfile,
+                          onChanged: (v) => setState(() {
+                            _scope = _scope.copyWith(
+                              includePsychologicalProfile: v,
+                            );
+                            _invalidateGeneratedCode();
+                          }),
+                        ),
+                        Divider(height: 1, color: tokens.line),
+                        _consentRow(
+                          tokens: tokens,
+                          title: strings.scopePreVisitAgendaLabel,
+                          value: _scope.includePreVisitAgenda,
+                          onChanged: (v) => setState(() {
+                            _scope = _scope.copyWith(includePreVisitAgenda: v);
+                            _invalidateGeneratedCode();
+                          }),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  if (_scope.includePreVisitAgenda) ...[
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            strings.preVisitAgendaSectionTitle,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: tokens.ink2,
+                            ),
+                          ),
+                        ),
+                        MindBadge(
+                          icon: CupertinoIcons.doc_plaintext,
+                          label: strings.prepareForVisitBtn,
+                          onTap: () {
+                            final nav = Navigator.of(context);
+                            final rootCtx = nav.context;
+                            nav.pop();
+                            PreVisitBriefSheet.show(rootCtx);
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    if (_focusPlanFeedback.isNotEmpty) ...[
+                      MindBadge(
+                        icon: CupertinoIcons.calendar,
+                        label:
+                            '${strings.focusFeedbackClinicianLabel}: $_focusPlanFeedback',
+                        isSelected: true,
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _topicOptions(strings).map((topic) {
+                        final selected = _selectedTopics.contains(topic);
+                        return MindPill(
+                          label: topic,
+                          isSelected: selected,
+                          onTap: () {
+                            setState(() {
+                              if (selected) {
+                                _selectedTopics.remove(topic);
+                              } else {
+                                _selectedTopics.add(topic);
+                              }
+                              _invalidateGeneratedCode();
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _questionController,
+                      maxLines: 2,
+                      onChanged: (_) => setState(_invalidateGeneratedCode),
+                      style: TextStyle(fontSize: 13.5, color: tokens.ink),
+                      decoration: _fieldDecoration(
+                        tokens,
+                        strings.preVisitQuestionHint,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _helpedController,
+                      maxLines: 2,
+                      onChanged: (_) => setState(_invalidateGeneratedCode),
+                      style: TextStyle(fontSize: 13.5, color: tokens.ink),
+                      decoration: _fieldDecoration(
+                        tokens,
+                        strings.preVisitHelpedHint,
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 18),
+
+                  // Channel 1: Encrypted Offline Handoff Code
+                  Text(
+                    strings.handoffPassphraseLabel,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: tokens.ink2,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _passphraseController,
+                    obscureText: _obscurePassphrase,
+                    onChanged: (_) => setState(_invalidateGeneratedCode),
+                    style: TextStyle(fontSize: 14, color: tokens.ink),
+                    decoration: _fieldDecoration(
+                      tokens,
+                      strings.handoffPassphraseHint,
+                      suffixIcon: IconButton(
+                        tooltip: strings.toggleVisibilityTooltip,
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
+                        ),
+                        icon: Icon(
+                          _obscurePassphrase
+                              ? CupertinoIcons.eye
+                              : CupertinoIcons.eye_slash,
+                          size: 18,
+                          color: tokens.ink2,
+                        ),
+                        onPressed: () => setState(
+                          () => _obscurePassphrase = !_obscurePassphrase,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  if (_errorText != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _errorText!,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: tokens.safety,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 12),
+                  MindButton(
+                    text: strings.generateSyncCodeBtn,
+                    variant: MindButtonVariant.soft,
+                    leadingIcon: CupertinoIcons.lock_shield,
+                    isFullWidth: true,
+                    isLoading: _isGeneratingCode,
+                    onPressed: () => _generateEncryptedCode(strings),
+                  ),
+
+                  if (_generatedCode != null) ...[
+                    const SizedBox(height: 10),
+                    MindCard(
+                      variant: MindCardVariant.flat,
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SelectableText(
+                            _generatedCode!,
+                            maxLines: 4,
+                            style: TextStyle(
+                              fontSize: 12.0,
+                              color: tokens.ink2,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          MindButton(
+                            text: strings.copySyncCodeBtn,
+                            variant: MindButtonVariant.secondary,
+                            leadingIcon: CupertinoIcons.doc_on_clipboard,
+                            isFullWidth: true,
+                            onPressed: () =>
+                                _copyGeneratedCode(strings, tokens),
+                          ),
+                          const SizedBox(height: 8),
+                          MindButton(
+                            text: _showQr
+                                ? strings.hideInRoomQrBtn
+                                : strings.showInRoomQrBtn,
+                            variant: MindButtonVariant.soft,
+                            leadingIcon: CupertinoIcons.qrcode,
+                            isFullWidth: true,
+                            onPressed: () =>
+                                setState(() => _showQr = !_showQr),
+                          ),
+                          if (_showQr) ...[
+                            const SizedBox(height: 12),
+                            MindQrCodeView(
+                              data: _generatedCode!,
+                              size: 196,
+                              semanticLabel: strings.showInRoomQrBtn,
+                              overflowNotice: strings.qrCapacityExceededNote,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              strings.inRoomQrPinReminder,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12.0,
+                                color: tokens.ink2,
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 12),
+
+                  // Channel 2: Direct On-Device Clinical Workspace Delivery
+                  MindButton(
+                    text: strings.sendToLocalClinicianBtn,
+                    variant: MindButtonVariant.primary,
+                    leadingIcon: CupertinoIcons.person_crop_circle,
+                    isFullWidth: true,
+                    isLoading: _isDeliveringLocal,
+                    onPressed: () =>
+                        _sendToLocalWorkspace(context, strings, tokens),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // Channel 3: Printable 1-Page A4 Clinical Brief (PDF)
+                  MindButton(
+                    text: strings.previewClinicalBriefBtn,
+                    variant: MindButtonVariant.secondary,
+                    leadingIcon: CupertinoIcons.doc_text,
+                    isFullWidth: true,
+                    onPressed: _openPrintableBrief,
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -789,13 +791,18 @@ class _ShareWithPsychiatristSheetState
     );
   }
 
-  InputDecoration _fieldDecoration(MindTokens tokens, String hint) {
+  InputDecoration _fieldDecoration(
+    MindTokens tokens,
+    String hint, {
+    Widget? suffixIcon,
+  }) {
     return InputDecoration(
       hintText: hint,
       hintStyle: TextStyle(fontSize: 13, color: tokens.ink3),
       filled: true,
       fillColor: tokens.surface2,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      suffixIcon: suffixIcon,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(tokens.buttonRadius),
         borderSide: BorderSide(color: tokens.line),
