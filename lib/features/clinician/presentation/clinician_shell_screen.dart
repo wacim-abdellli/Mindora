@@ -775,10 +775,6 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
     bool isWide = false,
     String? selectedPatientId,
   }) {
-    final shiftsTotal = roster
-        .where((r) => r.hasSafetyPauseAlert || r.divergences(strings).isNotEmpty)
-        .length;
-    final unreviewedTotal = roster.where((r) => r.hasUnreviewedUpdate).length;
     final pendingCount = roster
         .where(
           (r) =>
@@ -798,90 +794,39 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
       children: [
-        // Header Row
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+        // Clean Header Row (Title + Subtitle + Distinct Import / New Actions)
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final showLabels = constraints.maxWidth >= 460;
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  child: Text(
-                    strings.psychiatristWorkspaceTitle,
-                    style: TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w700,
-                      color: tokens.ink,
-                      letterSpacing: strings.isArabic ? 0 : -0.4,
-                    ),
-                  ),
-                ),
-                if (AppEditionConfig.isClinicianApp) ...[
-                  const SizedBox(width: 8),
-                  MindBadge(label: strings.doctorEditionBadge),
-                ],
-              ],
-            ),
-            const SizedBox(height: 2),
-            Text(
-              '${profile.displayName} · ${profile.clinicName}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12.5, color: tokens.ink2),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                MindPressable(
-                  key: const ValueKey<String>('clinician-add-patient-btn'),
-                  semanticLabel: strings.createPatientAccountBtn,
-                  onPressed: () => CreatePatientAccountSheet.show(context),
-                  borderRadius: BorderRadius.circular(tokens.chipRadius),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    child: Center(
-                      widthFactor: 1.0,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 13,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        strings.psychiatristWorkspaceTitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w700,
                           color: tokens.ink,
-                          borderRadius:
-                              BorderRadius.circular(tokens.chipRadius),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              CupertinoIcons.person_badge_plus,
-                              size: 16,
-                              color: tokens.bg,
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                strings.createPatientAccountBtn,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: tokens.bg,
-                                ),
-                              ),
-                            ),
-                          ],
+                          letterSpacing: strings.isArabic ? 0 : -0.4,
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${profile.displayName} · ${profile.clinicName}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12.5, color: tokens.ink2),
+                      ),
+                    ],
                   ),
                 ),
+                const SizedBox(width: 8),
                 MindPressable(
                   key: const ValueKey<String>('clinician-import-patient-btn'),
                   semanticLabel: strings.addOrImportPatientBtn,
@@ -895,9 +840,9 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                     child: Center(
                       widthFactor: 1.0,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 13,
-                          vertical: 7,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: showLabels ? 11 : 10,
+                          vertical: showLabels ? 7 : 10,
                         ),
                         decoration: BoxDecoration(
                           color: tokens.surface2,
@@ -913,10 +858,10 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                               size: 16,
                               color: tokens.ink,
                             ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                strings.addOrImportPatientBtn,
+                            if (showLabels) ...[
+                              const SizedBox(width: 5),
+                              Text(
+                                strings.importShortBtn,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -925,7 +870,57 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                                   color: tokens.ink,
                                 ),
                               ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                MindPressable(
+                  key: const ValueKey<String>('clinician-add-patient-btn'),
+                  semanticLabel: strings.createPatientAccountBtn,
+                  onPressed: () => CreatePatientAccountSheet.show(context),
+                  borderRadius: BorderRadius.circular(tokens.chipRadius),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    child: Center(
+                      widthFactor: 1.0,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: showLabels ? 12 : 10,
+                          vertical: showLabels ? 7 : 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tokens.ink,
+                          borderRadius:
+                              BorderRadius.circular(tokens.chipRadius),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              CupertinoIcons.plus,
+                              size: 16,
+                              color: tokens.bg,
                             ),
+                            if (showLabels) ...[
+                              const SizedBox(width: 5),
+                              Text(
+                                strings.createPatientAccountBtn,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: tokens.bg,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -933,49 +928,11 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                   ),
                 ),
               ],
-            ),
-          ],
+            );
+          },
         ),
 
         const SizedBox(height: 12),
-
-        // Interactive KPI Summary Strip (tapping filters roster immediately)
-        Row(
-          children: [
-            Expanded(
-              child: _kpiCard(
-                tokens: tokens,
-                value: '${roster.length}',
-                label: strings.kpiActivePatients,
-                selected: _filter == _RosterFilter.all,
-                onTap: () => setState(() => _filter = _RosterFilter.all),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _kpiCard(
-                tokens: tokens,
-                value: '$shiftsTotal',
-                label: strings.kpiBaselineShifts,
-                highlight: shiftsTotal > 0,
-                selected: _filter == _RosterFilter.shifts,
-                onTap: () => setState(() => _filter = _RosterFilter.shifts),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _kpiCard(
-                tokens: tokens,
-                value: '$unreviewedTotal',
-                label: strings.kpiSharedUpdates,
-                selected: _filter == _RosterFilter.unreviewed,
-                onTap: () => setState(() => _filter = _RosterFilter.unreviewed),
-              ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 10),
 
         // Search Patients Field + Compact Sort Selector Row
         Row(
@@ -1424,7 +1381,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  record.displayName,
+                  _formatDisplayName(record.displayName),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -1435,8 +1392,16 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                 ),
               ),
               if (record.isDemoCase) ...[
-                MindBadge(label: strings.demoDatasetBadge),
-                const SizedBox(width: 6),
+                Text(
+                  strings.demoDatasetBadge,
+                  style: TextStyle(
+                    fontSize: 12.0,
+                    fontWeight: FontWeight.w600,
+                    color: tokens.ink3,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                const SizedBox(width: 8),
               ],
               if (record.hasUnreviewedUpdate)
                 Semantics(
@@ -1560,35 +1525,36 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
           if (agenda != null &&
               !agenda.isEmpty &&
               record.latestPacket.consentScope.includePreVisitAgenda) ...[
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
-                color: tokens.surface2,
-                borderRadius: BorderRadius.circular(tokens.tileRadius),
-                border: Border.all(color: tokens.line),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(CupertinoIcons.doc_text, size: 14, color: tokens.ink2),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      agenda.selectedTopics.isNotEmpty
-                          ? agenda.selectedTopics.join(' · ')
-                          : agenda.patientQuestion,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: tokens.ink2,
-                        height: 1.3,
-                      ),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(
+                    CupertinoIcons.doc_text,
+                    size: 13.5,
+                    color: tokens.ink3,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    agenda.selectedTopics.isNotEmpty
+                        ? agenda.selectedTopics
+                            .map(strings.localizedPreVisitTopic)
+                            .join(' · ')
+                        : agenda.patientQuestion,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: tokens.ink2,
+                      height: 1.3,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ],
@@ -2712,13 +2678,8 @@ class _SevenDaySleepMoodStrip extends StatelessWidget {
       byDay[t.dateKey] = (mood: t.overallMood, sleep: t.sleepHours);
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: tokens.surface2,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: tokens.line),
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
       child: Row(
         children: [
           Expanded(
@@ -2776,31 +2737,44 @@ class _SevenDaySleepMoodStrip extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Flexible(
             flex: 2,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              decoration: BoxDecoration(
-                color: tokens.surface,
-                borderRadius: BorderRadius.circular(tokens.chipRadius),
-                border: Border.all(color: tokens.line),
-              ),
-              child: Text(
-                strings.sleep7dShortLabel(sleepStr),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: tokens.ink,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(CupertinoIcons.moon, size: 13, color: tokens.ink3),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    sleepStr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: tokens.ink,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
+}
+
+String _formatDisplayName(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return raw;
+  return trimmed
+      .split(RegExp(r'\s+'))
+      .map((part) {
+        if (part.isEmpty) return part;
+        return '${part[0].toUpperCase()}${part.substring(1)}';
+      })
+      .join(' ');
 }

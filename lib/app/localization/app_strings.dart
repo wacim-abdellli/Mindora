@@ -8299,6 +8299,50 @@ class AppStrings {
       ? 'نظرة عامة على الملف'
       : (isFrench ? 'Aperçu du profil' : 'Profile overview');
 
+  String get importShortBtn =>
+      isArabic ? 'استيراد' : (isFrench ? 'Importer' : 'Import');
+
+  String localizedPreVisitTopic(String raw) {
+    final norm = raw.trim().toLowerCase();
+    if (norm.contains('sleep') || norm == 'sleep_shifts') {
+      return preVisitTopicSleep;
+    }
+    if (norm.contains('evening') || norm == 'evening_dips') {
+      return preVisitTopicEveningDips;
+    }
+    if (norm.contains('work') || norm.contains('study') || norm == 'work_strain') {
+      return preVisitTopicWorkStrain;
+    }
+    if (norm.contains('medication') || norm.contains('follow-up')) {
+      return preVisitTopicTreatmentQuestions;
+    }
+    if (norm.contains('thought') || norm.contains('loop')) {
+      return preVisitTopicThoughtLoops;
+    }
+    if (norm.contains('helped') || norm.contains('coping')) {
+      return preVisitTopicCopingReview;
+    }
+    return raw.trim();
+  }
+
+  String localizedLanguageName(String raw) {
+    switch (raw.trim().toLowerCase()) {
+      case 'en':
+      case 'english':
+        return isArabic ? 'الإنجليزية' : (isFrench ? 'Anglais' : 'English');
+      case 'fr':
+      case 'french':
+      case 'français':
+        return isArabic ? 'الفرنسية' : (isFrench ? 'Français' : 'French');
+      case 'ar':
+      case 'arabic':
+      case 'العربية':
+        return isArabic ? 'العربية' : (isFrench ? 'Arabe' : 'Arabic');
+      default:
+        return raw.trim();
+    }
+  }
+
   // Helper factory
   static AppStrings of(BuildContext context) {
     final locale = Localizations.localeOf(context);
