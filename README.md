@@ -154,6 +154,7 @@ lib/
 │   ├── router/                              # GoRouter navigation & adaptive mobile/rail shell
 │   └── theme/                               # MindTokens, lab_theme, mind_motion, display comfort & previews
 ├── core/
+│   ├── diagnostics/                         # Zero-PHI reliability & storage quarantine telemetry
 │   ├── export/                              # Cross-platform PDF & PNG exporter abstraction
 │   ├── notifications/                       # Local daily gentle check-in reminders
 │   ├── safety/                              # Offline crisis regex detector & unblockable Tunisian hotlines
