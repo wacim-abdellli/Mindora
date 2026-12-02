@@ -141,21 +141,12 @@ class TrackMonthCalendar extends StatelessWidget {
               crossAxisCount: 7,
               mainAxisSpacing: 6,
               crossAxisSpacing: 6,
-              childAspectRatio: 0.88,
+              childAspectRatio: 0.80,
             ),
             itemBuilder: (context, index) {
               if (index < firstDayOffset ||
                   index >= firstDayOffset + daysInMonth) {
-                return Center(
-                  child: Container(
-                    width: 4,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: tokens.line.withValues(alpha: 0.75),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                );
+                return const SizedBox.shrink();
               }
 
               final day = index - firstDayOffset + 1;
@@ -227,89 +218,96 @@ class TrackMonthCalendar extends StatelessWidget {
                 circleBorder = null;
               }
 
-              return Center(
-                child: MindPressable(
-                    borderRadius: BorderRadius.circular(999),
-                    enabled: !isFuture,
-                    selected: isSelected,
-                    excludeChildSemantics: true,
-                    semanticLabel:
-                        '$day ${strings.monthName(month.month)}${isLogged ? ' · ${trackMoodLabel(matchedTrace.overallMood, strings)}' : ''}',
-                    onPressed: isFuture
-                        ? null
-                        : () {
-                            onSelectDateKey(isSelected ? null : dayKey);
-                          },
-                    child: Container(
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: circleBg,
-                        shape: BoxShape.circle,
-                        border: circleBorder,
-                      ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              '$day',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: (isLogged || isToday || isSelected)
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: textColor,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
+              return MindPressable(
+                borderRadius: BorderRadius.circular(14),
+                enabled: !isFuture,
+                selected: isSelected,
+                excludeChildSemantics: true,
+                semanticLabel:
+                    '$day ${strings.monthName(month.month)}${isLogged ? ' · ${trackMoodLabel(matchedTrace.overallMood, strings)}' : ''}',
+                onPressed: isFuture
+                    ? null
+                    : () {
+                        onSelectDateKey(isSelected ? null : dayKey);
+                      },
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: circleBg,
+                            shape: BoxShape.circle,
+                            border: circleBorder,
+                          ),
+                          child: Text(
+                            '$day',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: (isLogged || isToday || isSelected)
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: textColor,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
-                            if (isLogged) ...[
-                              const SizedBox(height: 2),
-                              if (dayList.length == 1)
-                                Container(
-                                  width: 5,
-                                  height: 5,
-                                  decoration: BoxDecoration(
-                                    color: ThemeData.estimateBrightnessForColor(
-                                              circleBg,
-                                            ) ==
-                                            Brightness.light
-                                        ? tokens.onMood
-                                        : moodColor,
-                                    shape: BoxShape.circle,
-                                  ),
-                                )
-                              else
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    for (int mIdx = 0;
-                                        mIdx < dayList.take(3).length;
-                                        mIdx++) ...[
-                                      if (mIdx > 0) const SizedBox(width: 2),
-                                      Container(
-                                        width: 4,
-                                        height: 4,
-                                        decoration: BoxDecoration(
-                                          color: MindTokens.moodColor(
-                                            AppMood.fromKey(
-                                              dayList[mIdx].overallMood,
-                                            ),
-                                          ),
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                            ],
-                          ],
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 3),
+                        SizedBox(
+                          height: 6,
+                          child: isLogged
+                              ? Center(
+                                  child: dayList.length == 1
+                                      ? Container(
+                                          width: 5,
+                                          height: 5,
+                                          decoration: BoxDecoration(
+                                            color: tokens.readableAccent(
+                                              moodColor,
+                                            ),
+                                            shape: BoxShape.circle,
+                                          ),
+                                        )
+                                      : Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            for (int mIdx = 0;
+                                                mIdx < dayList.take(3).length;
+                                                mIdx++) ...[
+                                              if (mIdx > 0)
+                                                const SizedBox(width: 2),
+                                              Container(
+                                                width: 4.5,
+                                                height: 4.5,
+                                                decoration: BoxDecoration(
+                                                  color: tokens.readableAccent(
+                                                    MindTokens.moodColor(
+                                                      AppMood.fromKey(
+                                                        dayList[mIdx]
+                                                            .overallMood,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  shape: BoxShape.circle,
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
                     ),
+                  ),
                 ),
               );
             },

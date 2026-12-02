@@ -131,7 +131,7 @@ class MindLargeTitleHeader extends StatelessWidget {
           final textScale = MediaQuery.textScalerOf(context).scale(16.0);
           final stackTrailing =
               trailing != null &&
-              (constraints.maxWidth < 400 || textScale > 19.0);
+              (constraints.maxWidth < 330 || textScale > 19.0);
           final titleWidget = Semantics(
             header: true,
             child: Text(
