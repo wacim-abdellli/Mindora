@@ -8,8 +8,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mind_forensics/app/localization/locale_controller.dart';
+import 'package:mind_forensics/app/router/scaffold_with_nav_bar.dart';
 import 'package:mind_forensics/app/theme/display_comfort_controller.dart';
 import 'package:mind_forensics/app/theme/lab_theme.dart';
 import 'package:mind_forensics/app/theme/mind_tokens.dart';
@@ -40,6 +42,13 @@ class _FixedLocale extends LocaleController {
 
 class _FixedComfort extends DisplayComfortController {
   _FixedComfort(this._val);
+  final bool _val;
+  @override
+  bool build() => _val;
+}
+
+class _FixedSimpleMode extends SimpleModeController {
+  _FixedSimpleMode(this._val);
   final bool _val;
   @override
   bool build() => _val;
@@ -419,6 +428,130 @@ void main() {
       tester,
       filename: '17_psychological_profile_light.png',
       child: const PsychologicalProfileScreen(),
+    );
+
+    Future<void> snapShell({
+      required String filename,
+      required Brightness brightness,
+      required bool simpleMode,
+    }) async {
+      final key = GlobalKey();
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(412, 915);
+      addTearDown(tester.view.reset);
+
+      final tokens = brightness == Brightness.dark
+          ? MindTokens.dark
+          : MindTokens.light;
+      final theme = buildMindTheme(brightness, tokensOverride: tokens);
+      final router = GoRouter(
+        initialLocation: '/home',
+        routes: [
+          StatefulShellRoute.indexedStack(
+            builder: (context, state, shell) =>
+                ScaffoldWithNavBar(navigationShell: shell),
+            branches: [
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: '/home',
+                    builder: (_, _) => const HomeScreen(),
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: '/track',
+                    builder: (_, _) => const TrackScreen(),
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: '/companion',
+                    builder: (_, _) => const FlashCaseScreen(),
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: '/insights',
+                    builder: (_, _) => const InsightsScreen(),
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: '/profile',
+                    builder: (_, _) => const SettingsScreen(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          key: UniqueKey(),
+          overrides: [
+            localeControllerProvider.overrideWith(
+              () => _FixedLocale(const Locale('en')),
+            ),
+            displayComfortProvider.overrideWith(() => _FixedComfort(false)),
+            simpleModeProvider.overrideWith(() => _FixedSimpleMode(simpleMode)),
+            mindTraceControllerProvider.overrideWith(
+              () => _SeededTraces(traces),
+            ),
+          ],
+          child: MaterialApp.router(
+            debugShowCheckedModeBanner: false,
+            locale: const Locale('en'),
+            supportedLocales: const [Locale('en'), Locale('fr'), Locale('ar')],
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            theme: theme,
+            routerConfig: router,
+            builder: (ctx, c) => RepaintBoundary(key: key, child: c!),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      if (outDir.isEmpty) return;
+      await tester.runAsync(() async {
+        final boundary =
+            key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        final image = await boundary.toImage(pixelRatio: 2.0);
+        final bytes =
+            (await image.toByteData(format: ui.ImageByteFormat.png))!
+                .buffer
+                .asUint8List();
+        final outFile = File('$outDir${Platform.pathSeparator}$filename');
+        await outFile.parent.create(recursive: true);
+        await outFile.writeAsBytes(bytes);
+      });
+    }
+
+    await snapShell(
+      filename: '18_patient_shell_5tab_light.png',
+      brightness: Brightness.light,
+      simpleMode: false,
+    );
+    await snapShell(
+      filename: '19_patient_simple_mode_shell_dark.png',
+      brightness: Brightness.dark,
+      simpleMode: true,
     );
   });
 }

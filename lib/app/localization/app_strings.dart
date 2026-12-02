@@ -6275,11 +6275,11 @@ class AppStrings {
 
   // Home Clinical Daily Pulse Copy
   String get morningPulseTitle => isArabic
-      ? 'نقاط الصباح الصحية'
+      ? 'متابعتك الصباحية'
       : (isFrench ? 'Bilan du matin' : 'Morning health pulse');
 
   String get eveningPulseTitle => isArabic
-      ? 'نقاط المساء السريعة'
+      ? 'متابعتك المسائية'
       : (isFrench ? 'Bilan du soir' : 'Evening daily pulse');
 
   String get pulseForYouAndDoctorSub => isArabic
