@@ -371,10 +371,10 @@ class _ClinicianPatientDetailScreenState
     required AppStrings strings,
   }) {
     final cr = record.clinicalRecord;
-    final activeDx = record.activeDiagnoses;
     final statusBadge = account != null
         ? _accountStatusBadgeData(account.status, tokens, strings)
         : null;
+    final formattedName = _formatDossierDisplayName(record.displayName);
 
     final metaParts = <String>[
       if (cr.clinicFileNumber.trim().isNotEmpty) '#${cr.clinicFileNumber.trim()}',
@@ -426,9 +426,9 @@ class _ClinicianPatientDetailScreenState
                       runSpacing: 4,
                       children: [
                         Text(
-                          record.displayName,
+                          formattedName,
                           textDirection: RegExp(r'[\u0600-\u06FF]')
-                                  .hasMatch(record.displayName)
+                                  .hasMatch(formattedName)
                               ? TextDirection.rtl
                               : TextDirection.ltr,
                           maxLines: 1,
@@ -439,13 +439,32 @@ class _ClinicianPatientDetailScreenState
                             color: tokens.ink,
                           ),
                         ),
-                        if (record.isDemoCase)
-                          MindBadge(label: strings.demoDatasetBadge),
                         if (statusBadge != null)
-                          MindBadge(
+                          Semantics(
                             label: statusBadge.label,
-                            backgroundColor: statusBadge.bg,
-                            textColor: statusBadge.fg,
+                            child: Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: account?.status ==
+                                        ClinicAccountStatus.active
+                                    ? tokens.success
+                                    : (account?.status ==
+                                              ClinicAccountStatus.paused
+                                          ? tokens.safety
+                                          : tokens.ink3),
+                              ),
+                            ),
+                          ),
+                        if (record.isDemoCase)
+                          Text(
+                            strings.demoDatasetBadge,
+                            style: TextStyle(
+                              fontSize: 12.0,
+                              fontWeight: FontWeight.w600,
+                              color: tokens.ink3,
+                            ),
                           ),
                       ],
                     ),
@@ -481,79 +500,67 @@ class _ClinicianPatientDetailScreenState
               ),
             ],
           ),
-          // Critical Clinical Strip: Diagnoses, Allergies, Safety Pause, Unreviewed
-          Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: widget.embedded ? 0 : 10,
-              top: 6,
-            ),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                if (record.hasSafetyPauseAlert)
-                  MindBadge(
-                    key: const ValueKey<String>('dossier-safety-pause-alert'),
-                    icon: CupertinoIcons.exclamationmark_triangle,
-                    label: strings.safetyPauseAlertBadge,
-                    backgroundColor: tokens.safetySoft,
-                    borderColor: tokens.safety,
-                    textColor: tokens.safety,
-                    onTap: () => setState(() => _segmentIndex = 2),
-                  ),
-                for (final dx in activeDx.take(3))
-                  MindBadge(
-                    icon: CupertinoIcons.doc_plaintext,
-                    label:
-                        '${dx.displayTitle} · ${dx.certainty.localizedLabel(strings)}',
-                    backgroundColor: tokens.infoSoft,
-                    borderColor: tokens.accentInk,
-                    textColor: tokens.accentInk,
-                    onTap: () => ClinicianDiagnosisSheet.show(
-                      context,
-                      patientId: record.patientId,
-                      currentRecord: cr,
-                      existing: dx,
+          // Urgent Alerts Strip only (Safety Pause, Allergies, Mark Reviewed)
+          if (record.hasSafetyPauseAlert ||
+              cr.allergies.isNotEmpty ||
+              record.hasUnreviewedUpdate)
+            Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: widget.embedded ? 0 : 10,
+                top: 6,
+              ),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  if (record.hasSafetyPauseAlert)
+                    MindBadge(
+                      key: const ValueKey<String>('dossier-safety-pause-alert'),
+                      icon: CupertinoIcons.exclamationmark_triangle,
+                      label: strings.safetyPauseAlertBadge,
+                      backgroundColor: tokens.safetySoft,
+                      borderColor: tokens.safety,
+                      textColor: tokens.safety,
+                      onTap: () => setState(() => _segmentIndex = 2),
                     ),
-                  ),
-                if (cr.allergies.isNotEmpty)
-                  MindBadge(
-                    icon: CupertinoIcons.exclamationmark_circle,
-                    label:
-                        '${strings.allergiesTitle}: ${cr.allergies.map((a) => a.substance).join(', ')}',
-                    backgroundColor: tokens.warningSoft,
-                    borderColor: tokens.warning,
-                    textColor: tokens.warning,
-                    onTap: () => ClinicianAllergySheet.show(
-                      context,
-                      patientId: record.patientId,
-                      currentRecord: cr,
-                      existing: cr.allergies.first,
+                  if (cr.allergies.isNotEmpty)
+                    MindBadge(
+                      icon: CupertinoIcons.exclamationmark_circle,
+                      label:
+                          '${strings.allergiesTitle}: ${cr.allergies.map((a) => a.substance).join(', ')}',
+                      backgroundColor: tokens.warningSoft,
+                      borderColor: tokens.warning,
+                      textColor: tokens.warning,
+                      onTap: () => ClinicianAllergySheet.show(
+                        context,
+                        patientId: record.patientId,
+                        currentRecord: cr,
+                        existing: cr.allergies.first,
+                      ),
                     ),
-                  ),
-                if (record.hasUnreviewedUpdate)
-                  MindBadge(
-                    key: const ValueKey<String>('dossier-mark-reviewed-btn'),
-                    icon: CupertinoIcons.check_mark_circled,
-                    label: strings.markReviewedBtn,
-                    backgroundColor: tokens.primarySoft,
-                    textColor: tokens.ink,
-                    onTap: () async {
-                      await ref
-                          .read(clinicianRosterProvider.notifier)
-                          .markReviewed(record.patientId);
-                      if (context.mounted) {
-                        showMindToast(
-                          context,
-                          strings.reviewedToast,
-                          variant: MindToastVariant.success,
-                        );
-                      }
-                    },
-                  ),
-              ],
+                  if (record.hasUnreviewedUpdate)
+                    MindBadge(
+                      key: const ValueKey<String>('dossier-mark-reviewed-btn'),
+                      icon: CupertinoIcons.check_mark_circled,
+                      label: strings.markReviewedBtn,
+                      backgroundColor: tokens.primarySoft,
+                      textColor: tokens.ink,
+                      onTap: () async {
+                        await ref
+                            .read(clinicianRosterProvider.notifier)
+                            .markReviewed(record.patientId);
+                        if (context.mounted) {
+                          showMindToast(
+                            context,
+                            strings.reviewedToast,
+                            variant: MindToastVariant.success,
+                          );
+                        }
+                      },
+                    ),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -637,22 +644,28 @@ class _ClinicianPatientDetailScreenState
           const SizedBox(height: 14),
         ],
 
-        // 1. Clinician-Documented Clinical Summary (Diagnoses, Meds, Allergies, History)
-        _buildClinicianRecordCard(record, tokens, strings),
-
-        // 2. Active Between-Session Focus Plan (if sent by Doctor)
-        if (activeFocusPlan != null &&
-            activeFocusPlan.focusItems.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          _buildActiveFocusPlanCard(
-            record: record,
-            plan: activeFocusPlan,
+        // 1. 7-Day Telemetry vs Personal Baseline (First for 2-second scan)
+        Text(
+          strings.recentVsBaselineTitle,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            color: tokens.ink2,
+          ),
+        ),
+        const SizedBox(height: 8),
+        MindCard(
+          padding: const EdgeInsets.all(14),
+          child: _buildBaselineDeltaTable(
             tokens: tokens,
             strings: strings,
+            recent: record.recentBaseline,
+            baseline: baseline,
+            includeSomatic: scope.includeSleepEnergyAnxiety,
           ),
-        ],
+        ),
 
-        // 3. Patient Pre-Visit Agenda (including focusPlanFeedback even on Visit 1!)
+        // 2. Patient Pre-Visit Agenda (including focusPlanFeedback)
         if (scope.includePreVisitAgenda && agenda != null && !agenda.isEmpty) ...[
           const SizedBox(height: 14),
           MindCard(
@@ -675,7 +688,11 @@ class _ClinicianPatientDetailScreenState
                     spacing: 6,
                     runSpacing: 6,
                     children: agenda.selectedTopics
-                        .map((topic) => MindBadge(label: topic))
+                        .map(
+                          (topic) => MindBadge(
+                            label: strings.localizedPreVisitTopic(topic),
+                          ),
+                        )
                         .toList(),
                   ),
                   const SizedBox(height: 10),
@@ -734,33 +751,26 @@ class _ClinicianPatientDetailScreenState
           ),
         ],
 
-        const SizedBox(height: 16),
-
-        // 4. 7-Day vs Personal Baseline Table
-        Text(
-          strings.recentVsBaselineTitle,
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-            color: tokens.ink2,
-          ),
-        ),
-        const SizedBox(height: 8),
-        MindCard(
-          padding: const EdgeInsets.all(14),
-          child: _buildBaselineDeltaTable(
-            tokens: tokens,
-            strings: strings,
-            recent: record.recentBaseline,
-            baseline: baseline,
-            includeSomatic: scope.includeSleepEnergyAnxiety,
-          ),
-        ),
-
         if (record.visitDiff != null) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           _buildVisitDiffCard(tokens, strings, record.visitDiff!, scope),
         ],
+
+        // 3. Active Between-Session Focus Plan (if sent by Doctor)
+        if (activeFocusPlan != null &&
+            activeFocusPlan.focusItems.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          _buildActiveFocusPlanCard(
+            record: record,
+            plan: activeFocusPlan,
+            tokens: tokens,
+            strings: strings,
+          ),
+        ],
+
+        // 4. Compact Clinical Record (Diagnoses, Meds, Allergies, History)
+        const SizedBox(height: 14),
+        _buildClinicianRecordCard(record, tokens, strings),
 
         // 5. Longitudinal Chart
         if (chartValues.length >= 2) ...[
@@ -1176,112 +1186,62 @@ class _ClinicianPatientDetailScreenState
     AppStrings strings,
   ) {
     final cr = record.clinicalRecord;
-    final hasCoreItems = cr.diagnoses.isNotEmpty ||
-        cr.medications.isNotEmpty ||
-        cr.allergies.isNotEmpty ||
-        cr.noKnownAllergies ||
-        cr.hasHistoryNotes;
 
-    if (!hasCoreItems) {
-      return MindCard(
-        key: const ValueKey<String>('dossier-clinical-record-card'),
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              strings.clinicalSummaryTitle,
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-                color: tokens.ink,
-              ),
+    Widget actionLink({
+      required Key key,
+      required String label,
+      required VoidCallback onTap,
+    }) {
+      return MindPressable(
+        key: key,
+        semanticLabel: label,
+        onPressed: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: tokens.accentInk,
             ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                MindBadge(
-                  key: const ValueKey<String>('dossier-add-dx-btn'),
-                  icon: CupertinoIcons.plus,
-                  label: strings.addDiagnosisBtn,
-                  onTap: () => ClinicianDiagnosisSheet.show(
-                    context,
-                    patientId: record.patientId,
-                    currentRecord: cr,
-                  ),
-                ),
-                MindBadge(
-                  key: const ValueKey<String>('dossier-add-med-btn'),
-                  icon: CupertinoIcons.plus,
-                  label: strings.addMedicationBtn,
-                  onTap: () => ClinicianMedicationSheet.show(
-                    context,
-                    patientId: record.patientId,
-                    currentRecord: cr,
-                  ),
-                ),
-                MindBadge(
-                  key: const ValueKey<String>('dossier-add-allergy-btn'),
-                  icon: CupertinoIcons.plus,
-                  label: strings.addAllergyBtn,
-                  onTap: () => ClinicianAllergySheet.show(
-                    context,
-                    patientId: record.patientId,
-                    currentRecord: cr,
-                  ),
-                ),
-                MindBadge(
-                  key: const ValueKey<String>('dossier-edit-chart-btn'),
-                  icon: CupertinoIcons.pencil,
-                  label: strings.editClinicalDetailsBtn,
-                  onTap: () => ClinicianHistoryDemographicsSheet.show(
-                    context,
-                    patientId: record.patientId,
-                    currentRecord: cr,
-                  ),
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
       );
     }
 
     return MindCard(
       key: const ValueKey<String>('dossier-clinical-record-card'),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             strings.clinicalSummaryTitle,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 13.5,
               fontWeight: FontWeight.w700,
               color: tokens.ink,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
 
-          // Diagnoses
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          // 1. Diagnoses row(s)
+          Row(
             children: [
-              Text(
-                strings.documentedDiagnosesTitle,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: tokens.ink2,
+              Expanded(
+                child: Text(
+                  strings.documentedDiagnosesTitle,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: tokens.ink2,
+                  ),
                 ),
               ),
-              MindBadge(
+              actionLink(
                 key: const ValueKey<String>('dossier-add-dx-btn'),
-                icon: CupertinoIcons.plus,
                 label: strings.addDiagnosisBtn,
                 onTap: () => ClinicianDiagnosisSheet.show(
                   context,
@@ -1291,108 +1251,83 @@ class _ClinicianPatientDetailScreenState
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          if (cr.diagnoses.isEmpty)
-            Text(
-              strings.noDiagnosesRecordedLabel,
-              style: TextStyle(fontSize: 13, color: tokens.ink3),
-            )
-          else
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: cr.diagnoses.map((dx) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: MindPressable(
-                    semanticLabel:
-                        '${dx.displayTitle}, ${dx.certainty.localizedLabel(strings)}',
-                    onPressed: () => ClinicianDiagnosisSheet.show(
-                      context,
-                      patientId: record.patientId,
-                      currentRecord: cr,
-                      existing: dx,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tokens.surface2,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: tokens.line),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  dx.displayTitle,
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: tokens.ink,
-                                  ),
+          if (cr.diagnoses.isNotEmpty) ...[
+            for (final dx in cr.diagnoses)
+              MindPressable(
+                semanticLabel:
+                    '${dx.displayTitle}, ${dx.certainty.localizedLabel(strings)}',
+                onPressed: () => ClinicianDiagnosisSheet.show(
+                  context,
+                  patientId: record.patientId,
+                  currentRecord: cr,
+                  existing: dx,
+                ),
+                borderRadius: BorderRadius.circular(10),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                dx.displayTitle,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: tokens.ink,
                                 ),
-                                const SizedBox(height: 2),
+                              ),
+                              Text(
+                                '${dx.certainty.localizedLabel(strings)} · ${dx.status.localizedLabel(strings)} · ${MindFormatters.shortDate(dx.documentedAt, strings)}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: tokens.ink2,
+                                ),
+                              ),
+                              if (dx.clinicalNotes.trim().isNotEmpty)
                                 Text(
-                                  '${dx.certainty.localizedLabel(strings)} · ${dx.status.localizedLabel(strings)} · ${MindFormatters.shortDate(dx.documentedAt, strings)}',
+                                  dx.clinicalNotes.trim(),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: tokens.ink2,
                                   ),
                                 ),
-                                if (dx.clinicalNotes.trim().isNotEmpty) ...[
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    dx.clinicalNotes.trim(),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: tokens.ink2,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
+                            ],
                           ),
-                          Icon(
-                            CupertinoIcons.pencil,
-                            size: 16,
-                            color: tokens.ink3,
-                          ),
-                        ],
-                      ),
+                        ),
+                        Icon(
+                          CupertinoIcons.pencil,
+                          size: 15,
+                          color: tokens.ink3,
+                        ),
+                      ],
                     ),
                   ),
-                );
-              }).toList(),
-            ),
-
-          const SizedBox(height: 12),
-          Divider(height: 1, color: tokens.line),
-          const SizedBox(height: 12),
-
-          // Medications
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                strings.currentMedicationsTitle,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: tokens.ink2,
                 ),
               ),
-              MindBadge(
+          ],
+
+          Divider(height: 8, color: tokens.line),
+
+          // 2. Medications row(s)
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  strings.currentMedicationsTitle,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: tokens.ink2,
+                  ),
+                ),
+              ),
+              actionLink(
                 key: const ValueKey<String>('dossier-add-med-btn'),
-                icon: CupertinoIcons.plus,
                 label: strings.addMedicationBtn,
                 onTap: () => ClinicianMedicationSheet.show(
                   context,
@@ -1402,97 +1337,77 @@ class _ClinicianPatientDetailScreenState
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          if (cr.medications.isEmpty)
-            Text(
-              strings.noMedicationsRecordedLabel,
-              style: TextStyle(fontSize: 13, color: tokens.ink3),
-            )
-          else
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: cr.medications.map((med) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: MindPressable(
-                    semanticLabel:
-                        '${med.name}, ${med.regimenSummary}, ${med.status.localizedLabel(strings)}',
-                    onPressed: () => ClinicianMedicationSheet.show(
-                      context,
-                      patientId: record.patientId,
-                      currentRecord: cr,
-                      existing: med,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tokens.surface2,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: tokens.line),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
+          if (cr.medications.isNotEmpty) ...[
+            for (final med in cr.medications)
+              MindPressable(
+                semanticLabel:
+                    '${med.name}, ${med.regimenSummary}, ${med.status.localizedLabel(strings)}',
+                onPressed: () => ClinicianMedicationSheet.show(
+                  context,
+                  patientId: record.patientId,
+                  currentRecord: cr,
+                  existing: med,
+                ),
+                borderRadius: BorderRadius.circular(10),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                med.name,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: tokens.ink,
+                                ),
+                              ),
+                              if (med.regimenSummary.isNotEmpty)
                                 Text(
-                                  med.name,
+                                  med.regimenSummary,
                                   style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: tokens.ink,
+                                    fontSize: 12,
+                                    color: tokens.ink2,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
                                   ),
                                 ),
-                                if (med.regimenSummary.isNotEmpty)
-                                  Text(
-                                    med.regimenSummary,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: tokens.ink2,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                              ],
-                            ),
+                            ],
                           ),
-                          MindBadge(label: med.status.localizedLabel(strings)),
-                        ],
-                      ),
+                        ),
+                        MindBadge(label: med.status.localizedLabel(strings)),
+                      ],
                     ),
                   ),
-                );
-              }).toList(),
-            ),
-
-          const SizedBox(height: 12),
-          Divider(height: 1, color: tokens.line),
-          const SizedBox(height: 12),
-
-          // Allergies
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                strings.allergiesTitle,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: tokens.ink2,
                 ),
               ),
-              MindBadge(
+          ],
+
+          Divider(height: 8, color: tokens.line),
+
+          // 3. Allergies row
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  cr.noKnownAllergies
+                      ? '${strings.allergiesTitle} · ${strings.noKnownAllergiesLabel}'
+                      : strings.allergiesTitle,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: tokens.ink2,
+                  ),
+                ),
+              ),
+              actionLink(
                 key: const ValueKey<String>('dossier-add-allergy-btn'),
-                icon: CupertinoIcons.plus,
                 label: strings.addAllergyBtn,
                 onTap: () => ClinicianAllergySheet.show(
                   context,
@@ -1502,11 +1417,11 @@ class _ClinicianPatientDetailScreenState
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          if (cr.allergies.isNotEmpty)
+          if (cr.allergies.isNotEmpty) ...[
+            const SizedBox(height: 4),
             Wrap(
               spacing: 8,
-              runSpacing: 8,
+              runSpacing: 6,
               children: cr.allergies.map((a) {
                 return MindBadge(
                   icon: CupertinoIcons.exclamationmark_circle,
@@ -1523,27 +1438,13 @@ class _ClinicianPatientDetailScreenState
                   ),
                 );
               }).toList(),
-            )
-          else if (cr.noKnownAllergies)
-            Text(
-              strings.noKnownAllergiesLabel,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: tokens.ink2,
-              ),
-            )
-          else
-            Text(
-              strings.allergiesNotRecordedLabel,
-              style: TextStyle(fontSize: 13, color: tokens.ink3),
             ),
+            const SizedBox(height: 4),
+          ],
 
-          const SizedBox(height: 12),
-          Divider(height: 1, color: tokens.line),
-          const SizedBox(height: 8),
+          Divider(height: 8, color: tokens.line),
 
-          // Expandable Clinical History & Demographics
+          // 4. Expandable Clinical History & Demographics
           MindPressable(
             key: const ValueKey<String>('dossier-history-accordion'),
             semanticLabel: strings.clinicalHistoryAndDetailsTitle,
@@ -1636,6 +1537,18 @@ class _ClinicianPatientDetailScreenState
         ],
       ),
     );
+  }
+
+  String _formatDossierDisplayName(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return raw;
+    return trimmed
+        .split(RegExp(r'\s+'))
+        .map((part) {
+          if (part.isEmpty) return part;
+          return '${part[0].toUpperCase()}${part.substring(1)}';
+        })
+        .join(' ');
   }
 
   Widget _detailRow(String label, String value, MindTokens tokens) {
@@ -1949,6 +1862,7 @@ class _ClinicianPatientDetailScreenState
 
     String delta(double? r, double? b, [String suffix = '']) {
       if (r == null || b == null) return '--';
+      if ((r - b).abs() < 0.05) return '=';
       return MindFormatters.signedDelta(r - b, strings, unit: suffix);
     }
 
