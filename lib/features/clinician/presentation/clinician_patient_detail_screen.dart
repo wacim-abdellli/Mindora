@@ -531,17 +531,6 @@ class _ClinicianPatientDetailScreenState
                       existing: cr.allergies.first,
                     ),
                   ),
-                if (activeDx.isEmpty)
-                  MindBadge(
-                    key: const ValueKey<String>('dossier-header-add-dx-btn'),
-                    icon: CupertinoIcons.plus,
-                    label: strings.addDiagnosisBtn,
-                    onTap: () => ClinicianDiagnosisSheet.show(
-                      context,
-                      patientId: record.patientId,
-                      currentRecord: cr,
-                    ),
-                  ),
                 if (record.hasUnreviewedUpdate)
                   MindBadge(
                     key: const ValueKey<String>('dossier-mark-reviewed-btn'),
@@ -1200,25 +1189,13 @@ class _ClinicianPatientDetailScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  strings.clinicalSummaryTitle,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                    color: tokens.ink,
-                  ),
-                ),
-                MindBadge(
-                  label: strings.clinicianDocumentedBadge,
-                  backgroundColor: tokens.infoSoft,
-                  textColor: tokens.accentInk,
-                ),
-              ],
+            Text(
+              strings.clinicalSummaryTitle,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: tokens.ink,
+              ),
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -1278,25 +1255,13 @@ class _ClinicianPatientDetailScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                strings.clinicalSummaryTitle,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: tokens.ink,
-                ),
-              ),
-              MindBadge(
-                label: strings.clinicianDocumentedBadge,
-                backgroundColor: tokens.infoSoft,
-                textColor: tokens.accentInk,
-              ),
-            ],
+          Text(
+            strings.clinicalSummaryTitle,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: tokens.ink,
+            ),
           ),
           const SizedBox(height: 12),
 

@@ -843,37 +843,41 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                       minWidth: 48,
                       minHeight: 48,
                     ),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tokens.ink,
-                        borderRadius: BorderRadius.circular(tokens.chipRadius),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            CupertinoIcons.person_badge_plus,
-                            size: 16,
-                            color: tokens.bg,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              strings.createPatientAccountBtn,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: tokens.bg,
+                    child: Center(
+                      widthFactor: 1.0,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tokens.ink,
+                          borderRadius:
+                              BorderRadius.circular(tokens.chipRadius),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              CupertinoIcons.person_badge_plus,
+                              size: 16,
+                              color: tokens.bg,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                strings.createPatientAccountBtn,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: tokens.bg,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -888,38 +892,42 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                       minWidth: 48,
                       minHeight: 48,
                     ),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tokens.surface2,
-                        borderRadius: BorderRadius.circular(tokens.chipRadius),
-                        border: Border.all(color: tokens.line),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            CupertinoIcons.tray_arrow_down,
-                            size: 16,
-                            color: tokens.ink,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              strings.addOrImportPatientBtn,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
-                                color: tokens.ink,
+                    child: Center(
+                      widthFactor: 1.0,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tokens.surface2,
+                          borderRadius:
+                              BorderRadius.circular(tokens.chipRadius),
+                          border: Border.all(color: tokens.line),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              CupertinoIcons.tray_arrow_down,
+                              size: 16,
+                              color: tokens.ink,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                strings.addOrImportPatientBtn,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: tokens.ink,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -969,147 +977,249 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
 
         const SizedBox(height: 10),
 
-        // Search Patients Field (name, phone, file #, diagnosis, track, mood)
-        TextField(
-          key: const ValueKey<String>('clinician-patient-search-field'),
-          controller: _searchController,
-          onChanged: (val) => setState(() => _searchQuery = val),
-          style: TextStyle(fontSize: 14.0, color: tokens.ink),
-          decoration: InputDecoration(
-            isDense: true,
-            hintText: strings.searchPatientsHint,
-            hintStyle: TextStyle(fontSize: 13.5, color: tokens.ink3),
-            filled: true,
-            fillColor: tokens.surface,
-            prefixIcon: Icon(
-              CupertinoIcons.search,
-              size: 19,
-              color: tokens.ink2,
-            ),
-            suffixIcon: _searchQuery.isNotEmpty
-                ? IconButton(
-                    tooltip: strings.clearFilterBtn,
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    icon: Icon(
-                      CupertinoIcons.xmark,
-                      size: 18,
-                      color: tokens.ink2,
-                    ),
-                    onPressed: () {
-                      _searchController.clear();
-                      setState(() => _searchQuery = '');
-                    },
-                  )
-                : null,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 10,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(tokens.buttonRadius),
-              borderSide: BorderSide(color: tokens.line),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(tokens.buttonRadius),
-              borderSide: BorderSide(color: tokens.line),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(tokens.buttonRadius),
-              borderSide: BorderSide(color: tokens.ink, width: 1.2),
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 10),
-
-        // Filter Pills + Sort Controls
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
+        // Search Patients Field + Compact Sort Selector Row
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            MindPill(
-              label: strings.filterAll,
-              isSelected: _filter == _RosterFilter.all,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              onTap: () => setState(() => _filter = _RosterFilter.all),
+            Expanded(
+              child: TextField(
+                key: const ValueKey<String>('clinician-patient-search-field'),
+                controller: _searchController,
+                onChanged: (val) => setState(() => _searchQuery = val),
+                style: TextStyle(fontSize: 14.0, color: tokens.ink),
+                decoration: InputDecoration(
+                  isDense: true,
+                  hintText: strings.searchPatientsHint,
+                  hintStyle: TextStyle(fontSize: 13.5, color: tokens.ink3),
+                  filled: true,
+                  fillColor: tokens.surface,
+                  prefixIcon: Icon(
+                    CupertinoIcons.search,
+                    size: 19,
+                    color: tokens.ink2,
+                  ),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          tooltip: strings.clearFilterBtn,
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
+                          icon: Icon(
+                            CupertinoIcons.xmark,
+                            size: 18,
+                            color: tokens.ink2,
+                          ),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                        )
+                      : null,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(tokens.buttonRadius),
+                    borderSide: BorderSide(color: tokens.line),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(tokens.buttonRadius),
+                    borderSide: BorderSide(color: tokens.line),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(tokens.buttonRadius),
+                    borderSide: BorderSide(color: tokens.ink, width: 1.2),
+                  ),
+                ),
+              ),
             ),
-            MindPill(
-              label: strings.filterShiftsNoted,
-              isSelected: _filter == _RosterFilter.shifts,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              onTap: () => setState(() => _filter = _RosterFilter.shifts),
-            ),
-            MindPill(
-              label: strings.filterNewUpdates,
-              isSelected: _filter == _RosterFilter.unreviewed,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              onTap: () => setState(() => _filter = _RosterFilter.unreviewed),
-            ),
-            if (pendingCount > 0)
-              MindPill(
-                label: '${strings.filterPendingLogin} ($pendingCount)',
-                isSelected: _filter == _RosterFilter.pending,
+            const SizedBox(width: 8),
+            PopupMenuButton<_RosterSort>(
+              key: const ValueKey<String>('clinician-roster-sort-menu'),
+              initialValue: _sort,
+              color: tokens.surface,
+              tooltip: switch (_sort) {
+                _RosterSort.recent => strings.sortRecentLabel,
+                _RosterSort.priority => strings.sortPriorityLabel,
+                _RosterSort.name => strings.sortNameLabel,
+              },
+              onSelected: (value) => setState(() => _sort = value),
+              itemBuilder: (context) => [
+                PopupMenuItem<_RosterSort>(
+                  key: const ValueKey<String>('roster-sort-recent'),
+                  value: _RosterSort.recent,
+                  child: Row(
+                    children: [
+                      Icon(CupertinoIcons.clock, size: 16, color: tokens.ink),
+                      const SizedBox(width: 8),
+                      Text(
+                        strings.sortRecentLabel,
+                        style: TextStyle(
+                          color: tokens.ink,
+                          fontWeight: _sort == _RosterSort.recent
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                PopupMenuItem<_RosterSort>(
+                  key: const ValueKey<String>('roster-sort-priority'),
+                  value: _RosterSort.priority,
+                  child: Row(
+                    children: [
+                      Icon(
+                        CupertinoIcons.exclamationmark_circle,
+                        size: 16,
+                        color: tokens.ink,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        strings.sortPriorityLabel,
+                        style: TextStyle(
+                          color: tokens.ink,
+                          fontWeight: _sort == _RosterSort.priority
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                PopupMenuItem<_RosterSort>(
+                  key: const ValueKey<String>('roster-sort-name'),
+                  value: _RosterSort.name,
+                  child: Row(
+                    children: [
+                      Icon(
+                        CupertinoIcons.textformat,
+                        size: 16,
+                        color: tokens.ink,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        strings.sortNameLabel,
+                        style: TextStyle(
+                          color: tokens.ink,
+                          fontWeight: _sort == _RosterSort.name
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              child: Container(
+                constraints: const BoxConstraints(
+                  minWidth: 48,
+                  minHeight: 48,
+                ),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
+                  horizontal: 11,
                   vertical: 8,
                 ),
-                onTap: () => setState(() => _filter = _RosterFilter.pending),
-              ),
-            if (pausedCount > 0)
-              MindPill(
-                label: '${strings.filterPaused} ($pausedCount)',
-                isSelected: _filter == _RosterFilter.paused,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
+                decoration: BoxDecoration(
+                  color: tokens.surface,
+                  borderRadius: BorderRadius.circular(tokens.buttonRadius),
+                  border: Border.all(color: tokens.line),
                 ),
-                onTap: () => setState(() => _filter = _RosterFilter.paused),
-              ),
-            if (demoEnabled)
-              MindPill(
-                label: strings.filterSampleShort,
-                isSelected: _filter == _RosterFilter.demo,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      CupertinoIcons.arrow_up_arrow_down,
+                      size: 15,
+                      color: tokens.ink,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      switch (_sort) {
+                        _RosterSort.recent => strings.sortRecentLabel,
+                        _RosterSort.priority => strings.sortPriorityLabel,
+                        _RosterSort.name => strings.sortNameLabel,
+                      },
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: tokens.ink,
+                      ),
+                    ),
+                  ],
                 ),
-                onTap: () => setState(() => _filter = _RosterFilter.demo),
               ),
+            ),
           ],
         ),
 
         const SizedBox(height: 8),
 
-        // Compact Sort Selector
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            MindBadge(
-              key: const ValueKey<String>('roster-sort-recent'),
-              icon: CupertinoIcons.clock,
-              label: strings.sortRecentLabel,
-              isSelected: _sort == _RosterSort.recent,
-              onTap: () => setState(() => _sort = _RosterSort.recent),
-            ),
-            MindBadge(
-              key: const ValueKey<String>('roster-sort-priority'),
-              icon: CupertinoIcons.exclamationmark_circle,
-              label: strings.sortPriorityLabel,
-              isSelected: _sort == _RosterSort.priority,
-              onTap: () => setState(() => _sort = _RosterSort.priority),
-            ),
-            MindBadge(
-              key: const ValueKey<String>('roster-sort-name'),
-              icon: CupertinoIcons.textformat,
-              label: strings.sortNameLabel,
-              isSelected: _sort == _RosterSort.name,
-              onTap: () => setState(() => _sort = _RosterSort.name),
-            ),
-          ],
+        // Single-Row Horizontal Filter Strip (saves above-the-fold roster space)
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              MindPill(
+                label: strings.filterAll,
+                isSelected: _filter == _RosterFilter.all,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                onTap: () => setState(() => _filter = _RosterFilter.all),
+              ),
+              const SizedBox(width: 6),
+              MindPill(
+                label: strings.filterShiftsNoted,
+                isSelected: _filter == _RosterFilter.shifts,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                onTap: () => setState(() => _filter = _RosterFilter.shifts),
+              ),
+              const SizedBox(width: 6),
+              MindPill(
+                label: strings.filterNewUpdates,
+                isSelected: _filter == _RosterFilter.unreviewed,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                onTap: () => setState(() => _filter = _RosterFilter.unreviewed),
+              ),
+              if (pendingCount > 0) ...[
+                const SizedBox(width: 6),
+                MindPill(
+                  label: '${strings.filterPendingLogin} ($pendingCount)',
+                  isSelected: _filter == _RosterFilter.pending,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  onTap: () => setState(() => _filter = _RosterFilter.pending),
+                ),
+              ],
+              if (pausedCount > 0) ...[
+                const SizedBox(width: 6),
+                MindPill(
+                  label: '${strings.filterPaused} ($pausedCount)',
+                  isSelected: _filter == _RosterFilter.paused,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  onTap: () => setState(() => _filter = _RosterFilter.paused),
+                ),
+              ],
+              if (demoEnabled) ...[
+                const SizedBox(width: 6),
+                MindPill(
+                  label: strings.filterSampleShort,
+                  isSelected: _filter == _RosterFilter.demo,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  onTap: () => setState(() => _filter = _RosterFilter.demo),
+                ),
+              ],
+            ],
+          ),
         ),
 
         const SizedBox(height: 12),
@@ -1212,7 +1322,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
     VoidCallback? onTap,
   }) {
     return MindCard(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
       variant: (highlight || selected)
           ? MindCardVariant.tint
           : MindCardVariant.plain,
