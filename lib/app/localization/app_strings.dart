@@ -6435,10 +6435,10 @@ class AppStrings {
             ? 'Bonjour. Qu’est-ce qui pèse le plus sur vous aujourd’hui ?'
             : 'Welcome. What is weighing on you right now?');
   String get talkWelcomeSub => isArabic
-      ? 'رفيق ذكي هادي يعاونك ترتّب أفكارك — ماهوش طبيب وما يشخّصش. تنجم تقفل أي حوار «ليّ وحدي» وقت ما تحب.'
+      ? 'اختار نقطة بداية ولا اكتب سطر — وتنجم تقفل أي حوار «خاص» وقت ما تحب.'
       : (isFrench
-            ? 'Un compagnon IA calme pour clarifier vos pensées — ni médecin ni diagnostic. Verrouillez une discussion en privé à tout moment.'
-            : 'A calm AI companion to help sort your thoughts — not a doctor or diagnosis. Lock any talk as private anytime.');
+            ? 'Choisissez un point de départ ou écrivez une ligne — verrouillez tout échange en privé à tout moment.'
+            : 'Pick a starting point or write a line — lock any talk as private anytime.');
   String get talkDoorwaySpinning => isArabic
       ? 'أفكار متسارعة تقلقني وتؤثّر على راحتي ونومي'
       : (isFrench

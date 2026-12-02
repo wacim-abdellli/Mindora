@@ -334,47 +334,51 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
                 },
                 child: Tooltip(
                   message: strings.talkHistoryTooltip,
-                  child: Container(
+                  child: ConstrainedBox(
                     constraints: const BoxConstraints(
                       minWidth: 48,
                       minHeight: 48,
                     ),
-                    alignment: Alignment.center,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: (screenWidth >= 355 && scaledBody <= 18)
-                          ? 10
-                          : 0,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: tokens.surface,
-                      borderRadius: BorderRadius.circular(tokens.chipRadius),
-                      border: Border.all(
-                        color: tokens.line,
-                        width: MindTokens.hairline,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          CupertinoIcons.clock,
-                          size: 18,
-                          color: tokens.ink,
+                    child: Center(
+                      widthFactor: 1.0,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: (screenWidth >= 355 && scaledBody <= 18)
+                              ? 10
+                              : 8,
+                          vertical: 5,
                         ),
-                        if (screenWidth >= 355 && scaledBody <= 18) ...[
-                          const SizedBox(width: 5),
-                          Text(
-                            strings.talkHistoryShortBtn,
-                            style: LabTheme.textStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
+                        decoration: BoxDecoration(
+                          color: tokens.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: tokens.line,
+                            width: MindTokens.hairline,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              CupertinoIcons.clock,
+                              size: 16,
                               color: tokens.ink,
                             ),
-                          ),
-                        ],
-                      ],
+                            if (screenWidth >= 355 && scaledBody <= 18) ...[
+                              const SizedBox(width: 5),
+                              Text(
+                                strings.talkHistoryShortBtn,
+                                style: LabTheme.textStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: tokens.ink,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
