@@ -1197,14 +1197,21 @@ class _ClinicianPatientDetailScreenState
         semanticLabel: label,
         onPressed: onTap,
         borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: tokens.accentInk,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              widthFactor: 1.0,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: tokens.accentInk,
+                ),
+              ),
             ),
           ),
         ),
@@ -1546,7 +1553,11 @@ class _ClinicianPatientDetailScreenState
         .split(RegExp(r'\s+'))
         .map((part) {
           if (part.isEmpty) return part;
-          return '${part[0].toUpperCase()}${part.substring(1)}';
+          final code = part.codeUnitAt(0);
+          final first = (code >= 0x61 && code <= 0x7A)
+              ? String.fromCharCode(code - 32)
+              : part[0];
+          return '$first${part.substring(1)}';
         })
         .join(' ');
   }
@@ -2263,9 +2274,23 @@ class _ClinicianPatientDetailScreenState
           ],
           if (scope.includeSleepEnergyAnxiety && contextLabels.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(
-              contextLabels.join(' · '),
-              style: TextStyle(fontSize: 12.0, color: tokens.ink3),
+            Wrap(
+              spacing: 4,
+              runSpacing: 2,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (var i = 0; i < contextLabels.length; i++) ...[
+                  if (i > 0)
+                    Text(
+                      '·',
+                      style: TextStyle(fontSize: 12.0, color: tokens.ink3),
+                    ),
+                  Text(
+                    contextLabels[i],
+                    style: TextStyle(fontSize: 12.0, color: tokens.ink3),
+                  ),
+                ],
+              ],
             ),
           ],
           if (scope.includePersonalNotes) ...[
@@ -2696,29 +2721,7 @@ class _ClinicianPatientDetailScreenState
             ],
           ),
         ),
-        const SizedBox(height: 12),
-
-        MindCard(
-          variant: MindCardVariant.flat,
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Icon(CupertinoIcons.shield, size: 16, color: tokens.ink2),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  strings.clinicianNotesPrivateNotice,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: tokens.ink2,
-                    height: 1.35,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
 
         MindButton(
           text: strings.addClinicianNoteBtn,
@@ -2727,14 +2730,37 @@ class _ClinicianPatientDetailScreenState
           isFullWidth: true,
           onPressed: () => _openNoteSheet(context, record),
         ),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
+            children: [
+              Icon(CupertinoIcons.shield, size: 13.5, color: tokens.ink3),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  strings.clinicianNotesPrivateNotice,
+                  style: TextStyle(
+                    fontSize: 12.0,
+                    color: tokens.ink3,
+                    height: 1.3,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
 
         const SizedBox(height: 14),
         if (record.clinicianNotes.isEmpty)
-          MindCard(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              strings.noClinicianNotesYet,
-              style: TextStyle(fontSize: 13, color: tokens.ink2),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+            child: Center(
+              child: Text(
+                strings.noClinicianNotesYet,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: tokens.ink3),
+              ),
             ),
           )
         else
@@ -2825,10 +2851,10 @@ class _ClinicianPatientDetailScreenState
             patientId: record.patientId,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         MindButton(
           text: strings.ehrSummaryFullBtn,
-          variant: MindButtonVariant.primary,
+          variant: MindButtonVariant.secondary,
           leadingIcon: CupertinoIcons.doc_on_clipboard,
           isFullWidth: true,
           onPressed: () => _copyEhrSummary(record, strings),
@@ -2931,31 +2957,61 @@ class _ClinicianPatientDetailScreenState
   ) {
     final isPaused = account.status == ClinicAccountStatus.paused;
     final badge = _accountStatusBadgeData(account.status, tokens, strings);
-    final langLabel = account.preferredLanguage == 'ar'
-        ? 'العربية'
-        : (account.preferredLanguage == 'fr' ? 'Français' : 'English');
+    final langLabel = strings.localizedLanguageName(account.preferredLanguage);
+
+    Widget adminRow({
+      required Key key,
+      required IconData icon,
+      required String label,
+      required VoidCallback onTap,
+      Color? tintColor,
+    }) {
+      return MindPressable(
+        key: key,
+        semanticLabel: label,
+        onPressed: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+            child: Row(
+              children: [
+                Icon(icon, size: 17, color: tintColor ?? tokens.ink),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: tintColor ?? tokens.ink,
+                    ),
+                  ),
+                ),
+                Icon(CupertinoIcons.forward, size: 14, color: tokens.ink3),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: MindCard(
         key: const ValueKey<String>('dossier-clinic-access-card'),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                Icon(
-                  CupertinoIcons.slider_horizontal_3,
-                  size: 19,
-                  color: tokens.ink,
-                ),
-                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     strings.clinicAccessAdminSection,
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: 14.5,
                       fontWeight: FontWeight.w700,
                       color: tokens.ink,
                     ),
@@ -2968,12 +3024,12 @@ class _ClinicianPatientDetailScreenState
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 3),
             Text(
               '${MindFormatters.ltrIsolate(account.loginIdentifier)} · '
               '${strings.localizedAgeRange(account.ageRange)} · $langLabel · '
               '${account.assignedCareTier.localizedLabel(strings)}',
-              style: TextStyle(fontSize: 13, color: tokens.ink2),
+              style: TextStyle(fontSize: 12.5, color: tokens.ink2),
             ),
             if (account.trackMedicationCheck || account.simpleModeEnabled) ...[
               const SizedBox(height: 8),
@@ -2996,39 +3052,33 @@ class _ClinicianPatientDetailScreenState
                 ],
               ),
             ],
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                MindButton(
-                  key: const ValueKey<String>('dossier-reset-pin-qr-btn'),
-                  text: strings.resetPinAndQrBtn,
-                  variant: MindButtonVariant.soft,
-                  leadingIcon: CupertinoIcons.qrcode,
-                  onPressed: () =>
-                      _resetPatientPinAndQr(context, account, strings),
-                ),
-                MindButton(
-                  key: const ValueKey<String>('dossier-pause-resume-btn'),
-                  text: isPaused
-                      ? strings.resumePatientAccessBtn
-                      : strings.pausePatientAccessBtn,
-                  variant: MindButtonVariant.secondary,
-                  leadingIcon: isPaused
-                      ? CupertinoIcons.play_circle
-                      : CupertinoIcons.pause_circle,
-                  onPressed: () => _togglePauseResume(account, strings),
-                ),
-                MindButton(
-                  key: const ValueKey<String>('dossier-edit-tracks-btn'),
-                  text: strings.editCareTracksBtn,
-                  variant: MindButtonVariant.secondary,
-                  leadingIcon: CupertinoIcons.slider_horizontal_3,
-                  onPressed: () =>
-                      _editAssignedTracks(context, account, tokens, strings),
-                ),
-              ],
+            const SizedBox(height: 8),
+            Divider(height: 1, color: tokens.line),
+            adminRow(
+              key: const ValueKey<String>('dossier-reset-pin-qr-btn'),
+              icon: CupertinoIcons.qrcode,
+              label: strings.resetPinAndQrBtn,
+              onTap: () => _resetPatientPinAndQr(context, account, strings),
+            ),
+            Divider(height: 1, color: tokens.line),
+            adminRow(
+              key: const ValueKey<String>('dossier-pause-resume-btn'),
+              icon: isPaused
+                  ? CupertinoIcons.play_circle
+                  : CupertinoIcons.pause_circle,
+              label: isPaused
+                  ? strings.resumePatientAccessBtn
+                  : strings.pausePatientAccessBtn,
+              tintColor: isPaused ? tokens.accentInk : null,
+              onTap: () => _togglePauseResume(account, strings),
+            ),
+            Divider(height: 1, color: tokens.line),
+            adminRow(
+              key: const ValueKey<String>('dossier-edit-tracks-btn'),
+              icon: CupertinoIcons.slider_horizontal_3,
+              label: strings.editCareTracksBtn,
+              onTap: () =>
+                  _editAssignedTracks(context, account, tokens, strings),
             ),
           ],
         ),

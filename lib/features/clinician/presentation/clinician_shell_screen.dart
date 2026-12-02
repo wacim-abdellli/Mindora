@@ -2774,7 +2774,11 @@ String _formatDisplayName(String raw) {
       .split(RegExp(r'\s+'))
       .map((part) {
         if (part.isEmpty) return part;
-        return '${part[0].toUpperCase()}${part.substring(1)}';
+        final code = part.codeUnitAt(0);
+        final first = (code >= 0x61 && code <= 0x7A)
+            ? String.fromCharCode(code - 32)
+            : part[0];
+        return '$first${part.substring(1)}';
       })
       .join(' ');
 }
