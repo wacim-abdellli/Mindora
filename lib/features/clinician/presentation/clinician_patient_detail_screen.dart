@@ -2126,149 +2126,178 @@ class _ClinicianPatientDetailScreenState
               style: TextStyle(fontSize: 13, color: tokens.ink2),
             ),
           )
-        else
-          ...traces.map((t) {
-            final moodOpt = trackMoodOptionFor(t.overallMood);
-            final nuanced = t.nuancedEmotions;
-            final somaticParts = <String>[
-              if (t.sleepHours != null)
-                '${strings.metricSleepLabel}: ${MindFormatters.hours(t.sleepHours!, strings)}',
-              if (t.sleepQuality != null)
-                '${strings.metricSleepLabel} ${t.sleepQuality}/5',
-              if (t.energyLevel != null)
-                '${strings.metricEnergyLabel}: ${t.energyLevel}/10',
-              if (t.anxietyLevel != null)
-                '${strings.metricAnxietyLabel}: ${t.anxietyLevel}/10',
-              if (t.physicalTension != null)
-                '${strings.physicalTensionLabel}: ${t.physicalTension}/10',
-            ];
-
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: MindCard(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 9,
-                          height: 9,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: moodOpt.color,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Wrap(
-                            spacing: 8,
-                            runSpacing: 2,
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(
-                                '${trackMoodLabel(t.overallMood, strings)} · ${t.moodIntensity}/10',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: tokens.ink,
-                                ),
-                              ),
-                              Text(
-                                '${strings.formatHumanDate(t.date)} · ${t.formattedTime} (${_dayBucketLabel(t.timeBucket, strings)})',
-                                style: TextStyle(
-                                  fontSize: 12.0,
-                                  color: tokens.ink3,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (nuanced.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: nuanced
-                            .take(4)
-                            .map(
-                              (k) => MindBadge(
-                                label: AffectTaxonomy.localizedLabel(k, strings),
-                              ),
-                            )
-                            .toList(),
-                      ),
-                    ],
-                    if (scope.includeSleepEnergyAnxiety &&
-                        somaticParts.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        somaticParts.join(' · '),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: tokens.ink2,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                    if (scope.includeSleepEnergyAnxiety &&
-                        t.contextTags.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: t.contextTags.map((k) {
-                          final tag = DailyContextTags.byKey(k);
-                          return MindBadge(
-                            icon: tag?.icon,
-                            label: DailyContextTags.localizedLabel(k, strings),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                    if (scope.includePersonalNotes) ...[
-                      if (t.situation != null &&
-                          t.situation!.trim().isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          t.situation!.trim(),
-                          style: TextStyle(fontSize: 12.5, color: tokens.ink2),
-                        ),
-                      ],
-                      if (t.behavioralResponse != null &&
-                          t.behavioralResponse!.trim().isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          t.behavioralResponse!.trim(),
-                          style: TextStyle(fontSize: 12.5, color: tokens.ink2),
-                        ),
-                      ],
-                      if (t.journalText != null &&
-                          t.journalText!.trim().isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          t.journalText!.trim(),
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: tokens.ink,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ],
+        else ...[
+          for (final dayGroup in _groupTracesByDay(traces)) ...[
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(2, 4, 2, 6),
+              child: Text(
+                strings.formatHumanDate(dayGroup.first.date),
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: tokens.ink2,
                 ),
               ),
-            );
-          }),
+            ),
+            MindCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (var i = 0; i < dayGroup.length; i++) ...[
+                    if (i > 0) Divider(height: 1, color: tokens.line),
+                    _buildTimelineEntryRow(
+                      t: dayGroup[i],
+                      scope: scope,
+                      tokens: tokens,
+                      strings: strings,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ],
       ],
+    );
+  }
+
+  List<List<MindTraceModel>> _groupTracesByDay(List<MindTraceModel> traces) {
+    final grouped = <String, List<MindTraceModel>>{};
+    for (final t in traces) {
+      grouped.putIfAbsent(t.dateKey, () => <MindTraceModel>[]).add(t);
+    }
+    return grouped.values.toList(growable: false);
+  }
+
+  Widget _buildTimelineEntryRow({
+    required MindTraceModel t,
+    required ClinicalConsentScope scope,
+    required MindTokens tokens,
+    required AppStrings strings,
+  }) {
+    final moodOpt = trackMoodOptionFor(t.overallMood);
+    final nuanced = t.nuancedEmotions
+        .take(3)
+        .map((k) => AffectTaxonomy.localizedLabel(k, strings))
+        .toList(growable: false);
+    final sleepWord = strings.metricSleepLabel.split('(').first.trim();
+    final somaticParts = <String>[
+      if (t.sleepHours != null)
+        '$sleepWord ${MindFormatters.hours(t.sleepHours!, strings)}',
+      if (t.sleepQuality != null) '$sleepWord ${t.sleepQuality}/5',
+      if (t.energyLevel != null)
+        '${strings.metricEnergyLabel} ${t.energyLevel}/10',
+      if (t.anxietyLevel != null)
+        '${strings.metricAnxietyLabel} ${t.anxietyLevel}/10',
+      if (t.physicalTension != null)
+        '${strings.physicalTensionLabel} ${t.physicalTension}/10',
+    ];
+    final contextLabels = t.contextTags
+        .map((k) => DailyContextTags.localizedLabel(k, strings))
+        .toList(growable: false);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 9,
+                height: 9,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: moodOpt.color,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text:
+                            '${trackMoodLabel(t.overallMood, strings)} · ${t.moodIntensity}/10',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: tokens.ink,
+                        ),
+                      ),
+                      if (nuanced.isNotEmpty)
+                        TextSpan(
+                          text: ' · ${nuanced.join(', ')}',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            color: tokens.ink2,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${t.formattedTime} · ${_dayBucketLabel(t.timeBucket, strings)}',
+                style: TextStyle(
+                  fontSize: 12.0,
+                  color: tokens.ink3,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          if (scope.includeSleepEnergyAnxiety && somaticParts.isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Text(
+              somaticParts.join(' · '),
+              style: TextStyle(
+                fontSize: 12.5,
+                color: tokens.ink2,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+          if (scope.includeSleepEnergyAnxiety && contextLabels.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              contextLabels.join(' · '),
+              style: TextStyle(fontSize: 12.0, color: tokens.ink3),
+            ),
+          ],
+          if (scope.includePersonalNotes) ...[
+            if (t.situation != null && t.situation!.trim().isNotEmpty) ...[
+              const SizedBox(height: 5),
+              Text(
+                t.situation!.trim(),
+                style: TextStyle(fontSize: 12.5, color: tokens.ink2),
+              ),
+            ],
+            if (t.behavioralResponse != null &&
+                t.behavioralResponse!.trim().isNotEmpty) ...[
+              const SizedBox(height: 3),
+              Text(
+                t.behavioralResponse!.trim(),
+                style: TextStyle(fontSize: 12.5, color: tokens.ink2),
+              ),
+            ],
+            if (t.journalText != null && t.journalText!.trim().isNotEmpty) ...[
+              const SizedBox(height: 5),
+              Text(
+                t.journalText!.trim(),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: tokens.ink,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ],
+        ],
+      ),
     );
   }
 
@@ -2289,37 +2318,34 @@ class _ClinicianPatientDetailScreenState
       key: PageStorageKey<String>('dossier_cases_${record.patientId}'),
       padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
       children: [
-        MindCard(
-          variant: MindCardVariant.flat,
-          padding: const EdgeInsets.all(14),
-          child: Column(
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Icon(CupertinoIcons.lock, size: 16, color: tokens.safety),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      strings.privateCasesNeverSharedNote,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        color: tokens.ink,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(
+                  CupertinoIcons.lock,
+                  size: 14,
+                  color: tokens.ink3,
+                ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                strings.aiReflectionNonDiagnosticBadge,
-                style: TextStyle(fontSize: 12, color: tokens.ink2),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${strings.privateCasesNeverSharedNote} · ${strings.aiReflectionNonDiagnosticBadge}',
+                  style: TextStyle(
+                    fontSize: 12.0,
+                    color: tokens.ink2,
+                    height: 1.35,
+                  ),
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
 
         Text(
           strings.sharedCasesTitle,
@@ -2400,11 +2426,19 @@ class _ClinicianPatientDetailScreenState
                       const SizedBox(height: 10),
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          10,
+                          2,
+                          0,
+                          2,
+                        ),
                         decoration: BoxDecoration(
-                          color: tokens.surface2,
-                          borderRadius: BorderRadius.circular(tokens.chipRadius),
-                          border: Border.all(color: tokens.line),
+                          border: BorderDirectional(
+                            start: BorderSide(
+                              color: tokens.lineStrong,
+                              width: 2,
+                            ),
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2417,7 +2451,7 @@ class _ClinicianPatientDetailScreenState
                                 color: tokens.ink2,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 2),
                             Text(
                               c.findingsSummary!.trim(),
                               style: TextStyle(
@@ -2432,14 +2466,22 @@ class _ClinicianPatientDetailScreenState
                     ],
                     if (c.userConclusion != null &&
                         c.userConclusion!.trim().isNotEmpty) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          10,
+                          2,
+                          0,
+                          2,
+                        ),
                         decoration: BoxDecoration(
-                          color: tokens.cardTint,
-                          borderRadius: BorderRadius.circular(tokens.chipRadius),
-                          border: Border.all(color: tokens.line),
+                          border: BorderDirectional(
+                            start: BorderSide(
+                              color: tokens.accentInk,
+                              width: 2,
+                            ),
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2452,7 +2494,7 @@ class _ClinicianPatientDetailScreenState
                                 color: tokens.accentInk,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 2),
                             Text(
                               c.userConclusion!.trim(),
                               style: TextStyle(
