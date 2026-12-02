@@ -7,10 +7,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:mind_forensics/app/config/app_edition.dart';
 import 'package:mind_forensics/app/localization/app_strings.dart';
+import 'package:mind_forensics/app/router/app_router.dart';
 import 'package:mind_forensics/app/theme/lab_theme.dart';
 import 'package:mind_forensics/app/theme/mind_tokens.dart';
 import 'package:mind_forensics/core/security/secure_key_manager.dart';
 import 'package:mind_forensics/features/auth/controllers/auth_controller.dart';
+import 'package:mind_forensics/features/auth/data/auth_service.dart';
 import 'package:mind_forensics/features/case_file/data/clinical_export_service.dart';
 import 'package:mind_forensics/features/clinic_sync/controllers/clinic_sync_providers.dart';
 import 'package:mind_forensics/features/clinic_sync/domain/clinic_account_models.dart';
@@ -163,6 +165,55 @@ void main() {
 
       expect(await service.verifyAndUnlock('4829'), isTrue);
       expect(ClinicianAuthService.isSessionUnlocked, isTrue);
+    });
+
+    test('Clinician unlock session persists across simulated app restart until explicit lock', () async {
+      addTearDown(() {
+        AppEditionConfig.configureForTesting(null);
+        ClinicianAuthService.setUnlockedForTesting(false);
+      });
+
+      AppEditionConfig.configureForTesting(MindoraEdition.clinician);
+      final service = ClinicianAuthService();
+      await service.setupPin('4829');
+
+      // Simulate cold restart (in-memory flags cleared, SharedPreferences kept)
+      ClinicianAuthService.resetHydrationForTesting();
+      expect(ClinicianAuthService.isSessionUnlocked, isFalse);
+      expect(
+        await AppRouter.resolveRedirectForLocation(AppRouter.clinician),
+        isNull,
+      );
+      expect(ClinicianAuthService.isSessionUnlocked, isTrue);
+
+      // Explicit manual lock stays locked across restart until unlocked again
+      ClinicianAuthService.lockSession();
+      expect(
+        await AppRouter.resolveRedirectForLocation(AppRouter.clinician),
+        AppRouter.clinicianAuth,
+      );
+      ClinicianAuthService.resetHydrationForTesting();
+      expect(
+        await AppRouter.resolveRedirectForLocation(AppRouter.clinician),
+        AppRouter.clinicianAuth,
+      );
+    });
+
+    test('AuthService.createAnonymousVault clears prior mf_signed_out flag for relaunch', () async {
+      final auth = AuthService();
+      await auth.signUpWithEmail('return@clinic.tn', '123456');
+      await auth.setOnboardingCompleted(true);
+      await auth.signOut();
+      expect(
+        await AppRouter.resolveRedirectForLocation(AppRouter.home),
+        AppRouter.auth,
+      );
+
+      await auth.createAnonymousVault(codename: 'Recovered');
+      expect(
+        await AppRouter.resolveRedirectForLocation(AppRouter.home),
+        isNull,
+      );
     });
 
     test('AuthController.signOut clears state.user completely', () async {

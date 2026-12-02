@@ -263,6 +263,7 @@ class AuthService {
       lastActiveAt: DateTime.now(),
     );
 
+    await prefs.remove(_keySignedOut);
     await prefs.setString(_keyCurrentUser, user.toJson());
     return user;
   }
@@ -414,6 +415,7 @@ class AuthService {
     users[cleanEmail] = updatedUser.toMap();
     await prefs.setString(_keyRegisteredUsers, json.encode(users));
 
+    await prefs.remove(_keySignedOut);
     await prefs.setString(_keyCurrentUser, updatedUser.toJson());
     return updatedUser;
   }

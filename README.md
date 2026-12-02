@@ -8,7 +8,7 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.38+-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.10+-0175C2?style=flat-square&logo=dart&logoColor=white)](https://dart.dev)
-[![Tests](https://img.shields.io/badge/Tests-679%20Passing-34D399?style=flat-square)](test/)
+[![Tests](https://img.shields.io/badge/Tests-681%20Passing-34D399?style=flat-square)](test/)
 [![Analysis](https://img.shields.io/badge/Analysis-0%20Issues-111114?style=flat-square)](lib/)
 [![Theme](https://img.shields.io/badge/Theme-Warm%20Alabaster%20%7C%20Vercel%20Obsidian-111114?style=flat-square)]()
 [![Languages](https://img.shields.io/badge/Languages-EN%20%7C%20FR%20%7C%20AR%20(RTL)-0F766E?style=flat-square)]()
@@ -48,7 +48,7 @@ Built around a strict **Options-First, Zero-Yapping** UX standard, Mindora pairs
 
 - **Patient Sanctuary (`Today`, `My days`, `Talk`, `Patterns`, `Me`):** Condition- and care-tier-adaptive daily check-ins, nuanced 2-tier affect taxonomy, optional daily context tags, CBT-inspired cognitive deconstruction (`Fact` / `Assumption` / `Interpretation`), empirical self-stabilizer tracking, and personalized longitudinal baselines.
 - **Psychiatrist Workspace (`Patients`, `Overview`, `Practice`):** Adaptive phone and tablet/desktop split-pane cohort console (`ClinicianShellScreen`), longitudinal **Since Last Visit** clinical diffs, **Observed Forensic Loop** synthesis, clinician record editors (diagnoses, medications, allergies + NKA, demographics, SOAP session notes), hardware camera QR import (`MF-CLINIC-V1:`), clinic account provisioning & PIN management (`MF-INVITE-V1:`), audit logging, and printable A4 consultation briefs (`MF-CAREPLAN-V1:`).
-- **Dual-Density & Cross-Generational Accessibility:** Supports **Simple Mode** (3-tab simplified dock, `64dp` selection tiles, direct crisis action), **Comfort & Clarity Mode**, 3-tier **Text size** (`Normal`, `Larger text`, `Biggest`), reduced-motion safety, WCAG AA/AAA verified contrast in Light & Dark modes, keyboard `Tab`/`Enter`/`Space` dual-ring focus halos, and native Tunisian Arabic RTL mirroring.
+- **Dual-Density & Cross-Generational Accessibility:** Supports **Simple Mode** (3-tab simplified dock, `64dp` selection tiles, direct crisis action), **Comfort & Clarity Mode**, 3-tier **Text size** (`Normal`, `Larger text`, `Biggest`), reduced-motion safety, WCAG AA/AAA verified contrast in Light & Dark modes, keyboard `Tab`/`Enter`/`Space` dual-ring focus halos, persistent patient & clinician login sessions across restarts (until explicit sign-out or workspace lock), and native **Modern Standard Arabic (العربية الفصحى)** RTL mirroring (with Tunisian + Fos7a crisis keyword detection).
 
 ---
 
@@ -150,7 +150,7 @@ lib/
 ├── main_clinician.dart                      # Standalone Doctor / Psychiatrist edition entrypoint
 ├── app/
 │   ├── config/                              # Edition config (patient vs clinician)
-│   ├── localization/                        # Trilingual EN/FR/Tunisian AR strings & RTL helpers
+│   ├── localization/                        # Trilingual EN/FR/Modern Standard Arabic (Fos7a) strings & RTL helpers
 │   ├── router/                              # GoRouter navigation & adaptive mobile/rail shell
 │   └── theme/                               # MindTokens, lab_theme, mind_motion, display comfort & previews
 ├── core/
@@ -199,7 +199,7 @@ flutter pub get
 # 2. Static analysis (0 issues required)
 flutter analyze --no-pub
 
-# 3. Run full test suite (679 passing tests)
+# 3. Run full test suite (681 passing tests)
 flutter test
 
 # 4. Run Patient or Psychiatrist Edition locally

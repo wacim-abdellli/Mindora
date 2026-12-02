@@ -79,9 +79,11 @@ class AppRouter {
     final isGoingToClinician = matchedLocation.startsWith(clinician);
 
     // Dedicated Doctor / Admin edition gates all patient dossiers behind
-    // explicit clinician PIN/biometric unlock before entering `/clinician`.
+    // explicit clinician PIN/biometric unlock on first setup or manual lock,
+    // and remembers the unlocked session across app restarts.
     if (AppEditionConfig.isClinicianApp) {
-      if (!ClinicianAuthService.isSessionUnlocked) {
+      final isUnlocked = await ClinicianAuthService.ensureSessionHydrated();
+      if (!isUnlocked) {
         return isGoingToClinicianAuth ? null : clinicianAuth;
       }
       if (kDebugMode) {

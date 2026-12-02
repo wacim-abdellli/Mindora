@@ -24,7 +24,10 @@ class ClinicianAuthService {
 
   static const String _pinHashKey = 'mf_clinician_pin_hash_v1';
   static const String _throttleKey = 'mf_clinician_pin_throttle_v1';
+  static const String _sessionUnlockedKey = 'mf_clinician_session_unlocked_v1';
   static bool _sessionUnlocked = false;
+  static bool _sessionHydrated = false;
+  static Future<void>? _pendingUnlockWrite;
 
   static Duration? _cooldownForFailures(int failures) {
     if (failures >= 10) return const Duration(minutes: 5);
@@ -74,13 +77,60 @@ class ClinicianAuthService {
 
   static bool get isSessionUnlocked => _sessionUnlocked;
 
+  static Future<void> _persistSessionUnlocked(bool unlocked) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (unlocked) {
+      await prefs.setBool(_sessionUnlockedKey, true);
+    } else {
+      await prefs.remove(_sessionUnlockedKey);
+    }
+  }
+
+  /// Marks the clinician workspace unlocked in memory and across app restarts.
+  static Future<void> _markSessionUnlocked() async {
+    _sessionUnlocked = true;
+    _sessionHydrated = true;
+    final write = _persistSessionUnlocked(true);
+    _pendingUnlockWrite = write;
+    await write;
+  }
+
+  /// Hydrates the persisted unlock state on cold boot if no explicit lock occurred.
+  static Future<bool> ensureSessionHydrated() async {
+    if (_pendingUnlockWrite != null) {
+      await _pendingUnlockWrite;
+    }
+    if (_sessionHydrated) return _sessionUnlocked;
+    final prefs = await SharedPreferences.getInstance();
+    final hasPin = (prefs.getString(_pinHashKey) ?? '').isNotEmpty;
+    final persisted = prefs.getBool(_sessionUnlockedKey) ?? false;
+    _sessionUnlocked = hasPin && persisted;
+    _sessionHydrated = true;
+    return _sessionUnlocked;
+  }
+
+  /// Restores persisted unlock state on startup (before first frame).
+  static Future<void> restoreSessionUnlock() async {
+    _sessionHydrated = false;
+    await ensureSessionHydrated();
+  }
+
   static void lockSession() {
     _sessionUnlocked = false;
+    _sessionHydrated = true;
+    _pendingUnlockWrite = _persistSessionUnlocked(false);
   }
 
   @visibleForTesting
   static void setUnlockedForTesting(bool unlocked) {
     _sessionUnlocked = unlocked;
+    _sessionHydrated = true;
+  }
+
+  @visibleForTesting
+  static void resetHydrationForTesting() {
+    _sessionUnlocked = false;
+    _sessionHydrated = false;
   }
 
   Future<bool> isPinConfigured() async {
@@ -113,7 +163,7 @@ class ClinicianAuthService {
       cipher: cipher,
     );
     await _saveThrottle(0, null);
-    _sessionUnlocked = true;
+    await _markSessionUnlocked();
   }
 
   Future<bool> verifyAndUnlock(String pin, {DateTime? now}) async {
@@ -148,7 +198,7 @@ class ClinicianAuthService {
     if (result.needsRehash) {
       await setupPin(clean);
     } else {
-      _sessionUnlocked = true;
+      await _markSessionUnlocked();
     }
     return true;
   }
@@ -163,7 +213,7 @@ class ClinicianAuthService {
       reason: localizedReason,
     );
     if (ok) {
-      _sessionUnlocked = true;
+      await _markSessionUnlocked();
     }
     return ok;
   }
