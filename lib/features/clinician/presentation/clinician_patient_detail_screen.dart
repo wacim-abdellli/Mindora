@@ -597,7 +597,7 @@ class _ClinicianPatientDetailScreenState
       switch (effectiveMetric) {
         case _ChartMetric.mood:
           norm = (t.moodIntensity / 10.0).clamp(0.0, 1.0);
-          lbl = '${t.moodIntensity}/10';
+          lbl = strings.strengthWordForIntensity(t.moodIntensity);
         case _ChartMetric.sleep:
           if (t.sleepHours != null) {
             norm = (t.sleepHours! / 12.0).clamp(0.0, 1.0);
@@ -606,12 +606,12 @@ class _ClinicianPatientDetailScreenState
         case _ChartMetric.energy:
           if (t.energyLevel != null) {
             norm = (t.energyLevel! / 10.0).clamp(0.0, 1.0);
-            lbl = '${t.energyLevel}/10';
+            lbl = strings.energyWordForLevel(t.energyLevel!);
           }
         case _ChartMetric.anxiety:
           if (t.anxietyLevel != null) {
             norm = (t.anxietyLevel! / 10.0).clamp(0.0, 1.0);
-            lbl = '${t.anxietyLevel}/10';
+            lbl = strings.strengthWordForIntensity(t.anxietyLevel!);
           }
       }
       if (norm != null) {
@@ -1038,7 +1038,7 @@ class _ClinicianPatientDetailScreenState
                         .map(
                           (b) => MindBadge(
                             label:
-                                '${_dayBucketLabel(b, strings)}: ${MindFormatters.decimal(baseline.diurnalIntensityAverages[b]!, strings)}/10',
+                                '${_dayBucketLabel(b, strings)}: ${strings.strengthWordForIntensity(baseline.diurnalIntensityAverages[b]!.round())}',
                           ),
                         )
                         .toList(),
@@ -1072,7 +1072,9 @@ class _ClinicianPatientDetailScreenState
                   final metrics = <String>[
                     MindFormatters.times(c.occurrences, strings),
                     if (c.avgMoodIntensity != null)
-                      '${MindFormatters.decimal(c.avgMoodIntensity!, strings)}/10',
+                      strings.strengthWordForIntensity(
+                        c.avgMoodIntensity!.round(),
+                      ),
                     if (c.avgSleepHours != null)
                       MindFormatters.hours(c.avgSleepHours!, strings),
                   ];
@@ -1865,17 +1867,37 @@ class _ClinicianPatientDetailScreenState
     required PersonalBaseline baseline,
     required bool includeSomatic,
   }) {
-    String fmt(double? v, [String suffix = '']) {
+    String fmtBucket(double? v, {bool isEnergy = false}) {
       if (v == null) return '--';
-      if (suffix == 'h') return MindFormatters.hours(v, strings);
-      return '${MindFormatters.decimal(v, strings)}$suffix';
+      final rounded = v.round();
+      return isEnergy
+          ? strings.energyWordForLevel(rounded)
+          : strings.strengthWordForIntensity(rounded);
     }
 
-    String delta(double? r, double? b, [String suffix = '']) {
+    String deltaBucket(double? r, double? b) {
+      if (r == null || b == null) return '--';
+      return strings.qualitativeDeltaLabel(r, b);
+    }
+
+    String fmtHours(double? v) =>
+        v == null ? '--' : MindFormatters.hours(v, strings);
+
+    String deltaHours(double? r, double? b) {
       if (r == null || b == null) return '--';
       if ((r - b).abs() < 0.05) return '=';
-      return MindFormatters.signedDelta(r - b, strings, unit: suffix);
+      return MindFormatters.signedDelta(r - b, strings, unit: 'h');
     }
+
+    final hasAnyAnxiety =
+        recent.averageAnxietyLevel != null ||
+        baseline.averageAnxietyLevel != null;
+    final hasAnyEnergy =
+        recent.averageEnergyLevel != null ||
+        baseline.averageEnergyLevel != null;
+    final hasAnySleep =
+        recent.averageSleepHours != null ||
+        baseline.averageSleepHours != null;
 
     Widget row(
       String label,
@@ -1924,29 +1946,32 @@ class _ClinicianPatientDetailScreenState
         Divider(height: 1, color: tokens.line),
         row(
           strings.metricMoodLabel,
-          fmt(recent.averageMoodIntensity),
-          fmt(baseline.averageMoodIntensity),
-          delta(recent.averageMoodIntensity, baseline.averageMoodIntensity),
+          fmtBucket(recent.averageMoodIntensity),
+          fmtBucket(baseline.averageMoodIntensity),
+          deltaBucket(recent.averageMoodIntensity, baseline.averageMoodIntensity),
         ),
         if (includeSomatic) ...[
-          row(
-            strings.metricSleepLabel,
-            fmt(recent.averageSleepHours, 'h'),
-            fmt(baseline.averageSleepHours, 'h'),
-            delta(recent.averageSleepHours, baseline.averageSleepHours, 'h'),
-          ),
-          row(
-            strings.metricEnergyLabel,
-            fmt(recent.averageEnergyLevel),
-            fmt(baseline.averageEnergyLevel),
-            delta(recent.averageEnergyLevel, baseline.averageEnergyLevel),
-          ),
-          row(
-            strings.metricAnxietyLabel,
-            fmt(recent.averageAnxietyLevel),
-            fmt(baseline.averageAnxietyLevel),
-            delta(recent.averageAnxietyLevel, baseline.averageAnxietyLevel),
-          ),
+          if (hasAnySleep)
+            row(
+              strings.metricSleepLabel,
+              fmtHours(recent.averageSleepHours),
+              fmtHours(baseline.averageSleepHours),
+              deltaHours(recent.averageSleepHours, baseline.averageSleepHours),
+            ),
+          if (hasAnyEnergy)
+            row(
+              strings.metricEnergyLabel,
+              fmtBucket(recent.averageEnergyLevel, isEnergy: true),
+              fmtBucket(baseline.averageEnergyLevel, isEnergy: true),
+              deltaBucket(recent.averageEnergyLevel, baseline.averageEnergyLevel),
+            ),
+          if (hasAnyAnxiety)
+            row(
+              strings.metricAnxietyLabel,
+              fmtBucket(recent.averageAnxietyLevel),
+              fmtBucket(baseline.averageAnxietyLevel),
+              deltaBucket(recent.averageAnxietyLevel, baseline.averageAnxietyLevel),
+            ),
         ],
       ],
     );
@@ -1958,20 +1983,29 @@ class _ClinicianPatientDetailScreenState
     VisitComparisonDiff diff,
     ClinicalConsentScope scope,
   ) {
-    String signed(double v, [String suffix = '']) =>
-        MindFormatters.signedDelta(v, strings, unit: suffix);
+    String signedHours(double v) =>
+        MindFormatters.signedDelta(v, strings, unit: 'h');
+    String qualDelta(double v) {
+      if (v.abs() < 0.5) return '=';
+      return v > 0 ? strings.deltaHigherLabel : strings.deltaLowerLabel;
+    }
 
     final chips = <String>[
-      if (diff.moodDelta != null)
-        '${strings.metricMoodLabel}: ${signed(diff.moodDelta!)}',
+      if (diff.moodDelta != null && diff.moodDelta!.abs() >= 0.5)
+        '${strings.metricMoodLabel}: ${qualDelta(diff.moodDelta!)}',
       if (scope.includeSleepEnergyAnxiety && diff.sleepDelta != null)
-        '${strings.metricSleepLabel}: ${signed(diff.sleepDelta!, 'h')}',
-      if (scope.includeSleepEnergyAnxiety && diff.energyDelta != null)
-        '${strings.metricEnergyLabel}: ${signed(diff.energyDelta!)}',
-      if (scope.includeSleepEnergyAnxiety && diff.anxietyDelta != null)
-        '${strings.metricAnxietyLabel}: ${signed(diff.anxietyDelta!)}',
-      if (diff.eveningIntensityDelta != null)
-        '${strings.eveningBucketLabel}: ${signed(diff.eveningIntensityDelta!)}',
+        '${strings.metricSleepLabel}: ${signedHours(diff.sleepDelta!)}',
+      if (scope.includeSleepEnergyAnxiety &&
+          diff.energyDelta != null &&
+          diff.energyDelta!.abs() >= 0.5)
+        '${strings.metricEnergyLabel}: ${qualDelta(diff.energyDelta!)}',
+      if (scope.includeSleepEnergyAnxiety &&
+          diff.anxietyDelta != null &&
+          diff.anxietyDelta!.abs() >= 0.5)
+        '${strings.metricAnxietyLabel}: ${qualDelta(diff.anxietyDelta!)}',
+      if (diff.eveningIntensityDelta != null &&
+          diff.eveningIntensityDelta!.abs() >= 0.5)
+        '${strings.eveningBucketLabel}: ${qualDelta(diff.eveningIntensityDelta!)}',
     ];
 
     return MindCard(
@@ -2198,11 +2232,11 @@ class _ClinicianPatientDetailScreenState
         '$sleepWord ${MindFormatters.hours(t.sleepHours!, strings)}',
       if (t.sleepQuality != null) '$sleepWord ${t.sleepQuality}/5',
       if (t.energyLevel != null)
-        '${strings.metricEnergyLabel} ${t.energyLevel}/10',
+        '${strings.metricEnergyLabel}: ${strings.energyWordForLevel(t.energyLevel!)}',
       if (t.anxietyLevel != null)
-        '${strings.metricAnxietyLabel} ${t.anxietyLevel}/10',
+        '${strings.metricAnxietyLabel}: ${strings.strengthWordForIntensity(t.anxietyLevel!)}',
       if (t.physicalTension != null)
-        '${strings.physicalTensionLabel} ${t.physicalTension}/10',
+        '${strings.physicalTensionLabel}: ${strings.strengthWordForIntensity(t.physicalTension!)}',
     ];
     final contextLabels = t.contextTags
         .map((k) => DailyContextTags.localizedLabel(k, strings))
@@ -2230,7 +2264,7 @@ class _ClinicianPatientDetailScreenState
                     children: [
                       TextSpan(
                         text:
-                            '${trackMoodLabel(t.overallMood, strings)} · ${t.moodIntensity}/10',
+                            '${trackMoodLabel(t.overallMood, strings)} · ${strings.strengthWordForIntensity(t.moodIntensity)}',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -2596,7 +2630,11 @@ class _ClinicianPatientDetailScreenState
                             ),
                           ),
                         ),
-                        MindBadge(label: '${report.intensity}/10'),
+                        MindBadge(
+                          label: strings.strengthWordForIntensity(
+                            report.intensity,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 8),

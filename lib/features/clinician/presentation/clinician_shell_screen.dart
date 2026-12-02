@@ -1347,7 +1347,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
         : (!hasLogs
             ? strings.connectedNoCheckInsLabel
             : '${hasMood ? trackMoodLabel(moodKey, strings) : '--'} · '
-                '${hasMood ? '${latest.moodIntensity}/10' : '--'} · '
+                '${hasMood ? strings.strengthWordForIntensity(latest.moodIntensity) : '--'} · '
                 '${_relativeSyncLabel(record.lastSyncedAt, strings)}');
 
     return MindCard(
@@ -2345,29 +2345,6 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                   },
                 ),
               ],
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 16),
-        MindCard(
-          variant: MindCardVariant.flat,
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(CupertinoIcons.shield, size: 18, color: tokens.ink2),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  strings.clinicalBoundaryNote,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: tokens.ink2,
-                    height: 1.4,
-                  ),
-                ),
-              ),
             ],
           ),
         ),

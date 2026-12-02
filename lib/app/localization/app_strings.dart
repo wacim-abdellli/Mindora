@@ -4315,10 +4315,10 @@ class AppStrings {
             : 'Copy EHR Consultation Summary');
 
   String get metricMoodLabel =>
-      isArabic ? 'قوة المشاعر (1–10)' : (isFrench ? 'Intensité (1–10)' : 'Mood (1–10)');
+      isArabic ? 'شدّة المزاج' : (isFrench ? 'Intensité' : 'Mood intensity');
 
   String get metricSleepLabel =>
-      isArabic ? 'النوم (س)' : (isFrench ? 'Sommeil (h)' : 'Sleep (h)');
+      isArabic ? 'النوم' : (isFrench ? 'Sommeil' : 'Sleep');
 
   String get metricEnergyLabel =>
       isArabic ? 'الطاقة' : (isFrench ? 'Énergie' : 'Energy');
@@ -5309,6 +5309,24 @@ class AppStrings {
     if (intensity <= 4) return strengthALittle;
     if (intensity <= 7) return strengthMedium;
     return strengthALot;
+  }
+
+  String energyWordForLevel(int level) {
+    if (level <= 4) return energyLowLabel;
+    if (level <= 7) return energyOkayLabel;
+    return energyFullLabel;
+  }
+
+  String get deltaHigherLabel =>
+      isArabic ? 'أعلى' : (isFrench ? 'En hausse' : 'Higher');
+
+  String get deltaLowerLabel =>
+      isArabic ? 'أقل' : (isFrench ? 'En baisse' : 'Lower');
+
+  String qualitativeDeltaLabel(double recent, double baseline) {
+    final diff = recent - baseline;
+    if (diff.abs() < 0.8) return '=';
+    return diff > 0 ? deltaHigherLabel : deltaLowerLabel;
   }
 
   String get undoBtn =>
