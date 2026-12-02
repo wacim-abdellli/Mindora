@@ -577,7 +577,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(MindSegmented), findsNWidgets(2));
+        expect(find.byType(MindSegmented), findsNWidgets(3));
         expect(find.byKey(const ValueKey('me-advanced-accordion')), findsNothing);
         expect(find.text('Psychiatrist Workspace'), findsNothing);
         expect(find.text('Share with Psychiatrist'), findsNothing);

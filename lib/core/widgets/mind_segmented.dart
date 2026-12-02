@@ -16,11 +16,17 @@ class MindSegmented extends StatelessWidget {
     required this.index,
     required this.labels,
     required this.onChanged,
-  }) : assert(labels.length >= 2, 'MindSegmented requires at least two options');
+    this.itemKeys,
+  }) : assert(labels.length >= 2, 'MindSegmented requires at least two options'),
+       assert(
+         itemKeys == null || itemKeys.length == labels.length,
+         'itemKeys length must match labels length',
+       );
 
   final int index;
   final List<String> labels;
   final ValueChanged<int> onChanged;
+  final List<Key?>? itemKeys;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +91,7 @@ class MindSegmented extends StatelessWidget {
                       ),
                     Expanded(
                       child: MindPressable(
+                        key: itemKeys?[i],
                         onPressed: () => onChanged(i),
                         selected: clampedIndex == i,
                         semanticLabel: labels[i],

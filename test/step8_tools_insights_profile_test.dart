@@ -335,7 +335,7 @@ void main() {
         expect(find.text(en.doctorVisitSection), findsNothing);
         expect(find.text(en.backupNowBtn), findsNothing);
         expect(find.byKey(const ValueKey('me-advanced-accordion')), findsNothing);
-        expect(find.byType(MindSegmented), findsNWidgets(2));
+        expect(find.byType(MindSegmented), findsNWidgets(3));
 
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));

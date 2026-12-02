@@ -402,7 +402,6 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     MoodFace(
                       mood: AppMood.fromKey(allTraces.first.overallMood),
                       size: 46,
-                      isSelected: true,
                     ),
                     const SizedBox(width: 14),
                     Expanded(

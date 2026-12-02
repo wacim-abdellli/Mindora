@@ -521,74 +521,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 strings.biggestTextLabel,
                               ),
                             ];
-                            return Row(
+                            return MindSegmented(
                               key: const ValueKey('settings-text-size-segmented'),
-                              children: [
-                                for (var i = 0; i < items.length; i++) ...[
-                                  if (i > 0) const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Semantics(
-                                      button: true,
-                                      selected: currentTier == items[i].$1,
-                                      label: items[i].$2,
-                                      child: MindPressable(
-                                        key: ValueKey(
-                                          'settings-text-tier-${items[i].$1.name}',
-                                        ),
-                                        onPressed: () {
-                                          HapticFeedback.selectionClick();
-                                          ref
-                                              .read(textScaleTierProvider.notifier)
-                                              .setTier(items[i].$1);
-                                        },
-                                        borderRadius: BorderRadius.circular(
-                                          tokens.buttonRadius,
-                                        ),
-                                        child: Container(
-                                          constraints: const BoxConstraints(
-                                            minHeight: 48,
-                                          ),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 10,
-                                          ),
-                                          alignment: Alignment.center,
-                                          decoration: BoxDecoration(
-                                            color: currentTier == items[i].$1
-                                                ? tokens.primary
-                                                : tokens.surface2,
-                                            borderRadius: BorderRadius.circular(
-                                              tokens.buttonRadius,
-                                            ),
-                                            border: Border.all(
-                                              color: currentTier == items[i].$1
-                                                  ? tokens.primary
-                                                  : tokens.line,
-                                            ),
-                                          ),
-                                          child: FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: Text(
-                                              items[i].$2,
-                                              maxLines: 1,
-                                              style: TextStyle(
-                                                fontSize: 13.0,
-                                                fontWeight:
-                                                    currentTier == items[i].$1
-                                                    ? FontWeight.w700
-                                                    : FontWeight.w500,
-                                                color: currentTier == items[i].$1
-                                                    ? tokens.onPrimary
-                                                    : tokens.ink,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
+                              index: items
+                                  .indexWhere((item) => item.$1 == currentTier)
+                                  .clamp(0, items.length - 1),
+                              labels: items.map((e) => e.$2).toList(),
+                              itemKeys: items
+                                  .map(
+                                    (e) => ValueKey(
+                                      'settings-text-tier-${e.$1.name}',
                                     ),
-                                  ),
-                                ],
-                              ],
+                                  )
+                                  .toList(),
+                              onChanged: (idx) {
+                                HapticFeedback.selectionClick();
+                                ref
+                                    .read(textScaleTierProvider.notifier)
+                                    .setTier(items[idx].$1);
+                              },
                             );
                           },
                         ),

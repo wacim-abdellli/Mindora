@@ -5101,10 +5101,10 @@ class AppStrings {
       : (isFrench ? 'Mode Confort & Clarté' : 'Comfort & Clarity Mode');
 
   String get comfortModeSub => isArabic
-      ? 'خط أكبر وحدود أوضح للعين'
+      ? 'حدود أوضح ومساحة أوسع للقراءة'
       : (isFrench
-            ? 'Texte agrandi et contours nets'
-            : 'Larger text & clearer borders');
+            ? 'Contrastes nets et espace agrandi'
+            : 'Clearer borders & extra breathing room');
 
   String get comfortModeOnboardingHint => isArabic
       ? 'جرّب خط أكبر بضغطة وحدة.'
