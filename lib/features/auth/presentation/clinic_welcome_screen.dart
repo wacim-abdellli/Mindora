@@ -13,10 +13,9 @@ import '../../../core/safety/support_button.dart';
 import '../../../core/widgets/ambient_scaffold.dart';
 import '../../../core/widgets/mind_badge.dart';
 import '../../../core/widgets/mind_button.dart';
-import '../../../core/widgets/mind_card.dart';
 import '../../../core/widgets/mind_inset_group.dart';
-import '../../../core/widgets/mind_nav_bar.dart';
 import '../../../core/widgets/mind_page_container.dart';
+import '../../../core/widgets/mind_pressable.dart';
 import '../../../core/widgets/mind_toast.dart';
 import '../../../core/widgets/mood_face.dart';
 import '../../clinic_sync/controllers/clinic_sync_providers.dart';
@@ -125,44 +124,54 @@ class _ClinicWelcomeScreenState extends ConsumerState<ClinicWelcomeScreen> {
             : (strings.isFrench ? 'votre médecin' : 'your doctor'));
 
     return AmbientScaffold(
-      appBar: MindNavBar(
-        title: 'Mindora',
-        automaticallyImplyLeading: false,
-        showBottomBorder: false,
-        actions: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 12),
-            child: MindBadge(
-              key: const ValueKey<String>('clinic-welcome-lang-btn'),
-              icon: CupertinoIcons.globe,
-              label: AppLanguage.fromCode(strings.languageCode).shortCode,
-              onTap: () {
-                HapticFeedback.selectionClick();
-                final next = switch (strings.languageCode) {
-                  'en' => AppLanguage.french,
-                  'fr' => AppLanguage.arabic,
-                  _ => AppLanguage.english,
-                };
-                ref.read(localeControllerProvider.notifier).setLanguage(next);
-              },
-            ),
-          ),
-        ],
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+          physics: const BouncingScrollPhysics(),
           child: MindPageContainer(
-            maxWidth: 500,
+            maxWidth: 460,
             padding: EdgeInsets.zero,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+              // Unified minimalist utility top row
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Mindora',
+                      style: LabTheme.textStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
+                        color: tokens.ink,
+                        isArabic: strings.isArabic,
+                      ),
+                    ),
+                  ),
+                  MindBadge(
+                    key: const ValueKey<String>('clinic-welcome-lang-btn'),
+                    icon: CupertinoIcons.globe,
+                    label: AppLanguage.fromCode(strings.languageCode).shortCode,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      final next = switch (strings.languageCode) {
+                        'en' => AppLanguage.french,
+                        'fr' => AppLanguage.arabic,
+                        _ => AppLanguage.english,
+                      };
+                      ref
+                          .read(localeControllerProvider.notifier)
+                          .setLanguage(next);
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
               const Center(
                 child: MoodFace(
                   mood: AppMood.good,
-                  size: 72,
-                  isSelected: true,
+                  size: 56,
                 ),
               ),
               const SizedBox(height: 14),
@@ -172,7 +181,7 @@ class _ClinicWelcomeScreenState extends ConsumerState<ClinicWelcomeScreen> {
                 style: LabTheme.textStyle(
                   fontSize: 25,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: -0.5,
+                  letterSpacing: -0.55,
                   color: tokens.ink,
                   isArabic: strings.isArabic,
                 ),
@@ -273,24 +282,56 @@ class _ClinicWelcomeScreenState extends ConsumerState<ClinicWelcomeScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Optional PIN personalization (expandable, non-forced)
+              // Optional PIN personalization (clean iOS inset disclosure)
               if (!_pinUpdated)
-                MindCard(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      MindButton(
-                        text: strings.setOwnPinOptionalBtn,
-                        leadingIcon: CupertinoIcons.number,
-                        variant: MindButtonVariant.soft,
-                        isFullWidth: true,
-                        onPressed: () =>
-                            setState(() => _showChangePin = !_showChangePin),
+                MindInsetGroup(
+                  dividerIndent: 48,
+                  children: [
+                    MindPressable(
+                      semanticLabel: strings.setOwnPinOptionalBtn,
+                      onPressed: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _showChangePin = !_showChangePin);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              CupertinoIcons.number,
+                              size: 20,
+                              color: tokens.ink2,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                strings.setOwnPinOptionalBtn,
+                                style: LabTheme.textStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: tokens.ink,
+                                  isArabic: strings.isArabic,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              _showChangePin
+                                  ? CupertinoIcons.chevron_up
+                                  : CupertinoIcons.chevron_down,
+                              size: 16,
+                              color: tokens.ink2,
+                            ),
+                          ],
+                        ),
                       ),
-                      if (_showChangePin) ...[
-                        const SizedBox(height: 14),
-                        Form(
+                    ),
+                    if (_showChangePin)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
+                        child: Form(
                           key: _pinFormKey,
                           child: AutofillGroup(
                             child: Column(
@@ -439,9 +480,8 @@ class _ClinicWelcomeScreenState extends ConsumerState<ClinicWelcomeScreen> {
                             ),
                           ),
                         ),
-                      ],
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
 
               const SizedBox(height: 20),

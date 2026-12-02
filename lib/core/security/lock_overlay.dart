@@ -70,77 +70,94 @@ class _LockOverlayState extends ConsumerState<LockOverlay>
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: MindBadge(
-                    key: const ValueKey<String>('lock-overlay-lang-btn'),
-                    icon: CupertinoIcons.globe,
-                    label: AppLanguage.fromCode(strings.languageCode).shortCode,
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      final next = switch (strings.languageCode) {
-                        'en' => AppLanguage.french,
-                        'fr' => AppLanguage.arabic,
-                        _ => AppLanguage.english,
-                      };
-                      ref
-                          .read(localeControllerProvider.notifier)
-                          .setLanguage(next);
-                    },
-                  ),
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Mindora',
+                        style: LabTheme.textStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
+                          color: tokens.ink,
+                          isArabic: strings.isArabic,
+                        ),
+                      ),
+                    ),
+                    MindBadge(
+                      key: const ValueKey<String>('lock-overlay-lang-btn'),
+                      icon: CupertinoIcons.globe,
+                      label:
+                          AppLanguage.fromCode(strings.languageCode).shortCode,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        final next = switch (strings.languageCode) {
+                          'en' => AppLanguage.french,
+                          'fr' => AppLanguage.arabic,
+                          _ => AppLanguage.english,
+                        };
+                        ref
+                            .read(localeControllerProvider.notifier)
+                            .setLanguage(next);
+                      },
+                    ),
+                  ],
                 ),
               ),
               Expanded(
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
+                    constraints: const BoxConstraints(maxWidth: 420),
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 28,
+                        horizontal: 24,
                         vertical: 24,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      color: tokens.primarySoft,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: tokens.primary.withValues(alpha: 0.25),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Icon(
-                      CupertinoIcons.lock_shield_fill,
-                      size: 38,
-                      color: tokens.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    strings.welcomeBackLockTitle,
-                    textAlign: TextAlign.center,
-                    style: LabTheme.textStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: tokens.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    strings.biometricVaultLockedDesc,
-                    textAlign: TextAlign.center,
-                    style: LabTheme.textStyle(
-                      fontSize: 15.5,
-                      height: 1.5,
-                      color: tokens.ink2,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
+                          Container(
+                            width: 60,
+                            height: 60,
+                            decoration: BoxDecoration(
+                              color: tokens.primarySoft,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: tokens.primary.withValues(alpha: 0.22),
+                                width: MindTokens.hairline,
+                              ),
+                            ),
+                            child: Icon(
+                              CupertinoIcons.lock_shield,
+                              size: 28,
+                              color: tokens.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          Text(
+                            strings.welcomeBackLockTitle,
+                            textAlign: TextAlign.center,
+                            style: LabTheme.textStyle(
+                              fontSize: 25,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.55,
+                              color: tokens.ink,
+                              isArabic: strings.isArabic,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            strings.biometricVaultLockedDesc,
+                            textAlign: TextAlign.center,
+                            style: LabTheme.textStyle(
+                              fontSize: 14.5,
+                              height: 1.45,
+                              color: tokens.ink2,
+                              isArabic: strings.isArabic,
+                            ),
+                          ),
+                          const SizedBox(height: 28),
                   MindButton(
                     text: strings.unlockWithBiometricsBtn,
                     leadingIcon: CupertinoIcons.lock_open,

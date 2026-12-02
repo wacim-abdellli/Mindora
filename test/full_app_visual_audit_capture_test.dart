@@ -17,9 +17,11 @@ import 'package:mind_forensics/app/theme/lab_theme.dart';
 import 'package:mind_forensics/app/theme/mind_tokens.dart';
 import 'package:mind_forensics/core/security/secure_key_manager.dart';
 import 'package:mind_forensics/features/auth/presentation/auth_screen.dart';
+import 'package:mind_forensics/features/auth/presentation/clinic_welcome_screen.dart';
 import 'package:mind_forensics/features/clinician/controllers/clinician_providers.dart';
 import 'package:mind_forensics/features/clinician/data/demo_clinical_cohort.dart';
 import 'package:mind_forensics/features/clinician/domain/clinician_models.dart';
+import 'package:mind_forensics/features/clinician/presentation/clinician_auth_screen.dart';
 import 'package:mind_forensics/features/clinician/presentation/clinician_patient_detail_screen.dart';
 import 'package:mind_forensics/features/clinician/presentation/clinician_shell_screen.dart';
 import 'package:mind_forensics/features/home/presentation/home_screen.dart';
@@ -552,6 +554,30 @@ void main() {
       filename: '19_patient_simple_mode_shell_dark.png',
       brightness: Brightness.dark,
       simpleMode: true,
+    );
+    await snap(
+      tester,
+      filename: '02b_auth_light.png',
+      child: const AuthScreen(),
+      brightness: Brightness.light,
+    );
+    await snap(
+      tester,
+      filename: '20_doctor_auth_light.png',
+      child: const ClinicianAuthScreen(),
+      brightness: Brightness.light,
+    );
+    await snap(
+      tester,
+      filename: '21_doctor_auth_dark.png',
+      child: const ClinicianAuthScreen(),
+      brightness: Brightness.dark,
+    );
+    await snap(
+      tester,
+      filename: '22_clinic_welcome_light.png',
+      child: const ClinicWelcomeScreen(),
+      brightness: Brightness.light,
     );
   });
 }
