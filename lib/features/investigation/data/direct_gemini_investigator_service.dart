@@ -639,7 +639,7 @@ Examine this cognitive case file:
 • Emotion & Intensity: ${chain?.emotion ?? 'Distress'} (${chain?.emotionIntensity ?? 6}/10)
 • Behavioral Impulse: ${chain?.behavior ?? 'Avoidance / Tension'}
 
-Language constraint: Formulate all titles and explanations in ${lang == 'ar' ? 'Tunisian Arabic dialect (بالدارجة التونسية الرزينة والمعبرة)' : (lang == 'fr' ? 'French' : 'English')}.
+Language constraint: Formulate all titles and explanations in ${lang == 'ar' ? 'clear, warm Modern Standard Arabic (بالعربية الفصحى الميسّرة والرصينة)' : (lang == 'fr' ? 'French' : 'English')}.
 
 Output strictly a JSON list containing 3 distinct alternative hypotheses formatted exactly as:
 [

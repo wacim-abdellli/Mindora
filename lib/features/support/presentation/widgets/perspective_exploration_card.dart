@@ -29,10 +29,10 @@ class _PerspectiveExplorationCardState
   final List<Map<String, dynamic>> _scenarios = [
     {
       'fact': 'Unanswered text message for 3 hours.',
-      'factAr': 'ميساج بقى من غير إجابة لمدة 3 سوايع.',
+      'factAr': 'رسالة بقيت دون إجابة لمدة 3 ساعات.',
       'factFr': 'Message resté sans réponse depuis 3 heures.',
       'thought': '“They are upset with me and deliberately ignoring me.”',
-      'thoughtAr': '“هو متغشش مني وقاعد يتجاهل فيا بالعاني.”',
+      'thoughtAr': '“إنه غاضب مني ويتجاهلني عمداً.”',
       'thoughtFr': '« Il m’en veut et m’ignore délibérément. »',
       'label': LabelType.assumption,
       'alternatives': [
@@ -41,9 +41,9 @@ class _PerspectiveExplorationCardState
         'Their silence reflects their own busy day, not a judgment on you.',
       ],
       'alternativesAr': [
-        'لاهي في خدمة، اجتماع، أو يسوق في الكرهبة.',
-        'التليفون طاح شارج أو شاف الميساج وحب يجاوبك في عقلو.',
-        'الصمت متاعو يخص نهارو وضغطو هو، موش حكم عليك.',
+        'منشغل في عمل، أو اجتماع، أو يقود السيارة.',
+        'نفدت بطارية هاتفه أو قرأ الرسالة وأراد الردّ بتركيز لاحقاً.',
+        'صمته يخصّ يومه وضغطه هو، وليس حكماً عليك.',
       ],
       'alternativesFr': [
         'La personne est en réunion, au travail ou sur la route.',
@@ -56,7 +56,7 @@ class _PerspectiveExplorationCardState
       'factAr': 'المسؤول طلب تعديلات على الجزء الثاني من العرض.',
       'factFr': 'Le responsable a demandé des modifications sur la partie 2.',
       'thought': '“My work was a complete disaster and I cannot deliver.”',
-      'thoughtAr': '“الخدمة متاعي كارثة وما نعرف نعمل حتى شي صحيح.”',
+      'thoughtAr': '“عملي كارثة ولا أجيد فعل أي شيء بشكل صحيح.”',
       'thoughtFr':
           '« Tout mon travail est raté et je ne suis pas à la hauteur. »',
       'label': LabelType.interpretation,
@@ -66,8 +66,8 @@ class _PerspectiveExplorationCardState
         'Requesting clarity indicates confidence that the draft is worth refining.',
       ],
       'alternativesAr': [
-        'طلب التعديل جزء طبيعي من العمل المشترك، ماهوش شهادة فشل.',
-        'الأجزاء لخرين تقبلو من غير حتى ملاحظة.',
+        'طلب التعديل جزء طبيعي من العمل المشترك، وليس شهادة فشل.',
+        'الأجزاء الأخرى قُبلت دون أي ملاحظة.',
         'طلب التحسين يعكس ثقة في قدرتك على إتمامه.',
       ],
       'alternativesFr': [
@@ -78,10 +78,10 @@ class _PerspectiveExplorationCardState
     },
     {
       'fact': 'Woke up feeling fatigued and unmotivated this morning.',
-      'factAr': 'قمت الصباح تاعب وبدنك فاشل.',
+      'factAr': 'استيقظتُ صباحاً متعباً وبجسد مُنهك.',
       'factFr': 'Réveil avec de la fatigue et peu d’élan ce matin.',
       'thought': '“The whole day will be wasted and I am falling behind.”',
-      'thoughtAr': '“النهار كامل ضاع وموش باش نوصل نعمل شي.”',
+      'thoughtAr': '“اليوم كلّه ضاع ولن أتمكّن من إنجاز شيء.”',
       'thoughtFr': '« Toute la journée est gâchée, je prends du retard. »',
       'label': LabelType.assumption,
       'alternatives': [
@@ -90,9 +90,9 @@ class _PerspectiveExplorationCardState
         'Accomplishing one manageable priority is enough for a low-energy day.',
       ],
       'alternativesAr': [
-        'الطاقة تتبدل طبيعياً طيلة النهار؛ إحساس الصباح موش مصير النهار كامل.',
-        'تعديل نسق النهار يخليك تحافظ على توازنك.',
-        'إنجاز حاجة وحدة بسيطة يكفي في نهار طاقتك فيه ناقصة.',
+        'الطاقة تتبدّل طبيعياً طوال اليوم؛ إحساس الصباح ليس مصير اليوم كلّه.',
+        'تعديل وتيرة اليوم يساعدك على الحفاظ على توازنك.',
+        'إنجاز أمر واحد بسيط يكفي في يومٍ طاقتك فيه منخفضة.',
       ],
       'alternativesFr': [
         'L’énergie varie au cours de la journée ; la matinée ne dicte pas le soir.',

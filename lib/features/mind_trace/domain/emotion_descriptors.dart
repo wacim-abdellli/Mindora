@@ -37,7 +37,7 @@ class EmotionDescriptor {
       key: 'happy',
       englishLabel: 'Happy',
       frenchLabel: 'Heureux',
-      arabicLabel: 'فرحان',
+      arabicLabel: 'سعيد',
       icon: Icons.wb_sunny_outlined,
     ),
     EmotionDescriptor(
@@ -136,6 +136,9 @@ class EmotionDescriptor {
   static EmotionDescriptor? findByAny(String raw) {
     final normalized = raw.trim().toLowerCase();
     if (normalized.isEmpty) return null;
+    if (normalized == 'فرحان') {
+      return library.first;
+    }
     for (final desc in library) {
       if (desc.key.toLowerCase() == normalized ||
           desc.englishLabel.toLowerCase() == normalized ||

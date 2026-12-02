@@ -720,7 +720,7 @@ class PsychologicalProfileView extends ConsumerWidget {
     if (!profile.hasExperiences) {
       return Text(
         strings.isArabic
-            ? 'ما فماش اختيارات حالياً · انقر لاختيار المجالات اللي تهمّك.'
+            ? 'لا توجد اختيارات حالياً · انقر لاختيار المجالات التي تهمّك.'
             : (strings.isFrench
                   ? 'Aucune sélection pour l’instant · touchez pour choisir.'
                   : 'None selected yet · tap to choose focus areas.'),
@@ -824,7 +824,7 @@ class PsychologicalProfileView extends ConsumerWidget {
     if (chips.isEmpty) {
       return Text(
         strings.isArabic
-            ? 'ما فماش اختيارات حالياً · انقر لاختيار المجالات اللي تهمّك.'
+            ? 'لا توجد اختيارات حالياً · انقر لاختيار المجالات التي تهمّك.'
             : (strings.isFrench
                   ? 'Aucune sélection pour l’instant · touchez pour choisir.'
                   : 'None selected yet · tap to choose focus areas.'),
@@ -850,7 +850,7 @@ class PsychologicalProfileView extends ConsumerWidget {
     if (!profile.hasSymptoms) {
       return Text(
         strings.isArabic
-            ? 'ما فماش اختيارات حالياً · انقر للإضافة.'
+            ? 'لا توجد اختيارات حالياً · انقر للإضافة.'
             : (strings.isFrench
                   ? 'Pas encore rempli · touchez pour ajouter.'
                   : 'Not set yet · tap to add.'),
@@ -978,7 +978,7 @@ class PsychologicalProfileView extends ConsumerWidget {
     if (contextText.isEmpty) {
       return Text(
         strings.isArabic
-            ? 'ما فماش ملاحظات بعد · انقر إذا تحب تزيد ملاحظة.'
+            ? 'لا توجد ملاحظات بعد · انقر إذا كنت تودّ إضافة ملاحظة.'
             : (strings.isFrench
                   ? 'Rien d’ajouté pour l’instant · touchez pour écrire.'
                   : 'Not set yet · tap to share if helpful.'),

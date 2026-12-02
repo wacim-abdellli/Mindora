@@ -23,7 +23,7 @@ class DynamicQuestionGenerator {
         questions.add((
           id: 'q_recurring_thoughts',
           questionText: isAr
-              ? 'هل فقت بأفكار متكررة حاولت تطردها اليوم؟'
+              ? 'هل لاحظت أفكاراً متكرّرة حاولت إبعادها اليوم؟'
               : (isFr
                   ? 'Avez-vous remarqué des pensées répétitives aujourd’hui ?'
                   : 'Have you noticed any recurring thoughts or loops occupying your mind today?'),
@@ -33,7 +33,7 @@ class DynamicQuestionGenerator {
         questions.add((
           id: 'q_overwhelmed',
           questionText: isAr
-              ? 'فما موقف اليوم حسسك بضغط أو تسارع في التفكير؟'
+              ? 'هل هناك موقف اليوم أشعرك بضغط أو تسارع في التفكير؟'
               : (isFr
                   ? 'Une situation a-t-elle suscité un sentiment de débordement ?'
                   : 'Did any particular situation make you feel hurried or overwhelmed today?'),
@@ -43,7 +43,7 @@ class DynamicQuestionGenerator {
         questions.add((
           id: 'q_energy_rhythm',
           questionText: isAr
-              ? 'كيفاش كانت طاقتك وإيقاع نشاطك خلال ساعات النهار؟'
+              ? 'كيف كانت طاقتك وإيقاع نشاطك خلال ساعات النهار؟'
               : (isFr
                   ? 'Comment votre énergie et votre rythme intérieur ont-ils évolué ?'
                   : 'How has your internal energy level and pace felt throughout the day?'),
@@ -53,7 +53,7 @@ class DynamicQuestionGenerator {
         questions.add((
           id: 'q_groundedness',
           questionText: isAr
-              ? 'حسيت بروحك حاضر ومتصل بمحيطك بأمان، ولا حسيت بتباعد؟'
+              ? 'هل شعرت بأنك حاضر ومتصل بمحيطك بأمان، أم شعرت بتباعد؟'
               : (isFr
                   ? 'Vous êtes-vous senti ancré dans votre environnement aujourd’hui ?'
                   : 'Have you felt grounded and present in your surroundings today?'),
@@ -62,7 +62,7 @@ class DynamicQuestionGenerator {
         questions.add((
           id: 'q_focus_flow',
           questionText: isAr
-              ? 'التركيز متاعك اليوم كان مريح ولا حسيت بتشتت متعب؟'
+              ? 'هل كان تركيزك اليوم مريحاً أم شعرت بتشتّت متعب؟'
               : (isFr
                   ? 'Votre concentration était-elle fluide ou fragmentée ?'
                   : 'Did your concentration feel manageable or fragmented today?'),
@@ -77,7 +77,7 @@ class DynamicQuestionGenerator {
         questions.add((
           id: 'q_sleep_recovery',
           questionText: isAr
-              ? 'هل كان النوم الليلة هذي أفضل ولا ما زال متعب؟'
+              ? 'هل كان نومك الليلة الماضية أفضل أم ما زال متعباً؟'
               : (isFr
                   ? 'Le sommeil a-t-il été plus réparateur la nuit dernière ?'
                   : 'Was sleep more restful last night, or did fatigue persist?'),
@@ -86,7 +86,7 @@ class DynamicQuestionGenerator {
         questions.add((
           id: 'q_body_ease',
           questionText: isAr
-              ? 'وين مخزن التوتر في بدنك اليوم، وهل فما لحظة حسيت فيها برخاوة؟'
+              ? 'أين تجمّع التوتّر في جسدك اليوم، وهل كانت هناك لحظة استرخاء؟'
               : (isFr
                   ? 'Où réside la tension corporelle aujourd’hui, et y a-t-il eu un répit ?'
                   : 'Where is your body holding tension today, and was there a moment of ease?'),
@@ -99,7 +99,7 @@ class DynamicQuestionGenerator {
       questions.add((
         id: 'q_front_mind',
         questionText: isAr
-            ? 'شنوة الموضوع اللي كان واخذ الحيز الأكبر من تفكيرك اليوم؟'
+            ? 'ما الموضوع الذي شغل الحيز الأكبر من تفكيرك اليوم؟'
             : (isFr
                 ? 'Qu’est-ce qui a le plus occupé vos pensées aujourd’hui ?'
                 : 'What has been occupying the forefront of your mind today?'),
@@ -110,7 +110,7 @@ class DynamicQuestionGenerator {
       questions.add((
         id: 'q_calm_spark',
         questionText: isAr
-            ? 'فماش لحظة هدوء أو إحساس خفيف بالراحة لفت انتباهك اليوم؟'
+            ? 'هل لفت انتباهك اليوم لحظة هدوء أو إحساس خفيف بالراحة؟'
             : (isFr
                 ? 'Y a-t-il eu un instant de calme ou de soulagement dans la journée ?'
                 : 'Was there a moment of calm, connection, or quiet relief today?'),

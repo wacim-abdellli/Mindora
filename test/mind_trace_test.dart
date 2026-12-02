@@ -121,7 +121,7 @@ void main() {
         recentTraces: [],
         languageCode: 'ar',
       );
-      expect(questionsAr.first.questionText.contains('أفكار متكررة'), isTrue);
+      expect(questionsAr.first.questionText.contains('أفكاراً متكرّرة'), isTrue);
     });
 
     test('TraceMilestone accurately calculates non-punitive milestone progress', () {

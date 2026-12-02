@@ -116,8 +116,8 @@ class PatternAwarenessService {
           ? 'l’énergie déclarée est plus haute de ${energySurge.toStringAsFixed(1)} points'
           : 'l’énergie reste proche de votre repère habituel';
       final energyClauseAr = (energySurge != null && energySurge >= 1.5)
-          ? 'والطاقة طالعة بـ ${energySurge.toStringAsFixed(1)} نقاط'
-          : 'والطاقة قاعدة قريبة من معدّلك المعتاد';
+          ? 'والطاقة مرتفعة بـ ${energySurge.toStringAsFixed(1)} نقاط'
+          : 'والطاقة تبقى قريبة من معدّلك المعتاد';
       final sleepDiffStr = sleepDeficit.toStringAsFixed(1);
 
       divergences.add(
@@ -140,22 +140,22 @@ class PatternAwarenessService {
           uncertaintyStatement: tr(
             'This observation reflects numbers and sensations you logged. It is an exploration of pattern shifts, not a clinical diagnosis or confirmed episode.',
             'Cette observation reflète uniquement les repères que vous avez notés. C’est une piste d’exploration, pas un diagnostic médical.',
-            'هذه الملاحظة تعكس الأرقام والإحساس اللي سجّلتهم أنت، وهي استكشاف لتبدّل النسق فقط وموش تشخيص طبي.',
+            'هذه الملاحظة تعكس الأرقام والإحساس الذي سجّلتَه أنت، وهي استكشاف لتبدّل النسق فقط وليست تشخيصاً طبياً.',
           ),
           userCheckInQuestion: tr(
             'Do you recognize this increase in energy and reduced rest in your routine over the last few days?',
             'Reconnaissez-vous cette hausse d’énergie ou ce repos réduit dans vos derniers jours ?',
-            'تحسّ روحك أكثر نشاطاً ونومك أقلّ في الأيام الأخيرة؟',
+            'هل تشعر أنك أكثر نشاطاً ونومك أقلّ في الأيام الأخيرة؟',
           ),
           supportPlanPrompt: tr(
             'Consider reviewing your personal early-warning signs, evening wind-down routine, or calming activities.',
             'Pensez à revoir vos repères personnels de calme du soir ou vos activités apaisantes.',
-            'يمكن يفيدك تراجع إشاراتك الأولى ولا روتين تهدئة قبل النوم.',
+            'قد يفيدك مراجعة إشاراتك المبكرة أو روتين التهدئة قبل النوم.',
           ),
           therapistPrompt: tr(
             'If you feel ungrounded or this pattern continues, reviewing these logs with your doctor or therapist could be helpful.',
             'Si ce rythme continue ou vous déstabilise, partager ces notes avec un professionnel peut aider.',
-            'كان حسّيت روحك موش مرتاح ولا استمرّ النسق هذا، مشاركة الملاحظات مع طبيب ولا مختص تنجم تعاونك.',
+            'إذا شعرت بعدم ارتياح أو استمرّ هذا النسق، فإن مشاركة الملاحظات مع طبيب أو مختص قد تساعدك.',
           ),
           detectedAt: now,
         ),
@@ -201,7 +201,7 @@ class PatternAwarenessService {
           tr(
             'Recorded mood state reflected lower energy or heavier sensations across recent entries.',
             'Les bilans récents mentionnent des ressentis plus lourds ou une baisse d’élan.',
-            'التسجيلات الأخيرة عبّرت على إحساس أثقل ولا طاقة أضعف.',
+            'التسجيلات الأخيرة عبّرت عن إحساس أثقل أو طاقة أضعف.',
           ),
         );
       }
@@ -222,27 +222,27 @@ class PatternAwarenessService {
           baselineComparison: tr(
             'Energy is lower by $energyDropStr points compared to your 30-day baseline.',
             'L’énergie est inférieure de $energyDropStr points à votre repère sur 30 jours.',
-            'الطاقة أقلّ بـ $energyDropStr نقاط مقارنة بمعدّلك على 30 يوم.',
+            'الطاقة أقلّ بـ $energyDropStr نقاط مقارنة بمعدّلك على 30 يوماً.',
           ),
           uncertaintyStatement: tr(
             'Fluctuations in vitality and mood are a natural part of living. This observation highlights a dip from your typical level.',
             'Les variations de tonus et d’humeur sont naturelles. Cette note signale simplement un creux par rapport à votre habitude.',
-            'تقلّبات النشاط والمزاج حاجة طبيعية. هذه الملاحظة تبيّن برك إنّك تحت نسقك المعتاد.',
+            'تقلّبات النشاط والمزاج أمر طبيعي. هذه الملاحظة تبيّن فقط أنك دون نسقك المعتاد.',
           ),
           userCheckInQuestion: tr(
             'Have you been feeling drained, carrying extra weight, or feeling less motivated lately?',
             'Vous sentez-vous plus fatigué, alourdi ou avec moins d’élan ces derniers jours ?',
-            'تحسّ روحك تاعب ولا حامل ثقل ولا ناقص حماس الأيام هاذي؟',
+            'هل تشعر بأنك متعب أو مثقل أو أقل حماساً في الأيام الأخيرة؟',
           ),
           supportPlanPrompt: tr(
             'Gentle pacing, prioritizing basic rest, and small manageable steps can help without putting pressure on yourself.',
             'Aller à votre rythme, prioriser le repos et viser de petits pas peut aider sans pression.',
-            'خذ راحتك بشوية، أعطي الأولوية للراحة، وخطوات صغيرة تكفي من غير ما تضغط على روحك.',
+            'تقدّم بهدوء، وأعطِ الأولوية للراحة، وتكفي خطوات صغيرة دون الضغط على نفسك.',
           ),
           therapistPrompt: tr(
             'If this feeling persists, bringing this observation to your therapist can provide support tailored to your needs.',
             'Si ce ressenti dure, en parler avec votre accompagnant ou thérapeute peut vous soutenir.',
-            'كان الإحساس هذا طوّل، تنجم تورّي الملاحظة لطبيبك ولا مختصّك باش يعاونك.',
+            'إذا طال هذا الإحساس، يمكنك مشاركة الملاحظة مع طبيبك أو مختصّك لمساعدتك.',
           ),
           detectedAt: now,
         ),
@@ -273,7 +273,7 @@ class PatternAwarenessService {
             tr(
               'Recorded sleep averaged $recSleep hours across ${recentSleeps.length} nights (baseline: $baseSleep hours across ${baseline.sleepObservationCount} nights).',
               'Le sommeil enregistré était en moyenne de ${recSleep}h sur ${recentSleeps.length} nuits (repère : ${baseSleep}h sur ${baseline.sleepObservationCount} nuits).',
-              'معدّل النوم المسجّل كان $recSleep ساعات على ${recentSleeps.length} ليالي (معدّلك المعتاد: $baseSleep ساعات على ${baseline.sleepObservationCount} ليلة).',
+              'معدّل النوم المسجّل كان $recSleep ساعات على ${recentSleeps.length} ليالٍ (معدّلك المعتاد: $baseSleep ساعات على ${baseline.sleepObservationCount} ليلة).',
             ),
           ],
           baselineComparison: tr(
@@ -284,17 +284,17 @@ class PatternAwarenessService {
           uncertaintyStatement: tr(
             'Sleep variations can stem from scheduling, environment, or temporary stress.',
             'Les écarts de sommeil viennent souvent des horaires, du cadre ou d’une charge passagère.',
-            'تغيّر النوم ينجم يجي من تبدّل التوقيت ولا الجو ولا تعب وقتي.',
+            'تغيّر النوم قد ينتج عن تغيّر المواعيد أو المحيط أو إرهاق مؤقت.',
           ),
           userCheckInQuestion: tr(
             'How has your sleep schedule felt over these past few nights?',
             'Comment ressentez-vous votre rythme de sommeil ces dernières nuits ?',
-            'كيفاش حسّيت نظام نومك في الليالي الأخيرة؟',
+            'كيف بدا لك نظام نومك في الليالي الأخيرة؟',
           ),
           supportPlanPrompt: tr(
             'Evening wind-down rituals, minimizing screen exposure, or resting without sleep pressure may be helpful.',
             'Un sas de calme le soir, moins d’écrans ou du repos sans pression de dormir peuvent aider.',
-            'روتين تهدئة قبل النوم، تنقيص التليفون، ولا راحة من غير توتر ينجم يعاونك.',
+            'روتين التهدئة قبل النوم، وتقليل استخدام الهاتف، أو الراحة دون توتر قد تساعدك.',
           ),
           therapistPrompt: null,
           detectedAt: now,
@@ -334,17 +334,17 @@ class PatternAwarenessService {
           uncertaintyStatement: tr(
             'Fluctuations in vitality and daily energy are normal bodily variations.',
             'Les variations d’élan et d’énergie au fil des jours sont normales.',
-            'تقلّبات النشاط والطاقة حاجة عادية في الجسم.',
+            'تقلّبات النشاط والطاقة أمر طبيعي في الجسم.',
           ),
           userCheckInQuestion: tr(
             'Are you noticing changes in your daily energy or stamina?',
             'Remarquez-vous un changement dans votre énergie ou endurance quotidienne ?',
-            'ملاحظ تغيّر في طاقتك ولا جهدك اليومي؟',
+            'هل تلاحظ تغيّراً في طاقتك أو قدرتك على التحمّل اليومي؟',
           ),
           supportPlanPrompt: tr(
             'Consider gentle pacing and prioritizing basic nourishment and rest.',
             'Pensez à modérer le rythme et à privilégier repos et alimentation simple.',
-            'امشي بنسق خفيف وركّز على الراحة والأكل والماء.',
+            'سرْ بوتيرة خفيفة وركّز على الراحة والغذاء وشرب الماء.',
           ),
           therapistPrompt: null,
           detectedAt: now,
@@ -370,12 +370,12 @@ class PatternAwarenessService {
               ? tr(
                   'Physical Tension or Stress Noted Across $daysCount Days',
                   'Tension physique ou stress noté sur $daysCount jours',
-                  'توتر بدني ولا ضغط تسجّل على $daysCount أيام',
+                  'توتر بدني أو ضغط مسجّل على مدى $daysCount أيام',
                 )
               : tr(
                   'Physical Tension or Stress Noted on a Recent Check-in',
                   'Tension physique ou stress noté sur un bilan récent',
-                  'توتر بدني ولا ضغط تسجّل في متابعة قريبة',
+                  'توتر بدني أو ضغط مسجّل في متابعة قريبة',
                 ),
           timeWindow: timeWindow,
           contributingObservations: [
@@ -383,33 +383,33 @@ class PatternAwarenessService {
                 ? tr(
                     'Physical tension or anxiety was rated 7/10 or higher on $daysCount separate recorded days ($highTensionDays tension check-ins, $highAnxietyDays anxiety check-ins).',
                     'Une tension physique ou anxiété ≥ 7/10 a été notée sur $daysCount jours distincts ($highTensionDays tension, $highAnxietyDays anxiété).',
-                    'التوتر البدني ولا القلق تفوّق 7/10 في $daysCount أيام مختلفة ($highTensionDays متابعات توتر، $highAnxietyDays متابعات قلق).',
+                    'التوتر البدني أو القلق تجاوز 7/10 في $daysCount أيام مختلفة ($highTensionDays متابعات توتر، $highAnxietyDays متابعات قلق).',
                   )
                 : tr(
                     'Physical tension or anxiety was rated 7/10 or higher on a recent check-in.',
                     'Une tension physique ou anxiété ≥ 7/10 a été notée sur un bilan récent.',
-                    'التوتر البدني ولا القلق وصل 7/10 أو أكثر في متابعة قريبة.',
+                    'التوتر البدني أو القلق بلغ 7/10 أو أكثر في متابعة قريبة.',
                   ),
           ],
           baselineComparison: tr(
             'Tension and stress ratings are higher than your typical resting baseline.',
             'Les niveaux de tension sont plus élevés que votre repère de calme habituel.',
-            'درجات التوتر والضغط طالعة على معدّلك المعتاد وقت الراحة.',
+            'درجات التوتر والضغط أعلى من معدّلك المعتاد وقت الراحة.',
           ),
           uncertaintyStatement: tr(
             'Stress responses often reflect external demands or physical fatigue.',
             'Les réactions de tension reflètent souvent des sollicitations externes ou de la fatigue.',
-            'ردود الفعل هاذي غالباً تجي من ضغوطات اليوم ولا تعب بدني.',
+            'استجابات التوتر هذه غالباً ما تعكس ضغوط اليوم أو إرهاقاً بدنياً.',
           ),
           userCheckInQuestion: tr(
             'Are you noticing tightness in your body, shallow breathing, or heightened stress?',
             'Sentez-vous des tensions corporelles, une respiration courte ou plus de pression ?',
-            'تحسّ بشدّ في بدنك ولا نفس قصير ولا ضغط زايد؟',
+            'هل تشعر بشدّ في جسدك أو بقِصَر في النَفَس أو بضغط إضافي؟',
           ),
           supportPlanPrompt: tr(
             'A few minutes of vagal breathing, progressive muscle relaxation, or a quiet walk can help signal safety to your body.',
             'Quelques minutes de respiration lente, de relâchement musculaire ou une marche calme peuvent apaiser le corps.',
-            'دقائق تنفّس هادي، إرخاء عضلاتك بشوية، ولا مشية هادية ينجم يطمّن بدنك.',
+            'بضع دقائق من التنفّس الهادئ، أو إرخاء العضلات تدريجياً، أو مشية هادئة قد تطمئن جسدك.',
           ),
           therapistPrompt: null,
           detectedAt: now,

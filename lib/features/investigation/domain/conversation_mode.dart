@@ -121,22 +121,22 @@ enum ConversationMode {
     return displayName;
   }
 
-  /// Returns a warm, non-diagnostic opening prompt in EN / FR / Tunisian AR.
+  /// Returns a warm, non-diagnostic opening prompt in EN / FR / Standard AR.
   String localizedOpeningQuestion(AppStrings strings) {
     if (strings.isArabic) {
       switch (this) {
         case ConversationMode.exploreThought:
-          return 'فمّا فكرة قاعدة تشغل بالك مؤخراً وتحبّ نرتّبوها مع بعضنا؟';
+          return 'هل هناك فكرة تشغل بالك مؤخراً وتودّ أن نرتّبها معاً؟';
         case ConversationMode.understandEmotion:
-          return 'شنوّة تحسّ توّا، وكيفاش قاعد يحضر الإحساس هذا في بدنك؟';
+          return 'بماذا تشعر الآن، وكيف يظهر هذا الإحساس في جسدك؟';
         case ConversationMode.psychologicalAnalysis:
-          return 'فمّا نمط أو ردّة فعل تتكرّر معاك وتحبّ نفهموها بهدوء مع بعضنا؟';
+          return 'هل هناك نمط أو ردّ فعل يتكرّر معك وتودّ أن نفهمه بهدوء معاً؟';
         case ConversationMode.guidedReflection:
-          return 'خلّينا ناخذو خطوة للخلف مع بعضنا. شنوّة صار مؤخراً وتحبّ تتأمّل فيه؟';
+          return 'لنتراجع خطوة إلى الوراء معاً. ما الذي حدث مؤخراً وتودّ التأمّل فيه؟';
         case ConversationMode.justTalk:
-          return 'أنا هوني معاك. على شنوّة تحبّ تحكي اليوم؟';
+          return 'أنا هنا معك. عمّ تودّ التحدّث اليوم؟';
         case ConversationMode.grounding:
-          return 'خلّينا ناخذو لحظة هدوء مع بعضنا. تحبّ نجرّبو تمرين تثبيت بسيط؟';
+          return 'لنأخذ لحظة هدوء معاً. هل ترغب في تجربة تمرين تثبيت بسيط؟';
       }
     }
     if (strings.isFrench) {

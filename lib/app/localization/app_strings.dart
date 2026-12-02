@@ -39,32 +39,32 @@ class AppStrings {
       ? 'أدوات التهدئة والدعم'
       : (isFrench ? 'Outils d’apaisement' : 'Calm & grounding tools');
   String get whatWouldHelpPrompt => isArabic
-      ? 'شنوة يعاونك توا؟'
+      ? 'ما الذي يساعدك الآن؟'
       : (isFrench
             ? 'De quoi avez-vous besoin maintenant ?'
             : 'What would help right now?');
   String get whatWouldHelpSubtitle => isArabic
-      ? 'اختر نقطة انطلاق هادية ومباشرة، من غير أي استبيان أو ضغط'
+      ? 'اختر نقطة انطلاق هادئة ومباشرة، من دون أي استبيان أو ضغط'
       : (isFrench
             ? 'Choisissez une aide simple et directe, sans aucun questionnaire ni pression'
             : 'Choose a calm, immediate starting point with zero pressure or lengthy forms');
   String get homeSupportCardTitle => isArabic
-      ? 'تحتاج مساعدة أو تهدئة توا؟'
+      ? 'هل تحتاج مساعدة أو تهدئة الآن؟'
       : (isFrench
             ? 'Besoin d’aide ou d’apaisement ?'
             : 'Need support right now?');
   String get homeSupportCardSub => isArabic
-      ? 'اختر نقطة انطلاق هادية ومباشرة حسب حاجتك'
+      ? 'اختر نقطة انطلاق هادئة ومباشرة حسب حاجتك'
       : (isFrench
             ? 'Choisissez un point de départ doux et direct selon votre besoin'
             : 'Choose a gentle starting point based on what you need.');
   String get needPracticalSupportNow => isArabic
-      ? 'نحتاج دعم عملي توا'
+      ? 'أحتاج دعماً عملياً الآن'
       : (isFrench
             ? 'Besoin d’aide concrète maintenant'
             : 'I need something practical right now');
   String get needSettleTitle => isArabic
-      ? 'نحب نهدّي روحي'
+      ? 'أحتاج إلى تهدئة نفسي'
       : (isFrench ? 'J’ai besoin de m’apaiser' : 'I need to settle myself');
   String get needSettleDesc => isArabic
       ? 'تنفس مهدئ أو تثبيت حسي في المكان'
@@ -72,7 +72,7 @@ class AppStrings {
             ? 'Respiration guidée ou ancrage sensoriel'
             : 'Paced breathing or sensory grounding');
   String get needThoughtsTitle => isArabic
-      ? 'أفكاري مشابكة ونحس روحي واحل'
+      ? 'أفكاري متشابكة وأشعر بالتشتّت'
       : (isFrench
             ? 'Je suis coincé dans mes pensées'
             : 'I’m stuck in my thoughts');
@@ -82,32 +82,32 @@ class AppStrings {
             ? 'Démêler les faits des suppositions'
             : 'Untangle facts from assumptions and interpretations');
   String get needActionTitle => isArabic
-      ? 'مانيش قادر نبدى في حتى شي'
+      ? 'لا أستطيع البدء في أي عمل'
       : (isFrench
             ? 'Je n’arrive pas à démarrer'
             : 'I can’t get myself started');
   String get needActionDesc => isArabic
-      ? 'خطوة ميكرو-بسيطة تدوم دقيقتين فقط'
+      ? 'خطوة صغيرة وبسيطة تدوم دقيقتين فقط'
       : (isFrench
             ? 'Un tout petit pas gérable de deux minutes'
             : 'A manageable two-minute action to overcome inertia');
   String get needRoutineTitle => isArabic
-      ? 'نحب نعاون روحي في الروتين اليومي'
+      ? 'أحتاج مساعدة في روتيني اليومي'
       : (isFrench
             ? 'J’ai besoin d’aide avec ma routine'
             : 'I need help with my routine');
   String get needRoutineDesc => isArabic
-      ? 'إرساء نقطة توازن وحدة في يومك'
+      ? 'إرساء نقطة توازن واحدة في يومك'
       : (isFrench
             ? 'Poser un point d’ancrage simple dans votre journée'
             : 'Establish one gentle anchor point in your day');
   String get needExploreTitle => isArabic
-      ? 'نحب نستكشف حاجة أخرى'
+      ? 'أرغب في استكشاف أمر آخر'
       : (isFrench
             ? 'Je souhaite explorer autre chose'
             : 'I want to explore something else');
   String get needExploreDesc => isArabic
-      ? 'سجّل أعراض البدن والأفكار اللي تعاونك'
+      ? 'سجّل أعراض الجسد والأفكار التي تساعدك'
       : (isFrench
             ? 'Noter vos signes physiques et repères'
             : 'Check body signs and helpful notes');
@@ -134,15 +134,15 @@ class AppStrings {
             ? 'Réorienter doucement votre attention sur votre environnement'
             : 'Gently reconnect with your immediate physical environment');
   String get groundingSee => isArabic
-      ? '5 حاجات تراهم دايرين بيك'
+      ? '5 أشياء تراها من حولك'
       : (isFrench ? '5 choses que vous voyez' : '5 things you see around you');
   String get groundingTouch => isArabic
-      ? '4 حاجات تنجم تمسهم توا'
+      ? '4 أشياء يمكنك لمسها الآن'
       : (isFrench
             ? '4 choses que vous pouvez toucher'
             : '4 things you can physically touch');
   String get groundingHear => isArabic
-      ? '3 أصوات تسمع فيهم في اللحظة'
+      ? '3 أصوات تسمعها في هذه اللحظة'
       : (isFrench ? '3 sons que vous entendez' : '3 sounds you hear right now');
   String get groundingSmell => isArabic
       ? '2 روائح تشم فيهم أو تتفكرهم'
@@ -281,7 +281,7 @@ class AppStrings {
       ? 'ملاحظات الأنماط والتغيرات'
       : (isFrench ? 'Observations des schémas' : 'Pattern Awareness');
   String get baselineNeedsMoreData => isArabic
-      ? 'سجّل 3 أيام باش تكتشف إيقاعك المعتاد'
+      ? 'سجّل 3 أيام لتكتشف إيقاعك المعتاد'
       : (isFrench
             ? '3 jours suffisent pour voir votre rythme'
             : 'Check in for 3 days to see your usual rhythm');
@@ -310,7 +310,7 @@ class AppStrings {
       ? 'ملاحظة اليوم (اختياري)'
       : (isFrench ? 'Note du jour (facultatif)' : "Today's note (optional)");
   String get todaysNoteHint => isArabic
-      ? 'شنوة صار اليوم؟ دوّن باختصار...'
+      ? 'ما الذي حدث اليوم؟ دوّن باختصار...'
       : (isFrench
             ? 'Que s’est-il passé aujourd’hui ?'
             : 'What happened today? Briefly note...');
@@ -372,7 +372,7 @@ class AppStrings {
   String get inAWeek =>
       isArabic ? 'خلال أسبوع' : (isFrench ? 'en une semaine' : 'in a week');
   String get calibratingBaseline => isArabic
-      ? 'نتعرّفوا على إيقاعك'
+      ? 'نتعرّف على إيقاعك'
       : (isFrench
             ? 'Découverte de votre rythme'
             : 'Learning your rhythm');
@@ -394,19 +394,19 @@ class AppStrings {
       ? 'مسجّل اليوم'
       : (isFrench ? 'NOTÉ AUJOURD’HUI' : 'LOGGED TODAY');
   String get aGentleNextStepHeader => isArabic
-      ? 'خطوة هادية جاية'
+      ? 'خطوة هادئة قادمة'
       : (isFrench ? 'UN PETIT PAS SUIVANT' : 'A GENTLE NEXT STEP');
   String get actionBreatheLabel =>
       isArabic ? 'تنفّس' : (isFrench ? 'Respirer' : 'Breathe');
   String get actionTalkAboutItLabel =>
-      isArabic ? 'احكي فيه' : (isFrench ? 'En parler' : 'Talk about it');
+      isArabic ? 'تحدّث عنه' : (isFrench ? 'En parler' : 'Talk about it');
   String get thisWeekTitle =>
-      isArabic ? 'الجمعة هاذي' : (isFrench ? 'Cette semaine' : 'This week');
+      isArabic ? 'هذا الأسبوع' : (isFrench ? 'Cette semaine' : 'This week');
   String observedDaysCount(int count) => isArabic
       ? '$count/7 أيام'
       : (isFrench ? '$count/7 observés' : '$count/7 observed');
   String get thisWeekSupportiveCaption => isArabic
-      ? 'كلّ تسجيل هو نهار وقفت فيه مع روحك.'
+      ? 'كلّ تسجيل هو يوم وقفت فيه مع نفسك.'
       : (isFrench
             ? 'Chaque suivi est un jour où vous avez pris soin de vous.'
             : 'Every check-in is a day you showed up for yourself.');
@@ -415,7 +415,7 @@ class AppStrings {
     if (isArabic) {
       return trimmed.isNotEmpty
           ? 'سجّلت اليوم شعور "$moodLabel" بشدة $intensity/10: $trimmed'
-          : 'سجّلت اليوم شعور "$moodLabel" بشدة $intensity/10 ونحب نفهمو شوية معاك.';
+          : 'سجّلت اليوم شعور "$moodLabel" بشدة $intensity/10 وأودّ فهمه معك بهدوء.';
     }
     if (isFrench) {
       return trimmed.isNotEmpty
@@ -428,7 +428,7 @@ class AppStrings {
   }
 
   String get homeQuestion => isArabic
-      ? 'كيفاش تحسّ روحك في اللحظة هاذي؟'
+      ? 'كيف تشعر في هذه اللحظة؟'
       : (isFrench
             ? 'Comment va votre esprit en ce moment ?'
             : 'How is your mind right now?');
@@ -457,7 +457,7 @@ class AppStrings {
       ? 'مواصلة الجلسة'
       : (isFrench ? 'Reprendre la session' : 'Resume Session');
   String get noCasesOnFile => isArabic
-      ? 'مازال ما فماش جلسات — اختار موضوع والا ابدأ جلسة جديدة الفوق.'
+      ? 'لا توجد جلسات بعد — اختر موضوعاً أو ابدأ جلسة جديدة أعلاه.'
       : (isFrench
             ? 'Aucune session pour le moment — commencez une réflexion ci-dessus.'
             : 'No sessions yet — pick a topic or start a reflection above.');
@@ -498,7 +498,7 @@ class AppStrings {
     if (level <= 8) {
       return isArabic ? 'قوي' : (isFrench ? 'Forte' : 'Strong');
     }
-    return isArabic ? 'قوي برشا' : (isFrench ? 'Intense' : 'Overwhelming');
+    return isArabic ? 'قوي جداً' : (isFrench ? 'Intense' : 'Overwhelming');
   }
 
   String get intensityDecreaseLabel => isArabic
@@ -660,12 +660,12 @@ class AppStrings {
             ? 'Je réagis à un vide informationnel. Je suspends toute alarme tant que les données réelles manquent.'
             : 'I am reacting to a data void. I choose to withhold panic until verifiable facts emerge.');
   String get reframe3Title => isArabic
-      ? 'بدني في أمان توا'
+      ? 'جسدي في أمان الآن'
       : (isFrench
             ? 'Mon corps est en sécurité ici'
             : 'My body is safe right now');
   String get reframe3Body => isArabic
-      ? 'هذا إنذار توتر موش خطر حقيقي. أنا في أمان هوني.'
+      ? 'هذا إنذار توتر وليس خطراً حقيقياً. أنا في أمان هنا.'
       : (isFrench
             ? 'C’est une alarme de stress, pas un vrai danger. Je suis en sécurité.'
             : 'This is a stress alarm, not real danger. I am safe right here.');
@@ -683,7 +683,7 @@ class AppStrings {
             ? 'Entraînement réflexe pour séparer faits et biais'
             : 'Rapid reflex drill to separate empirical facts from cognitive noise');
   String get breathingTitle => isArabic
-      ? 'تنفّس هادي (4-4-4-4)'
+      ? 'تنفّس هادئ (4-4-4-4)'
       : (isFrench
             ? 'Respiration calme (4-4-4-4)'
             : 'Slow breathing (4-4-4-4)');
@@ -767,7 +767,7 @@ class AppStrings {
       ? 'الجلسة مقفلة'
       : (isFrench ? 'Espace verrouillé' : 'Session locked');
   String get biometricVaultLockedDesc => isArabic
-      ? 'تثبّت بالبصمة أو رمز التليفون باش تكمل لخصوصياتك.'
+      ? 'تحقّق بالبصمة أو رمز الجهاز للوصول إلى مساحتك الخاصة.'
       : (isFrench
             ? 'Confirmez avec votre empreinte ou code pour retrouver vos notes.'
             : 'Verify with biometrics or device passcode to keep your notes private.');
@@ -827,7 +827,7 @@ class AppStrings {
             ? 'Normes de Confidentialité Médicale'
             : 'Clinical Privacy Standards');
   String get privacyPrinciplesBody => isArabic
-      ? '• محفوظ في تليفونك بخصوصية.\n• ما يتباعش وما يتشاركش.\n• الحوارات الخاصة تبقى عندك وحدك.'
+      ? '• محفوظ على هاتفك بخصوصية.\n• لا يُباع ولا يُشارك مع أي جهة.\n• تبقى محادثاتك الخاصة لك وحدك.'
       : (isFrench
             ? '• Gardé en privé sur ce téléphone.\n• Jamais vendu ni partagé.\n• Vos échanges privés restent à vous.'
             : '• Saved privately on your phone.\n• Never sold or shared.\n• Private talks never go to doctors.');
@@ -839,7 +839,7 @@ class AppStrings {
 
   // Deconstruction Workflow (Clinical Stages)
   String get stageIncident => isArabic
-      ? 'شنوة اللي صار'
+      ? 'ما الذي حدث'
       : (isFrench
             ? 'Ce qui s’est passé'
             : 'What happened');
@@ -868,33 +868,33 @@ class AppStrings {
             : 'Step $step of 6 · $stageTitle');
 
   String get whatHappenedQuestion => isArabic
-      ? 'شنوة المحفز اللي أثار التوتر؟'
+      ? 'ما المحفّز الذي أثار التوتر؟'
       : (isFrench
             ? 'Quel est le stimulus déclencheur ?'
             : 'What is the activating stimulus?');
   String get incidentHelpText => isArabic
-      ? 'اختار شنوة اللي قلّقك، ولا زيد كلمتين:'
+      ? 'اختر ما أزعجك، أو أضف بضع كلمات:'
       : (isFrench
             ? 'Choisissez ce qui a déclenché cela :'
             : 'Pick what set this off, or add a short note:');
   String get incidentHint => isArabic
-      ? 'أو اكتب باختصار: مثلاً شفت الإيميل وحسيت بضغط مفاجئ...'
+      ? 'أو اكتب باختصار: مثلاً قرأتُ الرسالة وشعرتُ بضغط مفاجئ...'
       : (isFrench
             ? 'Ou notez brièvement le contexte...'
             : 'Or enter optional custom trigger context...');
   String get describeSituationWarning => isArabic
-      ? 'اختار موضوع من الفوق باش تكمّل.'
+      ? 'اختر موضوعاً من الأعلى للمتابعة.'
       : (isFrench
             ? 'Choisissez un sujet pour continuer.'
             : 'Pick a topic above to continue.');
   String get proceedToEvidenceBtn => isArabic
-      ? 'التالي: كيفاش حسّيت'
+      ? 'التالي: كيف شعرت'
       : (isFrench
             ? 'Suivant : Votre ressenti'
             : 'Next: How it felt');
 
   String get mapChainTitle => isArabic
-      ? 'كيفاش حسّيتها في اللحظة هاذيكة؟'
+      ? 'كيف شعرتَ في تلك اللحظة؟'
       : (isFrench
             ? 'Comment l’avez-vous vécu ?'
             : 'How did it feel in the moment?');
@@ -904,7 +904,7 @@ class AppStrings {
             ? 'Localisez la tension corporelle et qualifiez la pensée automatique :'
             : 'Locate where the body feels it and classify the automatic thought:');
   String get triggerLabel => isArabic
-      ? 'السبب اللّي حرّك الموقف'
+      ? 'السبب الذي حرّك الموقف'
       : (isFrench
             ? 'Ce qui l’a déclenché'
             : 'What set it off');
@@ -914,7 +914,7 @@ class AppStrings {
             ? 'Émotion principale'
             : 'Main feeling');
   String get emotionalIntensityTitle => isArabic
-      ? 'قدّاش قوّتو؟'
+      ? 'ما مدى شدّته؟'
       : (isFrench
             ? 'Quelle intensité ?'
             : 'How strong is it?');
@@ -999,7 +999,7 @@ class AppStrings {
             ? 'Séparer les faits réels des scénarios d’inquiétude :'
             : 'Separating hard facts from worry stories:');
   String get fallbackFindingsSummary => isArabic
-      ? '• الواقع: ما فمّاش دليل على نية خايبة.\n• الفخ: مخك سبق الأحداث.\n• نظرة أهدى: خوذ نفس وخلّي الوقت يوضّح.'
+      ? '• الواقع: لا يوجد دليل على نيّة سيئة.\n• الفخ: عقلك استبق الأحداث.\n• نظرة أهدأ: خذ نَفَساً واترك للوقت مجالاً للتوضيح.'
       : (isFrench
             ? '• Fait : Aucun signe d’intention négative.\n• Piège : Anticiper le pire trop vite.\n• Recul : Laissez retomber la pression.'
             : '• Fact: No clear sign anyone meant harm.\n• Trap: Jumping ahead before knowing.\n• Kinder view: Give it breathing room.');
@@ -1080,7 +1080,7 @@ class AppStrings {
       ? 'حذف الجلسة'
       : (isFrench ? 'Supprimer la session' : 'Delete session');
   String get deleteCaseWarning => isArabic
-      ? 'تحب تفسخ الحوار هذا من تليفونك؟'
+      ? 'هل تريد حذف هذا الحوار من هاتفك؟'
       : (isFrench
             ? 'Supprimer cet échange de ce téléphone ?'
             : 'Remove this talk from your phone?');
@@ -1090,7 +1090,7 @@ class AppStrings {
   String get cancelBtn =>
       isArabic ? 'إلغاء' : (isFrench ? 'Annuler' : 'Cancel');
   String get incidentNarrativeHeader => isArabic
-      ? '1. شنوة اللي صار'
+      ? '1. ما الذي حدث'
       : (isFrench
             ? '1. Ce qui s’est passé'
             : '1. What happened');
@@ -1127,7 +1127,7 @@ class AppStrings {
             ? 'Ressenti : $emotion ($intensity/10)'
             : 'Feeling: $emotion ($intensity/10)');
   String get triggerTitle => isArabic
-      ? 'شنوة اللي صار'
+      ? 'ما الذي حدث'
       : (isFrench
             ? 'Déclencheur'
             : 'What happened');
@@ -1181,7 +1181,7 @@ class AppStrings {
             ? 'Numéros d’urgence officiels en Tunisie'
             : 'Official emergency hotlines in Tunisia');
   String get supportModalBody => isArabic
-      ? 'تتعدّى بلحظة صعيبة؟ فمّا شكون يسمعك ويعاونك مجاناً وبسرية.'
+      ? 'هل تمرّ بلحظة صعبة؟ هناك من يستمع إليك ويساعدك مجاناً وبسرية.'
       : (isFrench
             ? 'Un moment difficile ? Des professionnels gratuits sont là pour vous écouter.'
             : 'Going through a hard moment? Free, caring people are ready to listen.');
@@ -1191,7 +1191,7 @@ class AppStrings {
             ? 'Pause de Régulation Immédiate'
             : 'Gentle Neuro-Regulation Pause');
   String get crisisPauseBody => isArabic
-      ? 'مانكش وحدك. فمّا مساعدة مجانية وسرية حاضرة تسمعك توا.'
+      ? 'لستَ وحدك. تتوفر مساعدة مجانية وسرية جاهزة للاستماع إليك الآن.'
       : (isFrench
             ? 'Ne restez pas seul(e). Une écoute gratuite et confidentielle est disponible maintenant.'
             : 'You do not have to carry this alone. Free, private help is ready right now.');
@@ -1233,24 +1233,24 @@ class AppStrings {
             ? 'Chaque pensée laisse une trace.'
             : 'Every thought leaves a trace.');
   String get onboardingWelcomeBody => isArabic
-      ? 'سجّل إحساسك في لمستين واكتشف شنوة اللي يريّحك.'
+      ? 'سجّل إحساسك في لمستين واكتشف ما يريحك.'
       : (isFrench
             ? 'Notez votre humeur en deux gestes et voyez ce qui vous fait du bien.'
             : 'Check in with two taps and see what helps you feel good.');
   String get onboardingPrivacyPromise => isArabic
-      ? 'محفوظ بخصوصية في تليفونك · خطوات مستوحاة من علم النفس لصفاء بالك.'
+      ? 'محفوظ بخصوصية على هاتفك · خطوات مستوحاة من علم النفس لصفاء ذهنك.'
       : (isFrench
             ? 'Privé sur votre téléphone · Outils doux pour votre clarté au quotidien.'
             : 'Private on your phone · Calm psychology tools for daily clarity.');
 
   // Step 2: Focus (1–3 Options)
   String get onboardingFocusTitle => isArabic
-      ? 'شنوّة أكثر حاجة تحب تركّز عليها؟'
+      ? 'ما أكثر شيء تودّ التركيز عليه؟'
       : (isFrench
             ? 'Sur quoi souhaitez-vous porter votre attention ?'
             : 'What would help most right now?');
   String get onboardingFocusSubtitle => isArabic
-      ? 'اختار من 1 لـ 3 (اختياري).'
+      ? 'اختر من 1 إلى 3 (اختياري).'
       : (isFrench
             ? 'Choisissez 1 à 3 axes (facultatif).'
             : 'Pick 1–3 areas (optional).');
@@ -1279,7 +1279,7 @@ class AppStrings {
             ? 'Ou ajouter un objectif personnel (facultatif)'
             : 'Or add your own focus (optional)');
   String get customGoalHint => isArabic
-      ? 'مثال: لاحظت إني نتقلق الصباح...'
+      ? 'مثال: لاحظتُ أنني أشعر بالقلق صباحاً...'
       : (isFrench
             ? 'Ex : mieux repérer mes déclencheurs...'
             : 'e.g. notice morning tension...');
@@ -1313,7 +1313,7 @@ class AppStrings {
 
   // Step 4: First Check-In & Zero-Blank-Screen Handoff
   String get onboardingFirstCheckInSubtitle => isArabic
-      ? 'اختار وجه وقدّاش قوّتو — في 5 ثواني برك.'
+      ? 'اختر وجهاً وحدّد شدّته — في 5 ثوانٍ فقط.'
       : (isFrench
             ? 'Touchez un visage et son intensité — fini en 5 secondes.'
             : 'Tap a face and how strong it feels — done in 5 seconds.');
@@ -1344,7 +1344,7 @@ class AppStrings {
             ? 'Bouclier de Confidentialité'
             : 'Privacy & Confidentiality Shield');
   String get caseIsPrivateCannotExport => isArabic
-      ? 'الحوار هذا خاص وما يتشاركش أبداً إلا كان تفتحو بنفسك.'
+      ? 'هذا الحوار خاص ولن يُشارك أبداً ما لم تختر ذلك بنفسك.'
       : (isFrench
             ? 'Cet échange est privé et n’est jamais partagé sans votre accord.'
             : 'This talk is marked Private and is never shared unless you unlock it.');
@@ -1404,7 +1404,7 @@ class AppStrings {
             ? '$count session(s) confidentielle(s) exclue(s)'
             : '$count private shielded session(s) excluded');
   String get clinicalDisclaimerNotice => isArabic
-      ? 'مستوحى من تمارين CBT — موش تشخيص طبي وموش علاج.'
+      ? 'مستوحى من مبادئ CBT — ليس تشخيصاً طبياً ولا علاجاً.'
       : (isFrench
             ? 'Inspiré des outils TCC — ni diagnostic médical ni thérapie.'
             : 'Inspired by CBT reflection — not a medical diagnosis or therapy.');
@@ -1416,7 +1416,7 @@ class AppStrings {
             ? 'Historique des Partages Cliniques'
             : 'Clinical Sharing History');
   String get clinicalSharingHistoryDesc => isArabic
-      ? 'كل ملخص اخترت تشاركو بنفسك (ما يتبعث شي وحدو أبداً).'
+      ? 'كل ملخص اخترتَ مشاركته بنفسك (لا يُرسل أي شيء تلقائياً).'
       : (isFrench
             ? 'Chaque résumé partagé par vous (aucun envoi automatique).'
             : 'Every summary you chose to share (nothing is ever sent automatically).');
@@ -1509,27 +1509,27 @@ class AppStrings {
             ? 'Décrivez ce que vous ressentez...'
             : 'Describe how you are feeling...');
   String get welcomeDialoguePrompt => isArabic
-      ? 'خوذ راحتك. شنوة اللّي شاغلك توا؟'
+      ? 'خذ وقتك. ما الذي يشغل بالك الآن؟'
       : (isFrench
             ? 'Prenez votre temps. Qu’avez-vous sur le cœur ?'
             : 'Take your time. What is on your mind right now?');
   String get quickPillAssumption => isArabic
-      ? 'نحسها مجرد فرضية موش حقيقة'
+      ? 'أشعر أنها مجرد فرضية وليست حقيقة'
       : (isFrench
             ? 'C’est une supposition, pas un fait'
             : 'It feels like an assumption');
   String get quickPillNoProof => isArabic
-      ? 'ما عندي حتى دليل ملموس'
+      ? 'ليس لديّ أي دليل ملموس'
       : (isFrench
             ? 'Je n’ai pas de preuve concrète'
             : 'I have no concrete proof');
   String get quickPillAlternative => isArabic
-      ? 'كيفاش نجم نغزر للموضوع بطريقة أخرى؟'
+      ? 'كيف يمكنني النظر إلى الموضوع بطريقة أخرى؟'
       : (isFrench
             ? 'Quelle serait une autre explication ?'
             : 'What is an alternative explanation?');
   String get quickPillSomatic => isArabic
-      ? 'حاسس بتوتر وضغط في بدني'
+      ? 'أشعر بتوتر وضغط في جسدي'
       : (isFrench
             ? 'Je ressens une tension physique'
             : 'I feel tension in my body');
@@ -1597,17 +1597,17 @@ class AppStrings {
             ? '+ Repérer'
             : '+ Tag thought');
   String get quickPillWhatFacts => isArabic
-      ? 'شنوة اللي صار بالحق في الواقع؟'
+      ? 'ما الذي حدث فعلاً في الواقع؟'
       : (isFrench
             ? 'Quels sont les faits observables ?'
             : 'What are the raw facts?');
   String get quickPillFriendPerspective => isArabic
-      ? 'شنوة كنت ننصح صديق لو كان في بلاصتي؟'
+      ? 'بماذا كنتُ سأنصح صديقاً لو كان في مكاني؟'
       : (isFrench
             ? 'Que dirais-je à un ami proche ?'
             : 'What would I tell a friend?');
   String get quickPillControl => isArabic
-      ? 'شنوة اللي في نطاق تحكمي توا؟'
+      ? 'ما الذي يقع ضمن نطاق تحكمي الآن؟'
       : (isFrench
             ? 'Que puis-je contrôler maintenant ?'
             : 'What is in my control right now?');
@@ -1619,7 +1619,7 @@ class AppStrings {
       ? 'أثر اليوم'
       : (isFrench ? 'Trace Quotidienne' : 'Daily Mind Trace');
   String get dailyMindTraceQuote => isArabic
-      ? '«كل نهار يخلي أثر فينا. كيفاش تحب ترسم وتوثق أثر يومك الليلة؟»'
+      ? '«كل يوم يترك أثراً فينا. كيف تحب أن توثّق أثر يومك الليلة؟»'
       : (isFrench
             ? '« Chaque jour laisse une trace. À quoi ressemble la vôtre aujourd’hui ? »'
             : '“Every day leaves a trace. What does yours look like today?”');
@@ -1627,7 +1627,7 @@ class AppStrings {
       ? 'أثر الأفكار'
       : (isFrench ? 'L’Empreinte des Pensées' : 'The Thought Trace');
   String get thoughtTraceQuote => isArabic
-      ? 'كل تسجيلة صغيرة تعاونك تفهم أيامك بوضوح أكثر.'
+      ? 'كل تسجيل صغير يساعدك على فهم أيامك بوضوح أكثر.'
       : (isFrench
             ? 'Chaque petit point vous aide à mieux comprendre vos journées.'
             : 'Every small check-in helps you see your days more clearly.');
@@ -1659,12 +1659,12 @@ class AppStrings {
       ? 'ملفي النفسي'
       : (isFrench ? 'Mon Profil Psychologique' : 'My Psychological Profile');
   String get profileIntroQuote => isArabic
-      ? 'شارك كان اللّي تحبو يعاونك في التطبيق.'
+      ? 'شارك فقط ما تحبّ أن يساعدك في التطبيق.'
       : (isFrench
             ? 'Partagez uniquement ce qui nous aide à vous accompagner.'
             : 'Share only what helps Mindora support you.');
   String get profileSecondaryQuote => isArabic
-      ? 'كل شي اختياري ويبقى في تليفونك.'
+      ? 'كل شيء اختياري ويبقى على هاتفك.'
       : (isFrench
             ? 'Tout est facultatif et reste sur votre téléphone.'
             : 'Everything is optional and stays on your phone.');
@@ -1786,7 +1786,7 @@ class AppStrings {
             ? 'Partager avec le compagnon IA'
             : 'Share profile with AI companion');
   String get shareWithAiDesc => isArabic
-      ? 'يخلّي الحوار يمشي مع أهدافك ويبقى كل شي في تليفونك.'
+      ? 'يجعل الحوار متناغماً مع أهدافك مع بقاء كل شيء على هاتفك.'
       : (isFrench
             ? 'Adapte l’écoute à vos objectifs tout en restant local.'
             : 'Lets Talk tailor replies to your goals while staying on your phone.');
@@ -1863,7 +1863,7 @@ class AppStrings {
       ? 'التأملات المدونة'
       : (isFrench ? 'Réflexions consignées' : 'Reflections Logged');
   String get nonJudgmentalNotice => isArabic
-      ? 'امشي على راحتك. تنجّم تعدّي ولا ترجع لأي خطوة وقت ما تحب.'
+      ? 'تقدّم على مهلك. يمكنك تخطّي أي خطوة أو الرجوع إليها متى شئت.'
       : (isFrench
             ? 'Avancez à votre rythme. Passez ou revenez quand vous voulez.'
             : 'Go at your own pace. Skip or revisit any step anytime.');
@@ -1877,7 +1877,7 @@ class AppStrings {
       ? 'الدخول إلى حسابك'
       : (isFrench ? 'Accès à votre compte' : 'Access Your Account');
   String get authSubtitle => isArabic
-      ? 'سجّل حالتك اليومية، نومك وملخصات طبيبك بكل سرية على تليفونك.'
+      ? 'سجّل حالتك اليومية ونومك وملخصات طبيبك بكل سرية على هاتفك.'
       : (isFrench
             ? 'Gardez votre humeur, votre sommeil et vos résumés médicaux en sécurité sur ce téléphone.'
             : 'Keep your daily mood, sleep & doctor summaries safe on this phone.');
@@ -1904,7 +1904,7 @@ class AppStrings {
       ? 'مثال: أمال'
       : (isFrench ? 'ex : Yassine' : 'e.g. Yassine');
   String get localProfileOnlyNote => isArabic
-      ? 'اختياري: يتخزّن على هذا التليفون فقط. صدّر نسخة احتياطية قبل تبديل الهاتف.'
+      ? 'اختياري: يُحفظ على هذا الهاتف فقط. صدّر نسخة احتياطية قبل تغيير الجهاز.'
       : (isFrench
             ? 'Optionnel : enregistré sur ce téléphone uniquement. Exportez une sauvegarde avant de changer d’appareil.'
             : 'Optional: saved on this phone only. Export a backup before switching devices.');
@@ -1992,7 +1992,7 @@ class AppStrings {
       ? 'معلومات أولية'
       : (isFrench ? 'Informations de base' : 'Basic Information');
   String get onboardingBasicInfoSubtitle => isArabic
-      ? 'يعاونّا نختاروا أسلوب مريح لعمرك. تنجّم تعدّي أي سؤال.'
+      ? 'يساعدنا على اختيار أسلوب ملائم لعمرك. يمكنك تخطّي أي سؤال.'
       : (isFrench
             ? 'Aide à adapter le ton à votre âge. Tout se passe si besoin.'
             : 'Helps us keep language comfortable for your age. Skip anything.');
@@ -2004,12 +2004,12 @@ class AppStrings {
             ? 'Contexte physiologique / Sexe (facultatif)'
             : 'Physiological Context / Sex (Optional)');
   String get biologicalSexHelperNote => isArabic
-      ? 'اختياري — يعاون برك في نصائح النوم والطاقة.'
+      ? 'اختياري — يساعد فقط في نصائح النوم والطاقة.'
       : (isFrench
             ? 'Facultatif — utilisé uniquement pour le sommeil et l’énergie.'
             : 'Optional — used only for energy and sleep tips.');
   String get minorSupportNotice => isArabic
-      ? 'التطبيق للتأمل موش للعلاج الطبي. كان حسّيت بضيق كبير كلّم شخص راشد تثق فيه ولا 190.'
+      ? 'التطبيق للتأمل وليس للعلاج الطبي. إذا شعرت بضيق شديد فتواصل مع شخص بالغ تثق به أو اتصل بـ 190.'
       : (isFrench
             ? 'Mindora n’est pas un soin médical. En cas de détresse, parlez à un adulte de confiance ou au 190.'
             : 'Mindora is for reflection, not medical care. If you feel unsafe, talk to a trusted adult or call 190.');
@@ -2103,7 +2103,7 @@ class AppStrings {
             ? 'Symptômes & Défis actuels'
             : 'Current Symptoms & Difficulties');
   String get symptomsSelectionSubtitle => isArabic
-      ? 'اختار الأعراض أو المشاعر اللّي تحب تتابعها.'
+      ? 'اختر الأعراض أو المشاعر التي تودّ متابعتها.'
       : (isFrench
             ? 'Choisissez les signes que vous souhaitez suivre.'
             : 'Pick any body or mood signs you want to keep an eye on.');
@@ -2524,7 +2524,7 @@ class AppStrings {
       ? 'المحادثات السابقة'
       : (isFrench ? 'Échanges récents' : 'Recent talks');
   String get noRecentConversations => isArabic
-      ? 'ما فمّاش محادثات محفوظة بعد — تنجم تبدأ وقت ما تحب.'
+      ? 'لا توجد محادثات محفوظة بعد — يمكنك البدء متى شئت.'
       : (isFrench
             ? 'Aucun échange enregistré pour le moment.'
             : 'No saved talks yet — begin whenever you feel ready.');
@@ -2648,7 +2648,7 @@ class AppStrings {
       ? 'توزيع المشاعر المعاشة'
       : (isFrench ? 'Spectre émotionnel' : 'Reported emotional spectrum');
   String get emotionalVarietyTitle => isArabic
-      ? 'المشاعر اللّي سمّيتها'
+      ? 'المشاعر التي سمّيتها'
       : (isFrench
             ? 'Émotions nommées'
             : 'Feelings you named');
@@ -2685,7 +2685,7 @@ class AppStrings {
             : '* Data observations from your self-reported logs only. Does not imply medical or psychological causality.');
 
   String get calendarNoBreaksNote => isArabic
-      ? 'كل نقطة ملونة هي نهار سجّلت فيه — بلاش عدّاد يضغط عليك.'
+      ? 'كل نقطة ملوّنة تمثّل يوماً سجّلت فيه — دون عدّاد يضغط عليك.'
       : (isFrench
             ? 'Chaque point coloré compte — aucune série à perdre.'
             : 'Every colored dot is a day you checked in — no streaks to lose.');
@@ -2757,7 +2757,7 @@ class AppStrings {
       ? 'المساعد الذهني'
       : (isFrench ? 'Assistant Mental' : 'Mind Assistant');
   String get mindAssistantSub => isArabic
-      ? 'احكي على اللي في بالك أو اسأل بهدوء وبدون ضغط.'
+      ? 'تحدّث عمّا في بالك أو اسأل بهدوء ودون ضغط.'
       : (isFrench
             ? 'Parlez de ce que vous avez en tête ou explorez une question.'
             : 'Talk through what is on your mind, or ask anything.');
@@ -2765,17 +2765,17 @@ class AppStrings {
       ? 'استراحة تنفّس سريعة'
       : (isFrench ? 'Pause d’ancrage' : 'Quick Grounding');
   String get nextStepSettlePrompt => isArabic
-      ? 'تحبّ تاخذ 60 ثانية تنفّس باش تهدى شوية؟'
+      ? 'هل تودّ أخذ 60 ثانية للتنفّس كي تهدأ قليلاً؟'
       : (isFrench
             ? 'Voulez-vous prendre 60 secondes pour vous apaiser ?'
             : 'Would 60 seconds of breathing help settle things?');
   String get nextStepThoughtPrompt => isArabic
-      ? 'تحبّ نفرقو بين الحقيقة والافتراض في اللي صار؟'
+      ? 'هل نُفرّق بين الحقيقة والافتراض فيما حدث؟'
       : (isFrench
             ? 'Séparer les faits des hypothèses ?'
             : 'Separate facts from what your mind assumed?');
   String get nextStepAnchorPrompt => isArabic
-      ? 'لحظة هادئة — تحبّ تحفظ مرساة لليوم؟'
+      ? 'لحظة هادئة — هل تودّ حفظ مرساة لليوم؟'
       : (isFrench
             ? 'Un moment calme — enregistrer un repère ?'
             : 'A calm moment — want to save one anchor for today?');
@@ -2796,7 +2796,7 @@ class AppStrings {
   String get fullTraceTab =>
       isArabic ? 'رصد معمّق' : (isFrench ? 'Trace complète' : 'Full Trace');
   String get howFeelingRightNow => isArabic
-      ? 'كيفاش حاسس روحك توّا؟'
+      ? 'كيف تشعر الآن؟'
       : (isFrench
             ? 'Comment vous sentez-vous en ce moment ?'
             : 'How are you feeling right now?');
@@ -2806,7 +2806,7 @@ class AppStrings {
   String get intenseAnchorLabel =>
       isArabic ? 'شديد' : (isFrench ? 'Intense' : 'Intense');
   String get addNoteOptionalHint => isArabic
-      ? 'زيد ملاحظة صغيرة (اختياري)...'
+      ? 'أضف ملاحظة صغيرة (اختياري)...'
       : (isFrench
             ? 'Ajouter une note (optionnel)...'
             : 'Add a note (optional)...');
@@ -2821,12 +2821,12 @@ class AppStrings {
             ? 'Déclencheurs, sommeil et énergie'
             : 'Triggers, sleep, and energy');
   String get whatHelpedTodayLabel => isArabic
-      ? 'شنوّة اللي ساعدك اليوم؟ (اختياري)'
+      ? 'ما الذي ساعدك اليوم؟ (اختياري)'
       : (isFrench
             ? 'Qu’est-ce qui vous a aidé ? (optionnel)'
             : 'What helped today? (optional)');
   String get whatsInfluencingMood => isArabic
-      ? 'شنوّة اللي مأثّر على مزاجك؟'
+      ? 'ما الذي يؤثّر على مزاجك؟'
       : (isFrench
             ? 'Qu’est-ce qui influence votre humeur ?'
             : "What's influencing your mood?");
@@ -2840,7 +2840,7 @@ class AppStrings {
       ? 'تحديث تسجيل اليوم'
       : (isFrench ? 'Mettre à jour aujourd’hui' : "Update Today's Entry");
   String get preferStepByStepLabel => isArabic
-      ? 'تحبّ تسجيل مفصّل خطوة بخطوة؟'
+      ? 'هل تودّ تسجيلاً مفصّلاً خطوة بخطوة؟'
       : (isFrench
             ? 'Préférez-vous un bilan étape par étape ?'
             : 'Prefer step-by-step check-in?');
@@ -2860,7 +2860,7 @@ class AppStrings {
       isArabic ? 'عرض الكل' : (isFrench ? 'Tout voir' : 'Show all');
   String filteredByDateLabel(String dateKey) => formatHumanDateKey(dateKey);
   String get noEntriesForDayNote => isArabic
-      ? 'ما فماش تسجيل في النهار هذا.'
+      ? 'لا يوجد تسجيل في هذا اليوم.'
       : (isFrench
             ? 'Aucun bilan enregistré ce jour-là.'
             : 'No check-in logged on this day.');
@@ -2877,16 +2877,16 @@ class AppStrings {
   String get cancelActionLabel =>
       isArabic ? 'إلغاء' : (isFrench ? 'Annuler' : 'Cancel');
   String get calmScaleAnchor =>
-      isArabic ? 'هادي 1' : (isFrench ? 'Calme 1' : 'Calm 1');
+      isArabic ? 'هادئ 1' : (isFrench ? 'Calme 1' : 'Calm 1');
   String get overwhelmedScaleAnchor =>
       isArabic ? 'مضغوط 10' : (isFrench ? 'Débordé 10' : 'Overwhelmed 10');
   String get whatsOnYourMindHint => isArabic
-      ? 'شنوّة اللي في بالك توّا؟ (اختياري)'
+      ? 'ما الذي يدور في بالك الآن؟ (اختياري)'
       : (isFrench
             ? 'Qu’avez-vous en tête ? (optionnel)'
             : 'What is on your mind? (optional)');
   String get pickHowYouFeelFirst => isArabic
-      ? 'اختار شعورك قبل الحفظ.'
+      ? 'اختر شعورك قبل الحفظ.'
       : (isFrench
             ? 'Choisissez d’abord votre ressenti.'
             : 'Pick how you feel first.');
@@ -2976,14 +2976,14 @@ class AppStrings {
       'Décembre',
     ];
     const ar = [
-      'جانفي',
-      'فيفري',
+      'يناير',
+      'فبراير',
       'مارس',
-      'أفريل',
-      'ماي',
-      'جوان',
-      'جويلية',
-      'أوت',
+      'أبريل',
+      'مايو',
+      'يونيو',
+      'يوليو',
+      'أغسطس',
       'سبتمبر',
       'أكتوبر',
       'نوفمبر',
@@ -3025,14 +3025,14 @@ class AppStrings {
       'DÉC',
     ];
     const ar = [
-      'جانفي',
-      'فيفري',
+      'يناير',
+      'فبراير',
       'مارس',
-      'أفريل',
-      'ماي',
-      'جوان',
-      'جويلية',
-      'أوت',
+      'أبريل',
+      'مايو',
+      'يونيو',
+      'يوليو',
+      'أغسطس',
       'سبتمبر',
       'أكتوبر',
       'نوفمبر',
@@ -3123,7 +3123,7 @@ class AppStrings {
       ? 'زوايا نظر محفوظة'
       : (isFrench ? 'Repères conservés' : 'Saved Reframes');
   String get savedReframesEmpty => isArabic
-      ? 'احفظ أي إعادة صياغة مريحة أثناء الحوار باش ترجعلها وقت الحاجة.'
+      ? 'احفظ أي إعادة صياغة مريحة أثناء الحوار للرجوع إليها عند الحاجة.'
       : (isFrench
             ? 'Enregistrez une reformulation utile pendant un échange pour la retrouver ici.'
             : 'Save a grounded takeaway from any dialogue to revisit during tough moments.');
@@ -3148,7 +3148,7 @@ class AppStrings {
       ? 'روابط السياق والمزاج'
       : (isFrench ? 'Liens contexte & humeur' : 'Context & Mood Links');
   String get triggerMoodCorrelationsSub => isArabic
-      ? 'مقارنة محلية بسيطة بين العوامل اللي سجلتها ومتوسط راحتك بدون أحكام.'
+      ? 'مقارنة محلية بسيطة بين العوامل التي سجّلتها ومتوسط راحتك دون أحكام.'
       : (isFrench
             ? 'Observations locales basées uniquement sur vos étiquettes enregistrées.'
             : 'Local comparisons from your own tagged logs, framed without judgment.');
@@ -3234,20 +3234,20 @@ class AppStrings {
       ? 'تغيير الأسلوب'
       : (isFrench ? 'Changer de mode' : 'Switch mode');
   String get chooseModeSheetTitle => isArabic
-      ? 'اختار أسلوب الحديث'
+      ? 'اختر أسلوب الحديث'
       : (isFrench
             ? 'Choisir un style d’échange'
             : 'Choose a conversation style');
   String get chooseModeSheetSub => isArabic
-      ? 'تنجم تبدّل الأسلوب في أي وقت وحوارك يقعد محفوظ.'
+      ? 'يمكنك تغيير الأسلوب في أي وقت مع بقاء حوارك محفوظاً.'
       : (isFrench
             ? 'Changez de style à tout moment sans perdre votre fil.'
             : 'Switch anytime — your current conversation stays intact.');
   String get welcomeQuestionHeadline => isArabic
-      ? 'شنوة اللي شاغل بالك توّا؟'
+      ? 'ما الذي يشغل بالك الآن؟'
       : (isFrench ? 'Qu’avez-vous en tête ?' : "What's on your mind?");
   String get welcomePickOrTypeSub => isArabic
-      ? 'اختار نقطة بداية من الأسفل أو اكتب سطر كي تحس روحك حاضر.'
+      ? 'اختر نقطة بداية من الأسفل أو اكتب سطراً عندما تشعر بالاستعداد.'
       : (isFrench
             ? 'Choisissez un point de départ ou écrivez une ligne quand vous voulez.'
             : 'Pick a starting point below or type a line whenever you feel ready.');
@@ -3277,15 +3277,15 @@ class AppStrings {
   String get labelStoryHuman =>
       isArabic ? 'تأويل' : (isFrench ? 'Récit' : 'Story');
   String get suggestedReplyFactsVsGuesses => isArabic
-      ? 'نفرّق بين الحقيقة والتخمين'
+      ? 'أفرّق بين الحقيقة والتخمين'
       : (isFrench
             ? 'Distinguer faits et hypothèses'
             : 'Separate facts vs guesses');
   String get suggestedReplyGroundingFirst => isArabic
-      ? 'نحتاج تثبيت وتنفّس قبل'
+      ? 'أحتاج إلى تثبيت وتنفّس أولاً'
       : (isFrench ? 'Besoin d’ancrage d’abord' : 'I need grounding first');
   String get suggestedReplySaveTakeaway => isArabic
-      ? 'نحفظ الخلاصة المهمة'
+      ? 'أحفظ الخلاصة المهمة'
       : (isFrench ? 'Sauvegarder l’essentiel' : 'Save key takeaway');
 
   List<String> localizedStartersForMode(String modeName) {
@@ -3293,9 +3293,9 @@ class AppStrings {
       case 'understandEmotion':
         return isArabic
             ? const [
-                'حاسس بثقل وضغط في صدري اليوم.',
-                'نحب نفهم علاش حاسس بالطريقة هذي.',
-                'مزاجي تبدّل فجأة وحاسس بعدم ارتياح.',
+                'أشعر بثقل وضغط في صدري اليوم.',
+                'أريد أن أفهم لماذا أشعر بهذه الطريقة.',
+                'تغيّر مزاجي فجأة وأشعر بعدم ارتياح.',
               ]
             : (isFrench
                   ? const [
@@ -3311,9 +3311,9 @@ class AppStrings {
       case 'psychologicalAnalysis':
         return isArabic
             ? const [
-                'نجمو نفهمو نمط متكرر في ردود فعلي؟',
-                'لاحظت ديما نهرب مالضغط كي نتحاصر.',
-                'عاوني نشوف العلاقة بين أفكاري ومزاجي.',
+                'هل يمكننا استكشاف نمط متكرر في ردود فعلي؟',
+                'لاحظتُ أنني أتجنّب الضغط عندما أُحاصر.',
+                'ساعدني على رؤية العلاقة بين أفكاري ومزاجي.',
               ]
             : (isFrench
                   ? const [
@@ -3329,9 +3329,9 @@ class AppStrings {
       case 'guidedReflection':
         return isArabic
             ? const [
-                'عاوني نرتّب الأفكار اللي في بالي خطوة بخطوة.',
-                'صار نقاش صعيب اليوم ونحب نفهمو.',
-                'نحب نراجع كيفاش تفاعلت مع موقف مقلق.',
+                'ساعدني على ترتيب الأفكار التي في بالي خطوة بخطوة.',
+                'حدث نقاش صعب اليوم وأودّ فهمه.',
+                'أودّ مراجعة كيفية تفاعلي مع موقف مقلق.',
               ]
             : (isFrench
                   ? const [
@@ -3347,9 +3347,9 @@ class AppStrings {
       case 'justTalk':
         return isArabic
             ? const [
-                'نحتاج نحكي بهدوء من غير ما نحكم على روحي.',
-                'اليوم كان طويل وتعبني برشا.',
-                'في بالي برشا حاجات وما نعرفش منين نبدا.',
+                'أحتاج إلى التحدّث بهدوء دون الحكم على نفسي.',
+                'كان اليوم طويلاً وأرهقني جداً.',
+                'في بالي أمور كثيرة ولا أعرف من أين أبدأ.',
               ]
             : (isFrench
                   ? const [
@@ -3365,9 +3365,9 @@ class AppStrings {
       case 'grounding':
         return isArabic
             ? const [
-                'عاوني نعمل تثبيت حسي 5-4-3-2-1.',
-                'حاسس بإرهاق ونحتاج نهبط التوتر شوية.',
-                'عاوني ننظم تنفّسي توا.',
+                'ساعدني على تطبيق التثبيت الحسي 5-4-3-2-1.',
+                'أشعر بالإرهاق وأحتاج إلى تهدئة التوتر قليلاً.',
+                'ساعدني على تنظيم تنفّسي الآن.',
               ]
             : (isFrench
                   ? const [
@@ -3384,9 +3384,9 @@ class AppStrings {
       default:
         return isArabic
             ? const [
-                'فمّا فكرة مش راضية تخرج من بالي.',
-                'حاسس روحي غلطت غلطة كبيرة اليوم.',
-                'عاوني نفرّق بين الحقيقة والافتراض لهنا.',
+                'هناك فكرة لا تفارق ذهني.',
+                'أشعر أنني ارتكبتُ خطأً كبيراً اليوم.',
+                'ساعدني على التمييز بين الحقيقة والافتراض هنا.',
               ]
             : (isFrench
                   ? const [
@@ -3407,7 +3407,7 @@ class AppStrings {
       ? 'تهدئة سريعة'
       : (isFrench ? 'Apaisement rapide' : 'Quick Calm');
   String get quickCalmSub => isArabic
-      ? 'تنفّس مربّع 4-4-4-4 · تنجم توقّف وقت ما تحب'
+      ? 'تنفّس مربّع 4-4-4-4 · يمكنك التوقّف متى شئت'
       : (isFrench
             ? 'Respiration 4-4-4-4 · Arrêtez quand vous voulez'
             : '4-4-4-4 Box Breathing · Stop anytime');
@@ -3417,12 +3417,12 @@ class AppStrings {
             ? 'Pratiquer : Fait, Supposition ou Récit'
             : 'Practice: Fact, Guess, or Story');
   String get practiceLabelingSub => isArabic
-      ? 'اقرأ الجملة واختار التصنيف الأقرب — من غير أي ضغط.'
+      ? 'اقرأ الجملة واختر التصنيف الأقرب — دون أي ضغط.'
       : (isFrench
             ? 'Lisez chaque phrase et distinguez l’observable de l’interprétation.'
             : 'Tap the tag that matches each sentence — no score, just practice.');
   String get drillCorrectBanner => isArabic
-      ? 'تمام — التمييز واضح وموزون.'
+      ? 'أحسنت — التمييز واضح ومتوازن.'
       : (isFrench
             ? 'Exact — belle distinction entre fait et interprétation.'
             : 'Spot on — balanced separation of observation and story.');
@@ -3439,7 +3439,7 @@ class AppStrings {
             ? 'Courbe d’humeur en calibration'
             : 'Mood rhythm calibrating');
   String get calibratingChartSub => isArabic
-      ? 'سجّل يومين مختلفين على الأقل باش يظهر المنحنى الشخصي متاعك.'
+      ? 'سجّل يومين مختلفين على الأقل ليظهر المنحنى الشخصي الخاص بك.'
       : (isFrench
             ? 'Enregistrez au moins 2 jours différents pour tracer votre courbe.'
             : 'Log at least 2 different days to render your mood curve.');
@@ -3544,7 +3544,7 @@ class AppStrings {
             ? 'Commencer la réinitialisation complète ?'
             : 'Start full local data reset?');
   String get resetConfirmStep1Body => isArabic
-      ? 'باش تتأكّد في الخطوة الجاية قبل مسح أي يومية، أو جلسة، أو ملف من جهازك.'
+      ? 'سيُطلب منك التأكيد مرة ثانية قبل مسح أي يوميات أو جلسات أو ملف من جهازك.'
       : (isFrench
             ? 'Une deuxième confirmation sera demandée avant d’effacer vos bilans, sessions et profil.'
             : 'You will confirm once more before erasing check-ins, sessions, and your local profile.');
@@ -3554,7 +3554,7 @@ class AppStrings {
       ? 'تأكيد المسح النهائي؟'
       : (isFrench ? 'Confirmation finale ?' : 'Final confirmation?');
   String get resetConfirmStep2Body => isArabic
-      ? 'كل التدوينات، المحادثات، الذكريات والملف الشخصي على هذا الجهاز باش يتمسحو نهائياً. ما فماش رجوع.'
+      ? 'ستُحذف جميع التدوينات والمحادثات والذكريات والملف الشخصي على هذا الجهاز نهائياً دون إمكانية للاسترجاع.'
       : (isFrench
             ? 'Toutes vos traces, échanges et données de profil seront supprimés de façon irréversible.'
             : 'All check-ins, talks, memories, and profile records on this device will be permanently removed.');
@@ -3577,7 +3577,7 @@ class AppStrings {
       ? 'وضع التجربة (\$0.00)'
       : (isFrench ? 'MODE TEST (\$0.00)' : 'TEST MODE (\$0.00)');
   String get aiEngineSheetSubtitle => isArabic
-      ? 'الوضع العادي: تجريبي مجاني على تليفونك. الربط المباشر اختياري.'
+      ? 'الوضع الافتراضي: وضع تجريبي مجاني على هاتفك. الربط المباشر اختياري.'
       : (isFrench
             ? 'Par défaut : mode test local gratuit. L’IA en direct est facultative.'
             : 'Default: free offline test mode on your phone. Live AI is optional.');
@@ -3797,7 +3797,7 @@ class AppStrings {
       isArabic ? 'الصباح' : (isFrench ? 'Matin' : 'Morning');
 
   String get afternoonBucketLabel =>
-      isArabic ? 'العشية' : (isFrench ? 'Après-midi' : 'Afternoon');
+      isArabic ? 'بعد الظهر' : (isFrench ? 'Après-midi' : 'Afternoon');
 
   String get eveningBucketLabel =>
       isArabic ? 'المساء' : (isFrench ? 'Soirée' : 'Evening');
@@ -3845,7 +3845,7 @@ class AppStrings {
       isArabic ? 'فضاء المريض' : (isFrench ? 'Vue Patient' : 'Patient View');
 
   String get careHandoffSubtitle => isArabic
-      ? 'اختر المدة الزمنية ونوع المعطيات اللي تحب تشاركها بأمان مع طبيبك.'
+      ? 'اختر المدة الزمنية ونوع المعطيات التي تودّ مشاركتها بأمان مع طبيبك.'
       : (isFrench
             ? 'Choisissez la fenêtre et les données partagées en toute confidentialité.'
             : 'Choose your timeframe and exactly what enters the clinical handoff.');
@@ -3861,7 +3861,7 @@ class AppStrings {
   }
 
   String get whatToShareLabel => isArabic
-      ? 'شنوّة تحب تشارك'
+      ? 'ما تودّ مشاركته'
       : (isFrench ? 'PORTÉE DU CONSENTEMENT' : 'CONSENT SCOPE');
 
   String get scopeMoodMetricsLabel => isArabic
@@ -3909,8 +3909,8 @@ class AppStrings {
   String privateCasesExcludedBanner(int count) {
     if (isArabic) {
       return count > 0
-          ? '$count حوار(ات) خاصة مستبعدة — الحوارات الخاصة ما تتشاركش أبداً.'
-          : 'الحوارات الخاصة مستبعدة تلقائياً وما تغادرش تليفونك.';
+          ? '$count حوار(ات) خاصة مستبعدة — الحوارات الخاصة لا تُشارك أبداً.'
+          : 'الحوارات الخاصة مستبعدة تلقائياً ولا تغادر هاتفك.';
     }
     if (isFrench) {
       return count > 0
@@ -3929,17 +3929,17 @@ class AppStrings {
             : 'PRE-VISIT AGENDA (OPTIONAL)');
 
   String get preVisitTopicsLabel => isArabic
-      ? 'مواضيع تحب تحكي فيها'
+      ? 'مواضيع تودّ الحديث عنها'
       : (isFrench ? 'Sujets à aborder' : 'Topics for your visit');
 
   String get preVisitQuestionHint => isArabic
-      ? 'سؤال تحب تسألو لطبيبك... (اختياري)'
+      ? 'سؤال تودّ طرحه على طبيبك... (اختياري)'
       : (isFrench
             ? 'Une question pour votre psychiatre... (optionnel)'
             : 'One question for your psychiatrist... (optional)');
 
   String get preVisitHelpedHint => isArabic
-      ? 'شنوّة عاونك ها الفترة؟ (اختياري)'
+      ? 'ما الذي ساعدك مؤخراً؟ (اختياري)'
       : (isFrench
             ? 'Ce qui vous a aidé récemment... (optionnel)'
             : 'What has helped recently... (optional)');
@@ -3953,7 +3953,7 @@ class AppStrings {
       : (isFrench ? 'Baisses en soirée' : 'Evening dips');
 
   String get preVisitTopicWorkStrain => isArabic
-      ? 'ضغط الخدمة أو القراية'
+      ? 'ضغط العمل أو الدراسة'
       : (isFrench ? 'Charge pro / études' : 'Work or study strain');
 
   String get preVisitTopicTreatmentQuestions => isArabic
@@ -3965,7 +3965,7 @@ class AppStrings {
       : (isFrench ? 'Ruminations récurrentes' : 'Recurring thought loops');
 
   String get preVisitTopicCopingReview => isArabic
-      ? 'شنوّة نفعني مؤخراً'
+      ? 'ما الذي نفعني مؤخراً'
       : (isFrench ? 'Stratégies utiles' : 'Review what helped');
 
   String get handoffPassphraseLabel => isArabic
@@ -4074,7 +4074,7 @@ class AppStrings {
             : 'Near usual');
 
   String get noPatientsEmptyTitle => isArabic
-      ? 'ما فمّاش ملفات مرضى بعد'
+      ? 'لا توجد ملفات مرضى بعد'
       : (isFrench
             ? 'Aucun résumé patient'
             : 'No patient summaries yet');
@@ -4155,7 +4155,7 @@ class AppStrings {
             : 'Removes all imported patient packets and associated local notes.');
 
   String get clinicalBoundaryNote => isArabic
-      ? 'أداة مساعدة للمعاينة وموش تشخيص آلي. تعرض كان المعطيات الموافَق عليها.'
+      ? 'أداة مساعدة للمعاينة وليست تشخيصاً آلياً. تعرض المعطيات الموافَق عليها فقط.'
       : (isFrench
             ? 'Aide à la revue clinique sans diagnostic auto. Données partagées uniquement.'
             : 'Supports clinical review — not automated diagnosis. Shows patient-shared data only.');
@@ -4303,7 +4303,7 @@ class AppStrings {
       : (isFrench ? 'Enregistrer la note' : 'Save Note');
 
   String get noClinicianNotesYet => isArabic
-      ? 'ما فماش ملاحظات مسجّلة لهذا الملف حتى الآن.'
+      ? 'لا توجد ملاحظات مسجّلة لهذا الملف حتى الآن.'
       : (isFrench
             ? 'Aucune note clinique enregistrée pour ce patient.'
             : 'No clinician session notes recorded for this patient yet.');
@@ -4327,7 +4327,7 @@ class AppStrings {
       isArabic ? 'التوتر' : (isFrench ? 'Tension' : 'Anxiety');
 
   String get patientNotFoundTitle => isArabic
-      ? 'ملف المريض موش موجود'
+      ? 'ملف المريض غير موجود'
       : (isFrench
             ? 'Résumé patient introuvable'
             : 'Patient summary not found');
@@ -4388,7 +4388,7 @@ class AppStrings {
             : 'OBSERVATION CUE (OPTIONAL)');
 
   String get observationCueHint => isArabic
-      ? 'مثلاً: لاحظ وقتاش ينقص التوتر بعد المغرب...'
+      ? 'مثلاً: لاحظ متى يهدأ التوتر مساءً...'
       : (isFrench
             ? 'ex. Observer si l’apaisement du soir suit la coupure d’écran...'
             : 'e.g., Notice what helps settle evening tension before sleep...');
@@ -4436,7 +4436,7 @@ class AppStrings {
             : 'Try a short breathing pause during spikes');
 
   String get focusPresetEnergyPattern => isArabic
-      ? 'ملاحظة الطاقة بين الصباح والعشية'
+      ? 'ملاحظة الطاقة بين الصباح والمساء'
       : (isFrench
             ? 'Comparer l’énergie matin vs soir'
             : 'Track morning vs evening energy');
@@ -4448,7 +4448,7 @@ class AppStrings {
             : 'Sort a recurring loop using Fact vs Assumption');
 
   String get focusPresetWhatHelped => isArabic
-      ? 'تدوين حاجة صغيرة عاونتك كل نهار'
+      ? 'تدوين أمر صغير ساعدك كل يوم'
       : (isFrench
             ? 'Noter ce qui a apaisé la journée'
             : 'Capture one thing that helped steady the day');
@@ -4466,7 +4466,7 @@ class AppStrings {
             : 'Decrypt an MF-CAREPLAN-V1 focus card from your visit');
 
   String get importCareFocusSubtitle => isArabic
-      ? 'ألصق الرمز وكلمة السر باش تظهر أولويات الجلسة في الصفحة الرئيسية.'
+      ? 'ألصق الرمز وكلمة السر لتظهر أولويات الجلسة في الصفحة الرئيسية.'
       : (isFrench
             ? 'Collez le code reçu et la phrase secrète pour afficher vos repères sur l’accueil.'
             : 'Paste the care plan code and shared passphrase to pin your agreed focus points on Home.');
@@ -4540,7 +4540,7 @@ class AppStrings {
   // ---------------------------------------------------------------------------
 
   String get observedStabilizersTitle => isArabic
-      ? 'شنوة يعاونك ترتاح'
+      ? 'ما الذي يساعدك على الراحة'
       : (isFrench
             ? 'Ce qui vous fait du bien'
             : 'What helps you feel better');
@@ -4566,7 +4566,7 @@ class AppStrings {
 
   String stabilizerAvgMoodStat(double avg) {
     if (avg <= 4.5) {
-      if (isArabic) return 'غالباً في أيام هادية';
+      if (isArabic) return 'غالباً في أيام هادئة';
       if (isFrench) return 'Souvent les jours calmes';
       return 'Often on calmer days';
     }
@@ -4575,7 +4575,7 @@ class AppStrings {
       if (isFrench) return 'Journées plutôt stables';
       return 'Usually steady days';
     }
-    if (isArabic) return 'عاونك في اللحظات الصعيبة';
+    if (isArabic) return 'ساعدك في اللحظات الصعبة';
     if (isFrench) return 'Utile dans les moments lourds';
     return 'Helpful on heavier moments';
   }
@@ -4585,11 +4585,11 @@ class AppStrings {
   // ---------------------------------------------------------------------------
 
   String get preVisitBriefTitle => isArabic
-      ? 'ملخص تحضير الزيارة (دقيقتين)'
+      ? 'ملخص تحضير الزيارة (دقيقتان)'
       : (isFrench ? 'Préparation de visite (2 min)' : '2-Minute Visit Brief');
 
   String get preVisitBriefSubtitle => isArabic
-      ? 'تجميع وصفي من تسجيلاتك باش تبدأ الجلسة بأهم المعطيات.'
+      ? 'تجميع وصفي من تسجيلاتك لتبدأ الجلسة بأهم المعطيات.'
       : (isFrench
             ? 'Synthèse automatique de vos observations pour démarrer votre consultation.'
             : 'Auto-synthesized highlights from your logs to make every visit count.');
@@ -4609,14 +4609,14 @@ class AppStrings {
   }
 
   String get focusFeedbackHelpful =>
-      isArabic ? 'عاوني برشا' : (isFrench ? 'Utile' : 'Felt helpful');
+      isArabic ? 'ساعدني كثيراً' : (isFrench ? 'Utile' : 'Felt helpful');
 
   String get focusFeedbackTooHeavy => isArabic
-      ? 'ثقيل شوية توّا'
+      ? 'ثقيل قليلاً الآن'
       : (isFrench ? 'Trop lourd actuellement' : 'Too heavy right now');
 
   String get focusFeedbackAdjust => isArabic
-      ? 'نحبّ نعدّلو مع الطبيب'
+      ? 'أودّ تعديله مع الطبيب'
       : (isFrench ? 'À ajuster ensemble' : 'Want to adjust');
 
   String get continueToShareBtn => isArabic
@@ -4659,13 +4659,13 @@ class AppStrings {
       isArabic ? 'إخفاء رمز QR' : (isFrench ? 'Masquer QR' : 'Hide QR Code');
 
   String get inRoomQrPinReminder => isArabic
-      ? 'خلّي الطبيب يسكانّي الرمز وعطيه كلمة السر شفهياً — المعطيات ما تمشيش للسيرفر.'
+      ? 'يمسح الطبيب الرمز وتشاركه كلمة السر شفهياً — المعطيات لا تذهب إلى الخادم.'
       : (isFrench
             ? 'Le praticien scanne ce QR puis vous saisissez votre phrase secrète — zéro cloud.'
             : 'Let your psychiatrist scan this QR and enter your verbal room PIN — zero cloud.');
 
   String get qrCapacityExceededNote => isArabic
-      ? 'حجم الحزمة أكبر من طاقة QR؛ استعمل نسخ الرمز المشفّر.'
+      ? 'حجم الحزمة أكبر من طاقة QR؛ استخدم نسخ الرمز المشفّر.'
       : (isFrench
             ? 'Paquet trop volumineux pour un seul QR ; utilisez la copie chiffrée.'
             : 'Packet exceeds single-QR byte capacity; copy the encrypted text code instead.');
@@ -4709,13 +4709,13 @@ class AppStrings {
   // ---------------------------------------------------------------------------
 
   String get forensicLoopMapTitle => isArabic
-      ? 'كيفاش تتسلسل اللحظة الصعيبة'
+      ? 'كيف تتسلسل اللحظة الصعبة'
       : (isFrench
             ? 'Comment un moment difficile s’enchaîne'
             : 'How a tough moment unfolds');
 
   String get forensicLoopMapSub => isArabic
-      ? 'العلاقة بين الموقف، الإحساس، الفكرة وشنوة اللّي يهدّيك.'
+      ? 'العلاقة بين الموقف والإحساس والفكرة وما يهدّئك.'
       : (isFrench
             ? 'Lien entre situation, émotion, pensée et ce qui apaise.'
             : 'How events, feelings, thoughts, and helpful habits connect.');
@@ -4733,7 +4733,7 @@ class AppStrings {
       : (isFrench ? 'Chaîne cognitive partagée' : 'Observed thought chain');
 
   String get forensicLoopNodeStabilizer => isArabic
-      ? 'شنوة عاونك'
+      ? 'ما ساعدك'
       : (isFrench
             ? 'Ce qui a aidé'
             : 'What helped');
@@ -4785,7 +4785,7 @@ class AppStrings {
   }
 
   String get qrScannerUnsupportedNote => isArabic
-      ? 'الكاميرا غير متوفرة على هذا الجهاز المكتبي — استعمل اللصق من الحافظة.'
+      ? 'الكاميرا غير متوفرة على هذا الجهاز المكتبي — استخدم اللصق من الحافظة.'
       : (isFrench
             ? 'Caméra indisponible sur ce bureau — utilisez le collage depuis le presse-papiers.'
             : 'Camera preview is unavailable on this desktop target — use Paste from Clipboard.');
@@ -4805,7 +4805,7 @@ class AppStrings {
             : 'Glide on the orb to sculpt mood & intensity');
 
   String get quickSparksLabel => isArabic
-      ? 'كلمات سريعة بضغطة وحدة (اختياري)'
+      ? 'كلمات سريعة بضغطة واحدة (اختياري)'
       : (isFrench
             ? 'Notes rapides en un tap (optionnel)'
             : '1-tap note sparks (optional)');
@@ -4816,30 +4816,30 @@ class AppStrings {
       return switch (norm) {
         'anxious' => const [
           'أفكار متسارعة',
-          'ضغط خدمة',
-          'محتاج نفس عميق',
-          'حاسس بتوتر',
+          'ضغط عمل',
+          'أحتاج نَفَساً عميقاً',
+          'أشعر بتوتر',
         ],
         'frustrated' => const [
-          'برشا مطالب اليوم',
-          'ما حسّيتش روحي مسموع',
-          'تعب أعصاب',
-          'محتاج شوية مساحة',
+          'مطالب كثيرة اليوم',
+          'لم أشعر بأنني مسموع',
+          'إرهاق أعصاب',
+          'أحتاج بعض المساحة',
         ],
         'heavy' => const [
-          'طاقتي طايحة اليوم',
-          'ماشي بالشوية',
-          'محتاج راحة',
-          'نهار ثقيل شوية',
+          'طاقتي منخفضة اليوم',
+          'أسير ببطء',
+          'أحتاج إلى راحة',
+          'يوم ثقيل قليلاً',
         ],
         'restless' => const [
           'تركيز مشتّت',
           'شاشات متأخرة',
-          'طاقة زايدة بلا هدوء',
-          'صعيب نرتاح توّة',
+          'طاقة زائدة بلا هدوء',
+          'يصعب عليّ الاسترخاء',
         ],
         _ => const [
-          'لحظة هادية',
+          'لحظة هادئة',
           'نوم مريح',
           'تركيز ثابت',
           'مرتاح اليوم',
@@ -4957,7 +4957,7 @@ class AppStrings {
 
   String microMirrorWeeklyRhythm(int daysCount) {
     if (isArabic) {
-      if (daysCount == 1) return 'يوم واحد مسجّل هذا الأسبوع — خطوة أولى هادية نحو الوضوح.';
+      if (daysCount == 1) return 'يوم واحد مسجّل هذا الأسبوع — خطوة أولى هادئة نحو الوضوح.';
       if (daysCount == 2) return 'يومان مسجّلان هذا الأسبوع — إيقاعك الشخصي بدأ يتوضّح.';
       if (daysCount <= 10) return '$daysCount أيام مسجّلة هذا الأسبوع — إيقاعك الشخصي بدأ يتوضّح.';
       return '$daysCount يوماً مسجّلة هذا الأسبوع — إيقاعك الشخصي بدأ يتوضّح.';
@@ -5143,9 +5143,9 @@ class AppStrings {
       final base =
           'سجّلت اليوم شعور "$moodLabel" بحدّة $intensity/10$tagSuffix.';
       if (cleanNote.isEmpty) {
-        return '$base نحب نفهم شنية اللي صار بهدوء خطوة بخطوة.';
+        return '$base أودّ أن أفهم ما حدث بهدوء خطوة بخطوة.';
       }
-      return '$base وملاحظتي: "$cleanNote". نحب نفكّك الفكرة معاك بهدوء.';
+      return '$base وملاحظتي: "$cleanNote". أودّ تفكيك الفكرة معك بهدوء.';
     }
     if (isFrench) {
       final base =
@@ -5164,57 +5164,57 @@ class AppStrings {
   }
 
   String companionBridgeFocusPrompt(String goalTitle) {
-    if (isArabic) return 'خلّينا نشوفوا خطوة الطبيب: "$goalTitle". شنوة أبسط بداية اليوم؟';
+    if (isArabic) return 'لننظر معاً إلى خطوة الطبيب: "$goalTitle". ما أبسط بداية اليوم؟';
     if (isFrench) return 'Voyons l’étape « $goalTitle ». Quel petit pas faire aujourd’hui ?';
     return 'Let’s look at my doctor’s step: "$goalTitle". What’s one easy start today?';
   }
 
   // Phase 8.2 — Zero-Typing Thought Sorter & Context-Aware Reply Sparks
   String get companionSparkFindFact => isArabic
-      ? 'خلّينا نفرّقو بين الحقيقة والظنّ'
+      ? 'لنفرّق بين الحقيقة والظنّ'
       : (isFrench
             ? 'Séparer le fait observable'
             : 'Separate the observable fact');
 
   String get companionSparkOtherAngle => isArabic
-      ? 'اعطيني زاوية ثانية هادية'
+      ? 'اعرض لي زاوية ثانية هادئة'
       : (isFrench
             ? 'Voir un autre angle calme'
             : 'Show another calm angle');
 
   String get companionSparkKeepBrief => isArabic
-      ? 'اختصرلي — تاعب شويّة اليوم'
+      ? 'اختصر لي — متعب قليلاً اليوم'
       : (isFrench
             ? 'Fais court — je suis fatigué'
             : 'Keep it brief — I’m tired');
 
   // Phase 8.3 — Closed-Loop Relief Micro-Check -> Observed Stabilizers
   String get reliefCheckQuestion => isArabic
-      ? 'حسّيت بالتوتّر خفّ شويّة؟'
+      ? 'هل شعرت بتراجع التوتر قليلاً؟'
       : (isFrench
             ? 'La tension a-t-elle un peu baissé ?'
             : 'Did the tension soften?');
 
   String get reliefCheckCalmer => isArabic
-      ? 'أهدى توّة'
+      ? 'أهدأ الآن'
       : (isFrench ? 'Plus calme' : 'Calmer now');
 
   String get reliefCheckSlightly => isArabic
-      ? 'شويّة'
+      ? 'قليلاً'
       : (isFrench ? 'Un peu' : 'A little');
 
   String get reliefCheckNotYet => isArabic
-      ? 'مازال شويّة'
+      ? 'ليس بعد'
       : (isFrench ? 'Pas encore' : 'Not yet');
 
   String get reliefLoggedConfirm => isArabic
-      ? 'تزاد لـ شنوة يعاونك ترتاح'
+      ? 'أُضيف إلى ما يساعدك على الراحة'
       : (isFrench
             ? 'Ajouté à Ce qui vous fait du bien'
             : 'Saved to What helps you');
 
   String get reliefNotYetAck => isArabic
-      ? 'عادي برشا، تنجّم تجرّب تمرين ثاني هادي وقت ما تحب.'
+      ? 'لا بأس أبداً، يمكنك تجربة تمرين هادئ آخر متى شئت.'
       : (isFrench
             ? 'C’est tout à fait normal. Vous pouvez essayer une autre option douce si vous le souhaitez.'
             : 'That is completely okay. You can try another calm option whenever you want.');
@@ -5231,25 +5231,25 @@ class AppStrings {
       : (isFrench ? 'Carte d’ancrage de clarté' : 'Pocket Clarity Anchor');
 
   String get clarityAnchorSub => isArabic
-      ? 'مرجعك الهادي وقت يرجعلك موقف يشبهلو.'
+      ? 'مرجعك الهادئ عندما يعود موقف مشابه.'
       : (isFrench
             ? 'Votre repère calme lorsqu’un moment similaire revient.'
             : 'Your calm reference when a similar moment returns.');
 
   String get clarityAnchorFactLabel => isArabic
-      ? 'اللي صار بالحق'
+      ? 'ما حدث فعلاً'
       : (isFrench ? 'Fait observable' : 'Observed fact');
 
   String get clarityAnchorJumpLabel => isArabic
-      ? 'الظنّ اللي طلع'
+      ? 'الظنّ الذي طرأ'
       : (isFrench ? 'Saut de pensée' : 'Mind’s jump');
 
   String get clarityAnchorGroundedLabel => isArabic
-      ? 'النظرة الهادية'
+      ? 'النظرة الهادئة'
       : (isFrench ? 'Perspective ancrée' : 'Grounded perspective');
 
   String get pocketAnchorsSectionTitle => isArabic
-      ? 'بطاقات الوضوح متاعك'
+      ? 'بطاقات الوضوح الخاصة بك'
       : (isFrench ? 'Vos cartes de clarté' : 'Pocket Clarity Anchors');
 
 
@@ -5258,22 +5258,22 @@ class AppStrings {
   // =========================================================================
 
   String get moodGood =>
-      isArabic ? 'لباس وفرحان' : (isFrench ? 'Bien' : 'Good');
+      isArabic ? 'بخير' : (isFrench ? 'Bien' : 'Good');
 
   String get moodWorriedPlain =>
-      isArabic ? 'قلقان' : (isFrench ? 'Inquiet' : 'Worried');
+      isArabic ? 'قلِق' : (isFrench ? 'Inquiet' : 'Worried');
 
   String get moodAnnoyedPlain =>
-      isArabic ? 'متنرفز' : (isFrench ? 'Agacé' : 'Annoyed');
+      isArabic ? 'منزعج' : (isFrench ? 'Agacé' : 'Annoyed');
 
   String get moodLowPlain =>
-      isArabic ? 'ثقيل وتاعب' : (isFrench ? 'Abattu' : 'Low');
+      isArabic ? 'مثقَل ومتعب' : (isFrench ? 'Abattu' : 'Low');
 
   String get moodRestlessPlain =>
-      isArabic ? 'مش ركح' : (isFrench ? 'Agité' : 'Restless');
+      isArabic ? 'غير مستقر' : (isFrench ? 'Agité' : 'Restless');
 
   String get moodCalmPlain =>
-      isArabic ? 'مرتاح وهادي' : (isFrench ? 'Calme' : 'Calm');
+      isArabic ? 'مرتاح وهادئ' : (isFrench ? 'Calme' : 'Calm');
 
   String plainMoodLabel(String key) {
     final k = key.trim().toLowerCase();
@@ -5289,21 +5289,21 @@ class AppStrings {
   }
 
   String get howAreYouRightNow => isArabic
-      ? 'كيفاش حاسس روحك توا؟'
+      ? 'كيف تشعر الآن؟'
       : (isFrench ? 'Comment vous sentez-vous ?' : 'How are you right now?');
 
   String get howStrongQuestion => isArabic
-      ? 'قدّاش قوّتو؟'
+      ? 'ما مدى شدّته؟'
       : (isFrench ? 'C’est fort comment ?' : 'How strong is it?');
 
   String get strengthALittle =>
-      isArabic ? 'شويّة' : (isFrench ? 'Un peu' : 'A little');
+      isArabic ? 'قليلاً' : (isFrench ? 'Un peu' : 'A little');
 
   String get strengthMedium =>
       isArabic ? 'متوسّط' : (isFrench ? 'Moyen' : 'Medium');
 
   String get strengthALot =>
-      isArabic ? 'برشا' : (isFrench ? 'Beaucoup' : 'A lot');
+      isArabic ? 'كثيراً' : (isFrench ? 'Beaucoup' : 'A lot');
 
   String strengthWordForIntensity(int intensity) {
     if (intensity <= 4) return strengthALittle;
@@ -5312,16 +5312,16 @@ class AppStrings {
   }
 
   String get undoBtn =>
-      isArabic ? 'رجّع' : (isFrench ? 'Annuler' : 'Undo');
+      isArabic ? 'تراجع' : (isFrench ? 'Annuler' : 'Undo');
 
   String get skipBtn =>
-      isArabic ? 'عدّي' : (isFrench ? 'Passer' : 'Skip');
+      isArabic ? 'تخطّي' : (isFrench ? 'Passer' : 'Skip');
 
   String get doneBtn =>
       isArabic ? 'تم' : (isFrench ? 'Terminé' : 'Done');
 
   String get stopBtn =>
-      isArabic ? 'وقّف' : (isFrench ? 'Arrêter' : 'Stop');
+      isArabic ? 'إيقاف' : (isFrench ? 'Arrêter' : 'Stop');
 
   String get clearBtn =>
       isArabic ? 'مسح' : (isFrench ? 'Effacer' : 'Clear');
@@ -5353,13 +5353,13 @@ class AppStrings {
 
   // Today / Home Single-Job Copy
   String get addDetailsCta => isArabic
-      ? '+ زيد النوم أو ملاحظة'
+      ? '+ أضف النوم أو ملاحظة'
       : (isFrench
             ? '+ Ajouter sommeil ou note'
             : '+ Add sleep, tags or a note');
 
   String get takeOneMinuteBreather => isArabic
-      ? 'خوذ دقيقة تنفّس هادي'
+      ? 'خذ دقيقة تنفّس هادئ'
       : (isFrench
             ? 'Prendre 1 minute pour respirer'
             : 'Take a 1-minute breather');
@@ -5368,17 +5368,17 @@ class AppStrings {
       isArabic ? 'تنفّس' : (isFrench ? 'Respirer' : 'Breathe');
 
   String get talkItOutBtn =>
-      isArabic ? 'احكي عليها' : (isFrench ? 'En parler' : 'Talk it out');
+      isArabic ? 'تحدّث عنها' : (isFrench ? 'En parler' : 'Talk it out');
 
   String get changeMoodLink =>
-      isArabic ? 'بدّل' : (isFrench ? 'Changer' : 'Change');
+      isArabic ? 'غيّر' : (isFrench ? 'Changer' : 'Change');
 
   String get logNewMomentLink => isArabic
       ? '+ سجّل لحظة جديدة'
       : (isFrench ? '+ Autre moment' : '+ Log new moment');
 
   String youFeelTodayTitle(String moodLabel) {
-    if (isArabic) return 'حاسس روحك $moodLabel اليوم';
+    if (isArabic) return 'تشعر أنك $moodLabel اليوم';
     if (isFrench) return 'Vous vous sentez $moodLabel';
     return 'You feel $moodLabel today';
   }
@@ -5407,7 +5407,7 @@ class AppStrings {
       return '$navToday · $shortDate';
     }
     if (target == today.subtract(const Duration(days: 1))) {
-      final yday = isArabic ? 'البارح' : (isFrench ? 'Hier' : 'Yesterday');
+      final yday = isArabic ? 'أمس' : (isFrench ? 'Hier' : 'Yesterday');
       return '$yday · $shortDate';
     }
     return withYear;
@@ -5428,9 +5428,9 @@ class AppStrings {
       case 'Breathing':
         return isArabic ? 'تنفّس' : (isFrench ? 'Respiration' : 'Breathing');
       case 'Quiet time':
-        return isArabic ? 'وقت هادي' : (isFrench ? 'Temps calme' : 'Quiet time');
+        return isArabic ? 'وقت هادئ' : (isFrench ? 'Temps calme' : 'Quiet time');
       case 'Talked':
-        return isArabic ? 'حكيت مع حد' : (isFrench ? 'Parlé à quelqu’un' : 'Talked');
+        return isArabic ? 'تحدّثتُ مع شخص' : (isFrench ? 'Parlé à quelqu’un' : 'Talked');
       case 'Rest':
         return isArabic ? 'راحة' : (isFrench ? 'Repos' : 'Rest');
       default:
@@ -5469,7 +5469,7 @@ class AppStrings {
   }
 
   String get thisWeekHeader =>
-      isArabic ? 'الجمعة هاذي' : (isFrench ? 'Cette semaine' : 'This week');
+      isArabic ? 'هذا الأسبوع' : (isFrench ? 'Cette semaine' : 'This week');
 
   // Progressive Details Sheet (1 Question Per Card)
   String stepProgressOf(int step, int total) {
@@ -5479,11 +5479,11 @@ class AppStrings {
   }
 
   String get closerWordQuestion => isArabic
-      ? 'فمّا كلمة أقرب لإحساسك؟'
+      ? 'هل هناك كلمة أقرب لإحساسك؟'
       : (isFrench ? 'Un mot plus précis ?' : 'Any closer word for it?');
 
   String get howDidYouSleepQuestion => isArabic
-      ? 'كيفاش رقدت الليلة الفايتة؟'
+      ? 'كيف نمتَ الليلة الماضية؟'
       : (isFrench ? 'Comment avez-vous dormi ?' : 'How did you sleep?');
 
   String get sleepUnder6 =>
@@ -5499,44 +5499,44 @@ class AppStrings {
       isArabic ? '9 ساعات +' : (isFrench ? '9h ou plus' : '9h+');
 
   String get howIsYourEnergyQuestion => isArabic
-      ? 'كيفاش طاقتك اليوم؟'
+      ? 'كيف هي طاقتك اليوم؟'
       : (isFrench ? 'Comment est votre énergie ?' : 'How is your energy?');
 
   String get energyLowLabel =>
       isArabic ? 'ضعيفة' : (isFrench ? 'Basse' : 'Low');
 
   String get energyOkayLabel =>
-      isArabic ? 'لاباس' : (isFrench ? 'Correcte' : 'Okay');
+      isArabic ? 'معتدلة' : (isFrench ? 'Correcte' : 'Okay');
 
   String get energyFullLabel =>
       isArabic ? 'قويّة' : (isFrench ? 'Pleine' : 'Full');
 
   String get whatWasPartOfTodayQuestion => isArabic
-      ? 'شنوة كان جزء من نهارك؟'
+      ? 'ما الذي كان جزءاً من يومك؟'
       : (isFrench
             ? 'Qu’est-ce qui a marqué votre journée ?'
             : 'What was part of today?');
 
   String get quickNoteQuestion => isArabic
-      ? 'تحب تزيد ملاحظة صغيرة؟ (اختياري)'
+      ? 'هل تودّ إضافة ملاحظة صغيرة؟ (اختياري)'
       : (isFrench
             ? 'Une petite note ? (facultatif)'
             : 'Anything to remember? (optional)');
 
   String get saveDetailsBtn => isArabic
-      ? 'خزّن التفاصيل'
+      ? 'احفظ التفاصيل'
       : (isFrench ? 'Enregistrer' : 'Save details');
 
   String get detailsSavedToast => isArabic
-      ? 'تخزّنت تفاصيل نهارك'
+      ? 'تم حفظ تفاصيل يومك'
       : (isFrench ? 'Détails enregistrés' : 'Details saved');
 
   String get checkInRemovedUndo => isArabic
-      ? 'تفسخت التسجيلة'
+      ? 'تم حذف التسجيل'
       : (isFrench ? 'Entrée supprimée' : 'Check-in removed');
 
   String get addCheckInForDayBtn => isArabic
-      ? '+ سجّل لحظة للنهار هذا'
+      ? '+ سجّل لحظة لهذا اليوم'
       : (isFrench ? '+ Ajouter pour ce jour' : '+ Log a moment for this day');
 
   // Talk Tab Plain Copy
@@ -5547,23 +5547,23 @@ class AppStrings {
   }
 
   String get talkTrustStrip => isArabic
-      ? 'محفوظ في تليفونك · مستوحى من CBT وموش علاج طبي'
+      ? 'محفوظ على هاتفك · مستوحى من CBT وليس علاجاً طبياً'
       : (isFrench
             ? 'Privé sur ce téléphone · Inspiré des TCC, pas une thérapie'
             : 'Private on your phone · Inspired by CBT, not therapy');
 
   String get talkStarterPromptLabel => isArabic
-      ? 'اختار موضوع ولا اكتب لتحت:'
+      ? 'اختر موضوعاً أو اكتب أدناه:'
       : (isFrench
             ? 'Touchez un sujet ou écrivez :'
             : 'Tap one to start, or write below:');
 
   String get talkStarterOverthinking => isArabic
-      ? 'نخمّم برشا في حاجة'
+      ? 'أفكّر كثيراً في أمر ما'
       : (isFrench ? 'Je rumine quelque chose' : 'Overthinking something');
 
   String get talkStarterHeavy => isArabic
-      ? 'حاسس بضيق وما عرفتش نسمّيه'
+      ? 'أشعر بضيق يصعب تسميته'
       : (isFrench ? 'Un poids difficile à nommer' : 'Heavy feeling I can’t name');
 
   String get talkStarterPeople => isArabic
@@ -5571,37 +5571,37 @@ class AppStrings {
       : (isFrench ? 'Tension avec quelqu’un' : 'Tension with someone');
 
   String get talkStarterVent => isArabic
-      ? 'نحب نفرّغ قلبي برك'
+      ? 'أحتاج فقط إلى البوح بما في صدري'
       : (isFrench ? 'Juste besoin de vider mon sac' : 'Just need to let it out');
 
   String get thoughtTypeFact => isArabic
-      ? 'حقيقة — حاجة أي واحد يشوفها'
+      ? 'حقيقة — أمر يلاحظه الجميع'
       : (isFrench
             ? 'Fait — observable de l’extérieur'
             : 'Fact — something anyone could see');
 
   String get thoughtTypeGuess => isArabic
-      ? 'تخمين — ممكن أما موش أكيد'
+      ? 'تخمين — محتمل لكنه غير مؤكد'
       : (isFrench
             ? 'Supposition — pas encore sûr'
             : 'Guess — possible, not sure yet');
 
   String get thoughtTypeStory => isArabic
-      ? 'سيناريو قلق — مخي سبق الأحداث'
+      ? 'سيناريو قلق — عقلي يستبق الأحداث'
       : (isFrench
             ? 'Scénario — mon esprit anticipe'
             : 'Worry story — my mind jumping ahead');
 
   String get trapMindReadingTitle => isArabic
-      ? 'تخمين أفكار غيري'
+      ? 'افتراض أفكار الآخرين'
       : (isFrench ? 'Deviner leurs pensées' : 'Guessing their thoughts');
 
   String get trapCatastrophizingTitle => isArabic
-      ? 'توقّع الأسوأ طول'
+      ? 'توقّع الأسوأ فوراً'
       : (isFrench ? 'Imaginer le pire' : 'Jumping to the worst');
 
   String get trapAllOrNothingTitle => isArabic
-      ? 'يا كل شي يا بلاش'
+      ? 'الكل أو لا شيء'
       : (isFrench ? 'Tout blanc ou tout noir' : 'All good or all bad');
 
   String get trapEmotionalReasoningTitle => isArabic
@@ -5609,63 +5609,63 @@ class AppStrings {
       : (isFrench ? 'Ressenti = fait' : 'Feeling = fact');
 
   String get trapMentalFilterTitle => isArabic
-      ? 'نشوف كان الخايب'
+      ? 'رؤية الجانب السلبي فقط'
       : (isFrench ? 'Ne voir que le négatif' : 'Only seeing the bad');
 
   String get trapOvergeneralizingTitle => isArabic
-      ? 'ديما / عمري ما'
+      ? 'دائماً / أبداً'
       : (isFrench ? 'Toujours / jamais' : 'Always / never');
 
   String get talkDeletedUndo =>
-      isArabic ? 'تفسخ الحوار' : (isFrench ? 'Échange supprimé' : 'Talk removed');
+      isArabic ? 'تم حذف الحوار' : (isFrench ? 'Échange supprimé' : 'Talk removed');
 
   String get itemRemovedUndo =>
-      isArabic ? 'تفسخ العنصر' : (isFrench ? 'Élément supprimé' : 'Item removed');
+      isArabic ? 'تم حذف العنصر' : (isFrench ? 'Élément supprimé' : 'Item removed');
 
   String get customInstructionsSavedToast => isArabic
-      ? 'تخزّنت تفضيلات الاستماع'
+      ? 'تم حفظ تفضيلات الاستماع'
       : (isFrench
             ? 'Préférences d’écoute enregistrées'
             : 'Listening preferences saved');
 
   String get thoughtSavedToast => isArabic
-      ? 'تحفظت الفكرة في ملخصك'
+      ? 'تم حفظ الفكرة في ملخصك'
       : (isFrench ? 'Ajouté à votre résumé' : 'Saved to your summary');
 
   String get reflectionSavedToast => isArabic
-      ? 'تسجّلت ملاحظتك'
+      ? 'تم تسجيل ملاحظتك'
       : (isFrench ? 'Note enregistrée' : 'Note saved');
 
   String get symptomLoggedToast => isArabic
-      ? 'تسجّلت الملاحظة الجسدية'
+      ? 'تم تسجيل الملاحظة الجسدية'
       : (isFrench ? 'Ressenti enregistré' : 'Body note saved');
 
   String get savedToHelpfulToast => isArabic
-      ? 'تزاد لـ شنوة يعاونك ترتاح'
+      ? 'أُضيف إلى ما يساعدك على الراحة'
       : (isFrench ? 'Ajouté à Ce qui vous aide' : 'Saved to What helps you');
 
   String get discoverySavedToast => isArabic
-      ? 'تسجّلت الملاحظة'
+      ? 'تم تسجيل الملاحظة'
       : (isFrench ? 'Découverte enregistrée' : 'Note saved');
 
   String get helpfulThoughtSavedToast => isArabic
-      ? 'تسجّلت الفكرة المريحة'
+      ? 'تم تسجيل الفكرة المريحة'
       : (isFrench ? 'Pensée apaisante ajoutée' : 'Helpful thought saved');
 
   String get signInRequiredToast => isArabic
-      ? 'ادخل بحسابك ولا كمّل على تليفونك برك'
+      ? 'سجّل الدخول بحسابك أو واصل على هاتفك فقط'
       : (isFrench
             ? 'Connectez-vous ou continuez sur cet appareil'
             : 'Sign in or continue privately on this phone');
 
   String dialerCopiedToast(String phone) {
-    if (isArabic) return 'تنسخ الرقم: $phone';
+    if (isArabic) return 'تم نسخ الرقم: $phone';
     if (isFrench) return 'Numéro copié : $phone';
     return 'Number copied: $phone';
   }
 
   String linkCopiedToast(String url) {
-    if (isArabic) return 'تنسخ الرابط: $url';
+    if (isArabic) return 'تم نسخ الرابط: $url';
     if (isFrench) return 'Lien copié : $url';
     return 'Link copied: $url';
   }
@@ -5699,18 +5699,18 @@ class AppStrings {
       : (isFrench ? 'Voir plus de détails' : 'See more details');
 
   String get hideDetailsBtn => isArabic
-      ? 'اخفي التفاصيل'
+      ? 'أخفِ التفاصيل'
       : (isFrench ? 'Masquer les détails' : 'Hide details');
 
   String get yourWeekHeader =>
-      isArabic ? 'الجمعة متاعك' : (isFrench ? 'Votre semaine' : 'Your week');
+      isArabic ? 'أسبوعك' : (isFrench ? 'Votre semaine' : 'Your week');
 
   String get moodColorsPosterTitle => isArabic
       ? 'لوحة ألوانك'
       : (isFrench ? 'Votre poster de couleurs' : 'Your Mood Colors Poster');
 
   String get moodColorsPosterSub => isArabic
-      ? 'حوّل شهرك لصورة حلوة'
+      ? 'حوّل شهرك إلى صورة جميلة'
       : (isFrench
             ? 'Transformez ce mois en image'
             : 'Turn this month into art');
@@ -5799,32 +5799,32 @@ class AppStrings {
       isArabic ? '65 سنة فأكثر' : (isFrench ? '65 ans et +' : '65+');
 
   String get continueBtn =>
-      isArabic ? 'كمّل' : (isFrench ? 'Continuer' : 'Continue');
+      isArabic ? 'تابع' : (isFrench ? 'Continuer' : 'Continue');
 
   String get saveAndEnterBtn => isArabic
-      ? 'خزّن وادخل لـ Mindora'
+      ? 'احفظ وادخل إلى Mindora'
       : (isFrench ? 'Enregistrer et entrer' : 'Save & open Mindora');
 
   String get welcomeBackLockTitle => isArabic
-      ? 'مرحبا بيك من جديد'
+      ? 'مرحباً بك من جديد'
       : (isFrench ? 'Bon retour' : 'Welcome back');
 
   String get onboardingStartBtn =>
       isArabic ? 'ابدأ' : (isFrench ? 'Commencer' : 'Start');
 
   String get onboardingAboutYouTitle => isArabic
-      ? 'خلّينا نتعرّفوا عليك (اختياري)'
+      ? 'لنتعرّف عليك (اختياري)'
       : (isFrench ? 'Faisons connaissance (facultatif)' : 'A quick hello (optional)');
 
   String get onboardingContinuePrivatelyBtn => isArabic
-      ? 'كمّل بخصوصية على تليفونك'
+      ? 'واصل بخصوصية على هاتفك'
       : (isFrench
             ? 'Continuer en privé sur ce téléphone'
             : 'Continue privately on this phone');
 
   // Crisis Human Warmth
   String get crisisPauseHumanTitle => isArabic
-      ? 'لحظة — سلامتك أهم حاجة'
+      ? 'لحظة — سلامتك هي الأهم'
       : (isFrench ? 'Pause — vous comptez' : 'Pause — you matter');
 
   String get openCalmBreathingBtn => isArabic
@@ -5832,7 +5832,7 @@ class AppStrings {
       : (isFrench ? 'Ouvrir la respiration calme' : 'Open calm breathing');
 
   String get iAmSafeNowBtn => isArabic
-      ? 'أنا بخير توا'
+      ? 'أنا بخير الآن'
       : (isFrench ? 'Je suis en sécurité' : 'I am safe right now');
 
   // Pre-Permission & Backup Safety Copy
@@ -5841,7 +5841,7 @@ class AppStrings {
       : (isFrench ? 'Autoriser la caméra pour scanner' : 'Use camera to scan QR code');
 
   String get cameraPermissionBody => isArabic
-      ? 'نستعملوا الكاميرا كان لمسح رمز الطبيب. تنجّم زادة تلصق الكود لتحت.'
+      ? 'نستخدم الكاميرا لمسح رمز الطبيب فقط. يمكنك أيضاً لصق الرمز نصياً أدناه.'
       : (isFrench
             ? 'La caméra sert uniquement à scanner le code. Vous pouvez aussi le coller.'
             : 'Camera is only used to scan your doctor’s QR code. You can also paste the text code.');
@@ -5851,15 +5851,15 @@ class AppStrings {
       : (isFrench ? 'Ouvrir la caméra' : 'Scan with camera');
 
   String get pasteTextCodeBtn => isArabic
-      ? 'لصق الكود المكتوب'
+      ? 'لصق الرمز النصي'
       : (isFrench ? 'Coller le code texte' : 'Paste text code');
 
   String get reminderPermissionTitle => isArabic
-      ? 'تذكير لطيف مرة في النهار'
+      ? 'تذكير لطيف مرة في اليوم'
       : (isFrench ? 'Un petit rappel doux par jour' : 'One gentle daily reminder');
 
   String get reminderPermissionBody => isArabic
-      ? 'نبعثولك رسالة هادية بلاش ضغط وتنجّم توقفها في أي وقت.'
+      ? 'نرسل إليك رسالة هادئة دون ضغط ويمكنك إيقافها في أي وقت.'
       : (isFrench
             ? 'Un message calme, sans pression, désactivable à tout moment.'
             : 'A calm check-in nudge with zero streak pressure. Turn off anytime.');
@@ -5869,14 +5869,14 @@ class AppStrings {
       : (isFrench ? 'Activer le rappel' : 'Turn on reminder');
 
   String get notNowBtn =>
-      isArabic ? 'موش توا' : (isFrench ? 'Pas maintenant' : 'Not now');
+      isArabic ? 'ليس الآن' : (isFrench ? 'Pas maintenant' : 'Not now');
 
   String get keepMyDataBtn => isArabic
-      ? 'خلّي بياناتي'
+      ? 'أبقِ بياناتي'
       : (isFrench ? 'Garder mes données' : 'Keep my data');
 
   String get deleteEverythingForeverBtn => isArabic
-      ? 'افسخ كل شي نهائياً'
+      ? 'احذف كل شيء نهائياً'
       : (isFrench ? 'Tout supprimer définitivement' : 'Delete everything forever');
 
   String get restoreBackupPreviewTitle => isArabic
@@ -5884,7 +5884,7 @@ class AppStrings {
       : (isFrench ? 'Aperçu avant restauration' : 'Preview before restoring');
 
   String restorePreviewSummary(int traces, int talks) {
-    if (isArabic) return 'لقينا $traces تسجيلة يومية و $talks حوارات. تحب ترجّعهم لتليفونك؟';
+    if (isArabic) return 'وجدنا $traces تسجيلاً يومياً و$talks حواراً. هل تودّ استعادتها إلى هاتفك؟';
     if (isFrench) return '$traces entrées et $talks échanges trouvés. Restaurer sur ce téléphone ?';
     return 'Found $traces check-ins and $talks talks. Restore them to this phone?';
   }
@@ -5921,14 +5921,14 @@ class AppStrings {
       : (isFrench ? 'Style de discussion' : 'Conversation style');
 
   String get whyThisHelpsHeader => isArabic
-      ? 'كيفاش يعاونك التمرين هذا'
+      ? 'كيف يساعدك هذا التمرين'
       : (isFrench ? 'Pourquoi cela aide' : 'Why this helps');
 
   String get exploredBadge =>
       isArabic ? 'تم الفهم' : (isFrench ? 'Exploré' : 'Explored');
 
   String get whatHappenedAndHelpedHeader => isArabic
-      ? 'شنوة صار وشنوة عاونك'
+      ? 'ما حدث وما ساعدك'
       : (isFrench ? 'Contexte et ce qui a aidé' : 'Context & what helped');
 
   String get sleepAndEnergyHeader => isArabic
@@ -5965,7 +5965,7 @@ class AppStrings {
       isArabic ? 'الكل' : (isFrench ? 'Tout' : 'All');
 
   String get removeFromProfileBtn => isArabic
-      ? 'نحّي من ملفي'
+      ? 'إزالة من ملفي'
       : (isFrench ? 'Retirer' : 'Remove');
 
   String get updateProfileBtn => isArabic
@@ -5973,11 +5973,11 @@ class AppStrings {
       : (isFrench ? 'Mettre à jour' : 'Update');
 
   String get addToProfileBtn => isArabic
-      ? 'زيد لملفي'
+      ? 'إضافة إلى ملفي'
       : (isFrench ? 'Ajouter' : 'Add');
 
   String get keepNotesBtn => isArabic
-      ? 'خلّي ملاحظاتي'
+      ? 'أبقِ ملاحظاتي'
       : (isFrench ? 'Garder mes notes' : 'Keep my notes');
 
   String get clearAllNotesBtn => isArabic
@@ -5985,7 +5985,7 @@ class AppStrings {
       : (isFrench ? 'Effacer toutes les notes' : 'Clear all notes');
 
   String get keepProfileBtn => isArabic
-      ? 'خلّي ملفي'
+      ? 'أبقِ ملفي'
       : (isFrench ? 'Garder mon profil' : 'Keep my profile');
 
   String get resetProfileBtn => isArabic
@@ -6005,7 +6005,7 @@ class AppStrings {
       : (isFrench ? 'Rythme' : 'Frequency');
 
   String get everyDayChip =>
-      isArabic ? 'كل نهار' : (isFrench ? 'Chaque jour' : 'Every day');
+      isArabic ? 'كل يوم' : (isFrench ? 'Chaque jour' : 'Every day');
 
   String get everyTwoDaysChip =>
       isArabic ? 'نهار بنهار' : (isFrench ? 'Un jour sur deux' : 'Every 2 days');
@@ -6029,10 +6029,10 @@ class AppStrings {
 
   List<String> get gentleReminderBodies => isArabic
       ? const [
-          'شنوة حالك توا؟ في لمستين برك كان تحب.',
-          'خوذ نفس هادي — Mindora بحذاك وقت ما تحب.',
-          'تحب تسجّل لون نهارك اليوم؟',
-          'وقفة 5 ثواني تطمّن بيها على روحك.',
+          'كيف حالك الآن؟ في لمستين فقط إن أردت.',
+          'خذ نَفَساً هادئاً — Mindora بجانبك متى شئت.',
+          'هل تودّ تسجيل لون يومك؟',
+          'وقفة 5 ثوانٍ تطمئن فيها على نفسك.',
         ]
       : (isFrench
             ? const [
@@ -6049,16 +6049,16 @@ class AppStrings {
               ]);
 
   String get momentSavedGentleSupport => isArabic
-      ? 'تسجّلت لحظتك. كان حاسس بثقل، زر مساعدة ديما بحذاك.'
+      ? 'تم تسجيل لحظتك. إذا شعرت بثقل، زر المساعدة بجانبك دائماً.'
       : (isFrench
             ? 'Moment enregistré. Besoin d’aide ? Le bouton Aide est toujours là.'
             : 'Saved. Feeling heavy? Tap Help anytime.');
 
   String get weeklyChip =>
-      isArabic ? 'مرة في الجمعة' : (isFrench ? 'Chaque semaine' : 'Weekly');
+      isArabic ? 'مرة في الأسبوع' : (isFrench ? 'Chaque semaine' : 'Weekly');
 
   String get reminderPermissionDeniedToast => isArabic
-      ? 'التنبيهات بقات مقفولة خاطر ما عطيتش الإذن.'
+      ? 'بقيت التنبيهات مغلقة لعدم منح الإذن.'
       : (isFrench
             ? 'Rappels désactivés : autorisation non accordée.'
             : 'Reminders stay off because notification permission was not granted.');
@@ -6068,31 +6068,31 @@ class AppStrings {
       : (isFrench ? 'Sauvegarde protégée' : 'Save password-locked backup');
 
   String get exportEncryptedVaultDesc => isArabic
-      ? 'اختار كلمة سر فيها 6 حروف على الأقل باش تحمي نسختك.'
+      ? 'اختر كلمة سر من 6 أحرف على الأقل لحماية نسختك.'
       : (isFrench
             ? 'Choisissez un mot de passe (6 caractères min.) pour protéger votre sauvegarde.'
             : 'Choose a passphrase (at least 6 characters) to lock your backup.');
 
   String get passphraseTooShortError => isArabic
-      ? 'كلمة السر لازم فيها 6 حروف على الأقل.'
+      ? 'كلمة السر يجب أن تحتوي على 6 أحرف على الأقل.'
       : (isFrench
             ? 'Le mot de passe doit faire au moins 6 caractères.'
             : 'Passphrase must be at least 6 characters.');
 
   String get passphraseMismatchError => isArabic
-      ? 'كلمتي السر موش كيف كيف.'
+      ? 'كلمتا السر غير متطابقتين.'
       : (isFrench
             ? 'Les mots de passe ne correspondent pas.'
             : 'Passphrases do not match.');
 
   String get vaultCopiedToast => isArabic
-      ? 'تنسخت النسخة المحمية للحافظة.'
+      ? 'تم نسخ النسخة المحمية إلى الحافظة.'
       : (isFrench
             ? 'Sauvegarde protégée copiée.'
             : 'Locked backup copied to clipboard.');
 
   String get restoreEncryptedVaultDesc => isArabic
-      ? 'لصق النسخة متاعك واكتب كلمة السر باش تشوف محتواها قبل الاسترجاع.'
+      ? 'ألصق نسختك واكتب كلمة السر لمعاينة محتواها قبل الاستعادة.'
       : (isFrench
             ? 'Collez votre sauvegarde et saisissez le mot de passe pour vérifier son contenu.'
             : 'Paste your backup text and passphrase to preview what will be restored.');
@@ -6102,13 +6102,13 @@ class AppStrings {
       : (isFrench ? 'Texte de sauvegarde' : 'Backup text');
 
   String get pasteBackupFirstError => isArabic
-      ? 'لصق نص النسخة متاعك قبل.'
+      ? 'ألصق نص نسختك أولاً.'
       : (isFrench
             ? 'Veuillez d’abord coller votre sauvegarde.'
             : 'Please paste your backup text first.');
 
   String get noShareableTalksYet => isArabic
-      ? 'ما فماش حوارات جاهزة للمشاركة توا.'
+      ? 'لا توجد حوارات جاهزة للمشاركة الآن.'
       : (isFrench
             ? 'Aucun échange partageable pour le moment.'
             : 'No non-private talks available to share yet.');
@@ -6120,7 +6120,7 @@ class AppStrings {
   }
 
   String backupCompleteToast(int traces, int talks, int notes) {
-    if (isArabic) return 'تخزّنت النسخة: $traces تسجيلة، $talks حوارات، $notes ملاحظات.';
+    if (isArabic) return 'تم حفظ النسخة: $traces تسجيلات، $talks حوارات، $notes ملاحظات.';
     if (isFrench) return 'Sauvegarde prête : $traces entrées, $talks échanges, $notes notes.';
     return 'Backup saved: $traces check-ins, $talks talks, $notes notes.';
   }
@@ -6138,27 +6138,27 @@ class AppStrings {
       : (isFrench ? 'Ouvrir l’espace médecin' : 'Open Doctor Workspace');
 
   String get onboardingLanguageSubtitle => isArabic
-      ? 'اختار لغتك والألوان وحجم الكتابة اللي يريحك'
+      ? 'اختر لغتك والألوان وحجم الخط الذي يريحك'
       : (isFrench
             ? 'Choisissez votre langue, vos couleurs et la taille du texte'
             : 'Pick your language, look and comfortable text size');
 
   String get onboardingRoleTitle => isArabic
-      ? 'شكون باش يستعمل التطبيق؟'
+      ? 'من سيستخدم التطبيق؟'
       : (isFrench ? 'Comment utilisez-vous Mindora ?' : 'How will you use Mindora?');
 
   String get onboardingRoleSubtitle => isArabic
-      ? 'نحضّروا ليك الواجهة المناسبة حسب حاجتك.'
+      ? 'نهيّئ لك الواجهة المناسبة حسب حاجتك.'
       : (isFrench
             ? 'Nous adaptons l’espace selon votre besoin.'
             : 'We shape the app around what you need first.');
 
   String get rolePatientTitle => isArabic
-      ? 'لروحي (تتبّع يومي)'
+      ? 'لنفسي (متابعة يومية)'
       : (isFrench ? 'Pour moi-même' : 'For myself');
 
   String get rolePatientSub => isArabic
-      ? 'سجّل مزاجك، نومك وطاقتك وافهم روحك بوضوح'
+      ? 'سجّل مزاجك ونومك وطاقتك وافهم نفسك بوضوح'
       : (isFrench
             ? 'Suivre mon humeur, mon sommeil et me sentir plus clair(e)'
             : 'Track my mood, sleep & feel clearer day by day');
@@ -6174,43 +6174,43 @@ class AppStrings {
             : 'Follow patients’ mood, sleep & pre-visit summaries');
 
   String get ageAutoComfortBanner => isArabic
-      ? 'كبّرنا ليك الكتابة لراحة عينيك — تنجّم تبدّلها وقت ما تحب.'
+      ? 'كبّرنا لك الخط لراحة عينيك — يمكنك تغييره متى شئت.'
       : (isFrench
             ? 'Texte agrandi activé pour votre confort — modifiable à tout moment.'
             : 'Larger text turned on for comfort — change anytime.');
 
   String get onboardingGoalsTitle => isArabic
-      ? 'شنوّة تحب تعمل مع Mindora؟'
+      ? 'ما الذي تودّ تحقيقه مع Mindora؟'
       : (isFrench ? 'Qu’est-ce qui vous amène ici ?' : 'What brings you to Mindora?');
 
   String get onboardingGoalsSub => isArabic
-      ? 'اختار حاجة أو أكثر باش نعدّلو الصفحة الرئيسية ليك.'
+      ? 'اختر خياراً أو أكثر لنكيّف الصفحة الرئيسية لك.'
       : (isFrench
             ? 'Choisissez une ou plusieurs options pour adapter votre accueil.'
             : 'Pick one or more so we tailor your daily home screen.');
 
   String get goalTrackMoodSleep => isArabic
-      ? 'نتبع مزاجي ونومي كل يوم'
+      ? 'أتابع مزاجي ونومي كل يوم'
       : (isFrench ? 'Suivre mon humeur et mon sommeil' : 'Track my mood & sleep');
 
   String get goalDoctorVisits => isArabic
-      ? 'نحضّر ملخص واضح لطبيبي'
+      ? 'أحضّر ملخصاً واضحاً لطبيبي'
       : (isFrench ? 'Préparer mes visites médicales' : 'Prepare clear updates for my doctor');
 
   String get goalCalmStress => isArabic
-      ? 'نهدّي التوتر وكثرة التخمام'
+      ? 'أهدّئ التوتر وكثرة التفكير'
       : (isFrench ? 'Apaiser le stress et les pensées' : 'Calm stress & racing thoughts');
 
   String get goalUnderstandEnergy => isArabic
-      ? 'نفهم طاقتي وعاداتي اليومية'
+      ? 'أفهم طاقتي وعاداتي اليومية'
       : (isFrench ? 'Comprendre mon énergie et rythme' : 'Understand my energy & daily habits');
 
   String get goalJustExploring => isArabic
-      ? 'نستكشف برك لنفسي'
+      ? 'أستكشف لنفسي فقط'
       : (isFrench ? 'Juste explorer pour moi' : 'Just checking in for myself');
 
   String get onboardingCareAndFocusTitle => isArabic
-      ? 'شنوّة يأثّر في نهارك أكثر؟'
+      ? 'ما الذي يؤثّر في يومك أكثر؟'
       : (isFrench ? 'Votre suivi et ce qui pèse le plus' : 'Your care & daily focus');
 
   String get onboardingDoctorCareQuestion => isArabic
@@ -6218,7 +6218,7 @@ class AppStrings {
       : (isFrench ? 'Êtes-vous suivi(e) par un médecin ?' : 'Are you seeing a doctor or specialist?');
 
   String get careRegularDoctor => isArabic
-      ? 'إيه، بانتظام'
+      ? 'نعم، بانتظام'
       : (isFrench ? 'Oui, régulièrement' : 'Yes, regularly');
 
   String get careOccasionalDoctor => isArabic
@@ -6226,11 +6226,11 @@ class AppStrings {
       : (isFrench ? 'De temps en temps' : 'Sometimes');
 
   String get careSelfOnly => isArabic
-      ? 'لا، لروحي برك توا'
+      ? 'لا، لنفسي فقط الآن'
       : (isFrench ? 'Non, pour moi' : 'Not right now');
 
   String get onboardingFocusAreasQuestion => isArabic
-      ? 'شنوّة أهم المواضيع اللي تحب تتابعها؟'
+      ? 'ما أهم المواضيع التي تودّ متابعتها؟'
       : (isFrench ? 'Sur quoi voulez-vous garder un œil ?' : 'What affects your days most lately?');
 
   String get focusSleep =>
@@ -6243,10 +6243,10 @@ class AppStrings {
       isArabic ? 'الضغط والقلق' : (isFrench ? 'Stress & anxiété' : 'Stress & tension');
 
   String get focusOverthinking =>
-      isArabic ? 'كثرة التخمام' : (isFrench ? 'Ruminations' : 'Overthinking');
+      isArabic ? 'كثرة التفكير' : (isFrench ? 'Ruminations' : 'Overthinking');
 
   String get focusWorkStudy =>
-      isArabic ? 'الخدمة أو القراية' : (isFrench ? 'Travail / études' : 'Work / study');
+      isArabic ? 'العمل أو الدراسة' : (isFrench ? 'Travail / études' : 'Work / study');
 
   String get focusFamilySocial =>
       isArabic ? 'العائلة والمحيط' : (isFrench ? 'Famille / proches' : 'Family / social');
@@ -6283,11 +6283,11 @@ class AppStrings {
       : (isFrench ? 'Bilan du soir' : 'Evening daily pulse');
 
   String get pulseForYouAndDoctorSub => isArabic
-      ? 'لمسات سريعة تعاونك وتعاون طبيبك'
+      ? 'لمسات سريعة تساعدك وتساعد طبيبك'
       : (isFrench ? '2 gestes utiles pour vous et votre médecin' : '10-second log for you & your doctor');
 
   String get sleepHoursQuestion => isArabic
-      ? 'قدّاش رقدت البارح؟'
+      ? 'كم ساعة نمتَ البارحة؟'
       : (isFrench ? 'Combien avez-vous dormi ?' : 'How long did you sleep?');
 
   String get sleepLt5h => isArabic ? 'أقل من 5 س' : (isFrench ? '< 5h' : '< 5h');
@@ -6296,24 +6296,24 @@ class AppStrings {
   String get sleep9plusH => isArabic ? '9+ س' : (isFrench ? '9h+' : '9h+');
 
   String get sleepQualityQuestion => isArabic
-      ? 'كيفاش كان نومك؟'
+      ? 'كيف كان نومك؟'
       : (isFrench ? 'Qualité du sommeil ?' : 'How was your sleep?');
 
   String get sleepRestedLabel =>
-      isArabic ? 'مرتاح' : (isFrench ? 'Reposant' : 'Rested');
+      isArabic ? 'مريح' : (isFrench ? 'Reposant' : 'Rested');
   String get sleepWokeUpLabel =>
-      isArabic ? 'تقطّع' : (isFrench ? 'Réveils' : 'Woke up');
+      isArabic ? 'متقطّع' : (isFrench ? 'Réveils' : 'Woke up');
   String get sleepHardLabel =>
-      isArabic ? 'صعيب' : (isFrench ? 'Difficile' : 'Hard to sleep');
+      isArabic ? 'صعب' : (isFrench ? 'Difficile' : 'Hard to sleep');
 
   String get morningEnergyQuestion => isArabic
-      ? 'طاقتك توا؟'
+      ? 'طاقتك الآن؟'
       : (isFrench ? 'Votre niveau d’énergie ?' : 'Energy right now?');
 
   String get energyDrainedLabel =>
-      isArabic ? 'تعبان برشا' : (isFrench ? 'Épuisé(e)' : 'Drained');
+      isArabic ? 'متعب جداً' : (isFrench ? 'Épuisé(e)' : 'Drained');
   String get energySteadyLabel =>
-      isArabic ? 'لاباس' : (isFrench ? 'Stable' : 'Steady');
+      isArabic ? 'مستقرة' : (isFrench ? 'Stable' : 'Steady');
   String get energyHighLabel =>
       isArabic ? 'عالية / متوترة' : (isFrench ? 'Haute / tendue' : 'High / wired');
 
@@ -6322,30 +6322,30 @@ class AppStrings {
       : (isFrench ? 'Tension ressentie aujourd’hui ?' : 'Stress or tension today?');
 
   String get stressCalmLabel =>
-      isArabic ? 'هادي' : (isFrench ? 'Calme' : 'Calm');
+      isArabic ? 'هادئ' : (isFrench ? 'Calme' : 'Calm');
   String get stressMildLabel =>
       isArabic ? 'خفيف' : (isFrench ? 'Léger' : 'Mild');
   String get stressHeavyLabel =>
       isArabic ? 'ثقيل' : (isFrench ? 'Lourd' : 'Heavy');
   String get stressOverwhelmedLabel =>
-      isArabic ? 'مضغوط برشا' : (isFrench ? 'Submergé(e)' : 'Overwhelmed');
+      isArabic ? 'مثقَل جداً' : (isFrench ? 'Submergé(e)' : 'Overwhelmed');
 
   String get whatShapedTodayQuestion => isArabic
-      ? 'شنوّة أثّر اليوم وشنوّة ريّحك؟'
+      ? 'ما الذي أثّر اليوم وما الذي أراحك؟'
       : (isFrench ? 'Qu’est-ce qui a pesé ou aidé ?' : 'What shaped or helped today?');
 
   String get routineAnchorQuestion => isArabic
       ? 'التزمت بروتينك المعتاد اليوم؟'
       : (isFrench ? 'Routine habituelle tenue ?' : 'Kept your usual routine today?');
 
-  String get routineYesLabel => isArabic ? 'إيه' : (isFrench ? 'Oui' : 'Yes');
-  String get routinePartlyLabel => isArabic ? 'شوية' : (isFrench ? 'En partie' : 'Partly');
-  String get routineNoLabel => isArabic ? 'موش اليوم' : (isFrench ? 'Pas aujourd’hui' : 'Not today');
+  String get routineYesLabel => isArabic ? 'نعم' : (isFrench ? 'Oui' : 'Yes');
+  String get routinePartlyLabel => isArabic ? 'قليلاً' : (isFrench ? 'En partie' : 'Partly');
+  String get routineNoLabel => isArabic ? 'ليس اليوم' : (isFrench ? 'Pas aujourd’hui' : 'Not today');
 
   String get helperWalk => isArabic ? 'مشي خفيف' : (isFrench ? 'Marche' : 'Short walk');
   String get helperRest => isArabic ? 'راحة' : (isFrench ? 'Repos' : 'Quiet rest');
-  String get helperBreathing => isArabic ? 'تنفّس هادي' : (isFrench ? 'Respiration' : 'Slow breathing');
-  String get helperTalked => isArabic ? 'حكيت مع حد' : (isFrench ? 'Parler à un proche' : 'Talked with someone');
+  String get helperBreathing => isArabic ? 'تنفّس هادئ' : (isFrench ? 'Respiration' : 'Slow breathing');
+  String get helperTalked => isArabic ? 'تحدّثتُ مع شخص' : (isFrench ? 'Parler à un proche' : 'Talked with someone');
   String get helperQuiet => isArabic ? 'هدوء / قرآن / موسيقى' : (isFrench ? 'Moment calme' : 'Quiet time');
 
   String doctorVisitReadyTitle(int loggedDays) {
@@ -6417,12 +6417,12 @@ class AppStrings {
       ? 'تم حفظ الخلاصة'
       : (isFrench ? 'Retenu' : 'Saved takeaway');
   String get alreadyFreshChatNotice => isArabic
-      ? 'أنت ديجا في محادثة جديدة.'
+      ? 'أنت بالفعل في محادثة جديدة.'
       : (isFrench
             ? 'Vous êtes déjà dans une nouvelle discussion.'
             : 'Already in a fresh conversation.');
   String get privacyConsentPausedTag => isArabic
-      ? 'محلي (المشاركة السحابية موقفة)'
+      ? 'محلي (المشاركة السحابية متوقفة)'
       : (isFrench ? 'Local (partage cloud désactivé)' : 'Local (cloud consent off)');
 
   // Calm AI Companion Sanctuary (strictly non-diagnostic)
@@ -6430,12 +6430,12 @@ class AppStrings {
       ? 'رفيق Mindora الذكي'
       : (isFrench ? 'Compagnon IA Mindora' : 'Mindora AI Companion');
   String get talkWelcomeHeadline => isArabic
-      ? 'مرحباً بك. شنوة اللي شاغل بالك اليوم؟'
+      ? 'مرحباً بك. ما الذي يشغل بالك اليوم؟'
       : (isFrench
             ? 'Bonjour. Qu’est-ce qui pèse le plus sur vous aujourd’hui ?'
             : 'Welcome. What is weighing on you right now?');
   String get talkWelcomeSub => isArabic
-      ? 'اختار نقطة بداية ولا اكتب سطر — وتنجم تقفل أي حوار «خاص» وقت ما تحب.'
+      ? 'اختر نقطة بداية أو اكتب سطراً — ويمكنك قفل أي حوار كـ«خاص» متى شئت.'
       : (isFrench
             ? 'Choisissez un point de départ ou écrivez une ligne — verrouillez tout échange en privé à tout moment.'
             : 'Pick a starting point or write a line — lock any talk as private anytime.');
@@ -6445,17 +6445,17 @@ class AppStrings {
             ? 'Des pensées en boucle qui pèsent sur mon calme et mon sommeil'
             : 'Racing thoughts weighing on my rest and focus');
   String get talkDoorwayHeavyDay => isArabic
-      ? 'نحسّ بضغط أو ثقل نفسي نحب نفصّلو'
+      ? 'أشعر بضغط أو ثقل نفسي أودّ تفكيكه'
       : (isFrench
             ? 'Un poids ou une tension forte à faire le point aujourd’hui'
             : 'A heavy feeling or strain I need to unpack');
   String get talkDoorwayJustSit => isArabic
-      ? 'تعبان برشا اليوم — خلّي الأسئلة خفيفة ومختصرة'
+      ? 'متعب جداً اليوم — أبقِ الأسئلة خفيفة ومختصرة'
       : (isFrench
             ? 'Je suis épuisé aujourd’hui — gardons l’échange court et doux'
             : 'Drained today — keep questions brief and gentle');
   String get talkComposerHint => isArabic
-      ? 'اكتب أو اختار ردّ...'
+      ? 'اكتب أو اختر رداً...'
       : (isFrench
             ? 'Écrivez ou choisissez...'
             : 'Write or tap a reply...');
@@ -6469,24 +6469,24 @@ class AppStrings {
     if (isArabic) {
       return const [
         (
-          label: 'قصير وهادي',
+          label: 'قصير وهادئ',
           directive:
-              'خلّي الردود أقل من 3 جمل، وركّز على التنفّس وخطوات بسيطة للحظة الحالية.',
+              'أبقِ الردود أقل من 3 جمل، وركّز على التنفّس وخطوات بسيطة للحظة الحالية.',
         ),
         (
           label: 'دافئ ولطيف',
           directive:
-              'جاوب بلطف وصبر قبل ما تقترح طريقة ثانية للنظر في الأمور.',
+              'أجب بلطف وصبر قبل اقتراح طريقة ثانية للنظر في الأمور.',
         ),
         (
           label: 'وضوح خطوة بخطوة',
           directive:
-              'اسأل سؤال واحد هادي في كل مرّة باش نفرقو بين الواقع والوساوس.',
+              'اطرح سؤالاً واحداً هادئاً في كل مرة لنفرّق بين الواقع والظنون.',
         ),
         (
           label: 'مباشر وعملي',
           directive:
-              'كون واضح وودود وعملي، واقترح خطوة صغيرة نجم نجرّبها توا.',
+              'كن واضحاً وودوداً وعملياً، واقترح خطوة صغيرة يمكن تجربتها الآن.',
         ),
       ];
     }
@@ -6547,25 +6547,25 @@ class AppStrings {
       ? 'تم النسخ'
       : (isFrench ? 'Copié' : 'Copied');
   String get talkPrivateToggleTitle => isArabic
-      ? 'خلّي الحديث هذا سري على تليفونك فقط'
+      ? 'أبقِ هذا الحديث سرياً على هاتفك فقط'
       : (isFrench
             ? 'Garder cet échange privé sur l’appareil'
             : 'Keep this conversation private on device');
   String get talkPrivateEnabledNotice => isArabic
-      ? 'الحديث سري الآن — ما يتشاركش لا مع الطبيب ولا مع السحابة.'
+      ? 'الحديث سري الآن — لا يُشارك لا مع الطبيب ولا مع السحابة.'
       : (isFrench
             ? 'Privé sur l’appareil — exclu de tout partage clinique ou cloud.'
             : 'Marked private — excluded from clinic sync and cloud calls.');
   String get talkCalmBreathOfferText => isArabic
-      ? 'تبدو اللحظة مشحونة شوية — تحب ناخذو دقيقة تنفّس قبل؟'
+      ? 'تبدو اللحظة مشحونة قليلاً — هل نأخذ دقيقة تنفّس أولاً؟'
       : (isFrench
             ? 'Ce moment semble intense — voulez-vous respirer 1 minute d’abord ?'
             : 'This feels heavy right now — want 60 seconds to settle your breath?');
   String get talkCalmBreathOfferBtn => isArabic
-      ? 'دقيقة تنفّس هادي'
+      ? 'دقيقة تنفّس هادئ'
       : (isFrench ? 'Respirer 1 minute' : 'Try 1-minute breath');
   String talkContextRibbonCheckIn(String mood, int intensity) => isArabic
-      ? 'سجّلت اليوم: $mood · $intensity/10 — تحب نحكيو فيه؟'
+      ? 'سجّلت اليوم: $mood · $intensity/10 — هل نتحدّث فيه؟'
       : (isFrench
             ? 'Noté aujourd’hui : $mood · $intensity/10 — en parler ?'
             : 'Earlier today: $mood · $intensity/10 — want to unpack that?');
@@ -6583,14 +6583,14 @@ class AppStrings {
   String get ritualOpenOptionalBtn =>
       isArabic ? 'إضافة' : (isFrench ? 'Ajouter' : 'Open');
   String get ritualOptionalTag => isArabic
-      ? 'اختياري · النوم والطاقة في 10 ثواني'
+      ? 'اختياري · النوم والطاقة في 10 ثوانٍ'
       : (isFrench ? 'Optionnel · sommeil et énergie' : 'Optional · sleep & energy');
   String ritualProgressLabel(int completed, int total) => '$completed / $total';
   String get ritualMorningTag => isArabic
-      ? 'روتين الصباح · 10 ثواني'
+      ? 'روتين الصباح · 10 ثوانٍ'
       : (isFrench ? 'Rituel du matin · 10 s' : 'Morning check-in · 10 sec');
   String get ritualEveningTag => isArabic
-      ? 'روتين المساء · 10 ثواني'
+      ? 'روتين المساء · 10 ثوانٍ'
       : (isFrench ? 'Rituel du soir · 10 s' : 'Evening check-in · 10 sec');
   String get ritualSavedSummaryToast => isArabic
       ? 'تم الحفظ في متابعتك اليومية وملف الطبيب'
@@ -6613,7 +6613,7 @@ class AppStrings {
     return '$days ${days == 1 ? 'day' : 'days'} this week';
   }
   String get pickWhatYouNavigateQuestion => isArabic
-      ? 'شنوة المجالات اللي تحب نركّزو عليها معاك؟ (اختياري)'
+      ? 'ما المجالات التي تودّ التركيز عليها؟ (اختياري)'
       : (isFrench
             ? 'Que souhaitez-vous suivre en priorité ? (optionnel)'
             : 'What would you like Mindora to tailor for? (optional)');
@@ -6633,7 +6633,7 @@ class AppStrings {
             ? 'Ceci adapte vos questions quotidiennes pour vous et votre médecin — sans poser de diagnostic.'
             : 'This customizes your daily questions for you & your doctor — never a medical diagnosis.');
   String get noMatchingConditionsLabel => isArabic
-      ? 'ما لقيناش نتيجة مطابقة — جرب كلمة أبسط ولا اختار مسار عام.'
+      ? 'لم نجد نتيجة مطابقة — جرّب كلمة أبسط أو اختر مساراً عاماً.'
       : (isFrench
             ? 'Aucun résultat — essayez un mot simple ou un parcours général.'
             : 'No match found — try a simpler word or pick a general track.');
@@ -6644,7 +6644,7 @@ class AppStrings {
       ? 'مؤشرات المتابعة الخاصة بالحالة'
       : (isFrench ? 'Repères spécifiques au parcours' : 'Condition-specific markers');
   String get yourDailyQuestionsPreviewLabel => isArabic
-      ? 'الأسئلة اليومية اللي باش نركّزو عليها:'
+      ? 'الأسئلة اليومية التي سنركّز عليها:'
       : (isFrench ? 'Vos repères quotidiens adaptés :' : 'Daily check-ins tailored for you:');
 
   // Two-Sided Product Edition, Roster Search & Clinic Pairing
@@ -6661,7 +6661,7 @@ class AppStrings {
             : 'Clinic pairing code for patients');
 
   String get clinicInviteCodeSub => isArabic
-      ? 'شارك هذا الرمز مع مرضاك باش يتواصلوا مع ملف العيادة'
+      ? 'شارك هذا الرمز مع مرضاك ليرتبطوا بملف العيادة'
       : (isFrench
             ? 'Donnez ce code à vos patients pour recevoir leur suivi'
             : 'Share this code with your patients so they link their updates to you');
@@ -6697,7 +6697,7 @@ class AppStrings {
   }
 
   String get privacyBadgeTitle => isArabic
-      ? 'خصوصية على تليفونك'
+      ? 'خصوصية على هاتفك'
       : (isFrench ? 'Privé sur votre téléphone' : 'Private on device');
 
   String get clinicPortalAuthBanner => isArabic
@@ -6725,7 +6725,7 @@ class AppStrings {
       : (isFrench ? 'Édition Médecin' : 'Doctor Edition');
 
   String get noSearchMatchPatients => isArabic
-      ? 'ما لقيناش مريض يطابق بحثك.'
+      ? 'لم نجد مريضاً يطابق بحثك.'
       : (isFrench
             ? 'Aucun patient ne correspond à cette recherche.'
             : 'No patients match this search.');
@@ -6748,43 +6748,43 @@ class AppStrings {
       : (isFrench ? 'Se connecter à Mindora' : 'Log in to Mindora');
 
   String get clinicLoginSubtitle => isArabic
-      ? 'استعمل كود الـ QR ولا المعطيات اللّي عطاهملك الطبيب متاعك.'
+      ? 'استخدم رمز QR أو بيانات الدخول التي زوّدك بها طبيبك.'
       : (isFrench
             ? 'Utilisez le QR code ou les identifiants remis par votre médecin.'
             : 'Use the QR code or login details your doctor gave you.');
 
   String get scanDoctorQrBtn => isArabic
-      ? 'مسح كود الطبيب (QR)'
+      ? 'مسح رمز الطبيب (QR)'
       : (isFrench ? 'Scanner le QR du médecin' : 'Scan doctor’s QR');
 
   String get scanDoctorQrSub => isArabic
-      ? 'أسرع طريقة في العيادة — من غير ما تكتب شيء.'
+      ? 'أسرع طريقة في العيادة — دون كتابة أي شيء.'
       : (isFrench
             ? 'Le plus rapide au cabinet, sans rien taper.'
             : 'Fastest in the clinic — no typing needed.');
 
   String get scanDoctorQrSheetTitle => isArabic
-      ? 'امسح كود العيادة'
+      ? 'امسح رمز العيادة'
       : (isFrench ? 'Scanner le QR de la clinique' : 'Scan clinic QR code');
 
   String get scanDoctorQrSheetSub => isArabic
-      ? 'وجّه الكاميرا للكود اللّي على شاشة الطبيب.'
+      ? 'وجّه الكاميرا نحو الرمز الظاهر على شاشة الطبيب.'
       : (isFrench
             ? 'Pointez votre caméra vers le code affiché sur l’écran du médecin.'
             : 'Point your camera at the invite code on your doctor’s screen.');
 
   String get enterQrCodeFallbackBtn => isArabic
-      ? 'أو ألصق كود الدعوة'
+      ? 'أو ألصق رمز الدعوة'
       : (isFrench ? 'Ou coller le code d’invitation' : 'Or enter invite code');
 
   String get orLogInWithIdLabel => isArabic
-      ? 'ولا أدخل بالمعرّف والكود PIN'
+      ? 'أو ادخل بالمعرّف والرمز السري (PIN)'
       : (isFrench
             ? 'Ou entrez votre identifiant et code PIN'
             : 'Or log in with your ID & PIN');
 
   String get loginIdentifierLabel => isArabic
-      ? 'رقم الهاتف ولا اسم المستخدم'
+      ? 'رقم الهاتف أو اسم المستخدم'
       : (isFrench ? 'Téléphone ou identifiant' : 'Phone number or username');
 
   String get loginIdentifierHint => isArabic
@@ -6792,11 +6792,11 @@ class AppStrings {
       : (isFrench ? 'ex. 22 444 555 ou yassine' : 'e.g. 22 444 555 or yassine');
 
   String get pinFieldLabel => isArabic
-      ? 'الكود PIN ولا كلمة السر'
+      ? 'الرمز السري (PIN) أو كلمة السر'
       : (isFrench ? 'Code PIN ou mot de passe' : 'PIN or password');
 
   String get pinFieldHint => isArabic
-      ? 'أدخل الكود متاعك'
+      ? 'أدخل الرمز السري الخاص بك'
       : (isFrench ? 'Entrez votre code à 6 chiffres' : 'Enter your PIN');
 
   String get logInBtn =>
@@ -6808,15 +6808,15 @@ class AppStrings {
   String clinicWelcomeTitle(String name) {
     final clean = name.trim();
     if (clean.isEmpty) {
-      return isArabic ? 'مرحبا بك' : (isFrench ? 'Bienvenue' : 'Welcome');
+      return isArabic ? 'مرحباً بك' : (isFrench ? 'Bienvenue' : 'Welcome');
     }
     return isArabic
-        ? 'مرحبا بك، $clean'
+        ? 'مرحباً بك، $clean'
         : (isFrench ? 'Bienvenue, $clean' : 'Welcome, $clean');
   }
 
   String clinicWelcomeConnectedTo(String doctorName) => isArabic
-      ? 'حسابك مربوط مع $doctorName'
+      ? 'حسابك مرتبط مع $doctorName'
       : (isFrench
             ? 'Vous êtes relié(e) à $doctorName'
             : 'You are connected to $doctorName');
@@ -6828,56 +6828,56 @@ class AppStrings {
             : 'Automatic updates for your doctor');
 
   String clinicWelcomeAutoSyncBody(String doctorName) => isArabic
-      ? 'تسجيلاتك اليومية توصل أوتوماتيكياً لـ $doctorName باش تحضّر زيارتك الجاية. تنجم تقفل أي ملاحظة أو حوار "ليّ وحدي" وقت ما تحب.'
+      ? 'تصل تسجيلاتك اليومية تلقائياً إلى $doctorName لتحضير زيارتك القادمة. ويمكنك قفل أي ملاحظة أو حوار «لي وحدي» متى شئت.'
       : (isFrench
             ? 'Vos bilans quotidiens informent automatiquement $doctorName pour préparer vos visites. Vous pouvez verrouiller toute note ou discussion « Rien que pour moi » à tout moment.'
             : 'Your daily check-ins automatically update $doctorName so visits stay effortless. You can mark any note or talk "Keep just for me" anytime.');
 
   String get clinicWelcomeNotEmergencyTitle => isArabic
-      ? 'هذا ما هوش رقم طوارئ 24/24'
+      ? 'هذا ليس رقم طوارئ على مدار الساعة'
       : (isFrench
             ? 'Pas une ligne d’urgence 24/7'
             : 'Not a 24/7 emergency monitor');
 
   String get clinicWelcomeNotEmergencyBody => isArabic
-      ? 'طبيبك يراجع المعطيات قبل الموعد. كان تحس روحك في خطر، اضغط عالدرع الأحمر باش تلقى أرقام النجدة في الحين.'
+      ? 'يراجع طبيبك المعطيات قبل الموعد. إذا شعرت بأنك في خطر، اضغط على الدرع الأحمر للوصول إلى أرقام النجدة فوراً.'
       : (isFrench
             ? 'Votre médecin consulte vos bilans autour des rendez-vous. En cas d’urgence, appuyez sur le bouclier rouge pour obtenir une aide immédiate.'
             : 'Your doctor reviews updates around appointments. If you ever feel unsafe, tap the red shield for immediate emergency help lines.');
 
   String get setOwnPinOptionalBtn => isArabic
-      ? 'تبديل الكود PIN لكود شخصي (اختياري)'
+      ? 'تغيير الرمز السري (PIN) إلى رمز شخصي (اختياري)'
       : (isFrench
             ? 'Choisir mon propre code PIN (optionnel)'
             : 'Choose my own PIN (optional)');
 
   String get currentPinLabel => isArabic
-      ? 'الكود PIN الحالي'
+      ? 'الرمز السري (PIN) الحالي'
       : (isFrench ? 'Code PIN actuel' : 'Current PIN');
 
   String get newPinLabel => isArabic
-      ? 'الكود PIN الجديد'
+      ? 'الرمز السري (PIN) الجديد'
       : (isFrench ? 'Nouveau code PIN' : 'New PIN');
 
   String get saveNewPinBtn => isArabic
-      ? 'حفظ الكود الجديد'
+      ? 'حفظ الرمز الجديد'
       : (isFrench ? 'Enregistrer le nouveau code' : 'Save new PIN');
 
   String get pinChangedToast => isArabic
-      ? 'تبدّل الكود PIN متاعك بنجاح.'
+      ? 'تم تغيير رمزك السري (PIN) بنجاح.'
       : (isFrench ? 'Votre code PIN a été mis à jour.' : 'Your PIN was updated.');
 
   String get enterAppBtn => isArabic
-      ? 'ابدأ نهاري'
+      ? 'ابدأ يومي'
       : (isFrench ? 'Commencer ma journée' : 'Start my day');
 
   // --- Phase 3: Patient Minimalism, Privacy Lock & Clean Account ---
   String get keepJustForMeLabel => isArabic
-      ? 'خلّيه ليا وحدي'
+      ? 'أبقه لي وحدي'
       : (isFrench ? 'Garder rien que pour moi' : 'Keep just for me');
 
   String get keepJustForMeDesc => isArabic
-      ? 'سري على تليفونك · ما يتبعثش لطبيبك'
+      ? 'سري على هاتفك · لا يُرسل إلى طبيبك'
       : (isFrench
             ? 'Privé sur ce téléphone · non envoyé au médecin'
             : 'Private on this phone · not sent to your doctor');
@@ -6906,7 +6906,7 @@ class AppStrings {
       : (isFrench ? 'Confidentialité & compte' : 'Privacy & account');
 
   String get changePinBtn => isArabic
-      ? 'تبديل الكود PIN'
+      ? 'تغيير الرمز السري (PIN)'
       : (isFrench ? 'Changer mon code PIN' : 'Change my PIN');
 
   String get logOutBtn => isArabic
@@ -6914,18 +6914,18 @@ class AppStrings {
       : (isFrench ? 'Se déconnecter' : 'Log out');
 
   String get logOutConfirmTitle => isArabic
-      ? 'تحب تخرج من الحساب؟'
+      ? 'هل تودّ تسجيل الخروج؟'
       : (isFrench ? 'Se déconnecter de Mindora ?' : 'Log out of Mindora?');
 
   String get logOutConfirmBody => isArabic
-      ? 'معطياتك تبقى في أمان عند طبيبك، وتنجم ترجع وقت ما تحب بالكود أو بالـ QR.'
+      ? 'تبقى معطياتك في أمان عند طبيبك، ويمكنك العودة متى شئت بالرمز السري أو رمز QR.'
       : (isFrench
             ? 'Votre suivi reste en sécurité chez votre médecin. Vous pourrez vous reconnecter avec votre code PIN ou le QR du médecin.'
             : 'Your clinical connection stays safe with your doctor. You can sign back in anytime with your PIN or doctor QR.');
 
   // --- Phase 4: Doctor Admin Provisioning & Access Controls ---
   String get createPatientAccountBtn => isArabic
-      ? 'زيد مريض'
+      ? 'إضافة مريض'
       : (isFrench ? 'Ajouter un patient' : 'Add patient');
 
   String get createPatientTitle => isArabic
@@ -6933,7 +6933,7 @@ class AppStrings {
       : (isFrench ? 'Créer un compte patient' : 'Create patient account');
 
   String get createPatientSubtitle => isArabic
-      ? 'طلّع QR وكود مؤقت باش المريض يدخل مباشرة من غير تعقيد.'
+      ? 'أنشئ رمز QR ورمزاً سرياً مؤقتاً ليدخل المريض مباشرة دون تعقيد.'
       : (isFrench
             ? 'Générez un QR et un code PIN provisoire pour connecter le patient en consultation.'
             : 'Generate an in-office QR code and temporary PIN so your patient signs in once.');
@@ -6967,21 +6967,21 @@ class AppStrings {
       : (isFrench ? 'Accès patient prêt' : 'Patient access ready');
 
   String get patientTempPinLabel => isArabic
-      ? 'الكود المؤقت PIN'
+      ? 'الرمز المؤقت (PIN)'
       : (isFrench ? 'Code PIN provisoire' : 'Temporary PIN');
 
   String get patientQrExpireNote => isArabic
-      ? 'صالح 24 ساعة · يتسكانا مرة برك · الـ QR ما فيه حتى معطيات شخصية'
+      ? 'صالح 24 ساعة · يُمسح مرة واحدة · لا يتضمن رمز QR أي معطيات شخصية'
       : (isFrench
             ? 'Valable 24h · usage unique · aucune donnée personnelle dans le QR'
             : 'Valid 24h · single scan · zero personal data inside QR');
 
   String get copyPinAndIdBtn => isArabic
-      ? 'نسخ اسم الدخول والكود'
+      ? 'نسخ اسم الدخول والرمز'
       : (isFrench ? 'Copier identifiant & PIN' : 'Copy login & PIN');
 
   String get accessCopiedToast => isArabic
-      ? 'تنسخ اسم الدخول والكود المؤقت.'
+      ? 'تم نسخ اسم الدخول والرمز المؤقت.'
       : (isFrench ? 'Identifiant et code PIN copiés.' : 'Login ID and PIN copied.');
 
   String get clinicAccessAdminSection => isArabic
@@ -6989,7 +6989,7 @@ class AppStrings {
       : (isFrench ? 'Accès compte clinique' : 'Clinic account access');
 
   String get resetPinAndQrBtn => isArabic
-      ? 'تبديل الكود و QR جديد'
+      ? 'تغيير الرمز وإنشاء QR جديد'
       : (isFrench ? 'Nouveau code PIN & QR' : 'Reset PIN & new QR');
 
   String get pausePatientAccessBtn => isArabic
@@ -7017,7 +7017,7 @@ class AppStrings {
       : (isFrench ? 'L’accès patient a été suspendu.' : 'Patient access paused.');
 
   String get accountResumedToast => isArabic
-      ? 'رجع الحساب يخدم بنجاح.'
+      ? 'تمت استعادة تفعيل الحساب بنجاح.'
       : (isFrench ? 'L’accès patient a été rétabli.' : 'Patient access resumed.');
 
   String get previewAsPatientDemoBtn => isArabic
@@ -7025,7 +7025,7 @@ class AppStrings {
       : (isFrench ? 'Aperçu vue Patient (Démo)' : 'Preview as Patient (Demo)');
 
   String get fillRequiredFieldsError => isArabic
-      ? 'عمّر الاسم ورقم الهاتف ولا اسم الدخول قبل.'
+      ? 'يرجى إدخال الاسم ورقم الهاتف أو اسم الدخول أولاً.'
       : (isFrench
             ? 'Veuillez saisir le nom et l’identifiant du patient.'
             : 'Please enter the patient name and phone or username.');
@@ -7036,7 +7036,7 @@ class AppStrings {
       : (isFrench ? 'Accès espace médecin' : 'Doctor workspace lock');
 
   String get clinicianAuthSubtitle => isArabic
-      ? 'أدخل الرمز السري لعيادتك باش تحل ملفات المرضى.'
+      ? 'أدخل الرمز السري لعيادتك لفتح ملفات المرضى.'
       : (isFrench
             ? 'Saisissez le code PIN de votre cabinet pour ouvrir vos dossiers.'
             : 'Enter your clinic PIN to open patient records.');
@@ -7046,7 +7046,7 @@ class AppStrings {
       : (isFrench ? 'Créer votre code PIN médecin' : 'Set your clinic PIN');
 
   String get clinicianPinSetupSubtitle => isArabic
-      ? 'احمي ملفات مرضاك برمز سري (من 4 إلى 6 أرقام) قبل ما تبدا.'
+      ? 'احمِ ملفات مرضاك برمز سري (من 4 إلى 6 أرقام) قبل البدء.'
       : (isFrench
             ? 'Protégez les dossiers patients avec un code PIN (4 à 6 chiffres) avant de commencer.'
             : 'Protect patient records with a 4–6 digit clinic PIN before entering.');
@@ -7072,13 +7072,13 @@ class AppStrings {
       : (isFrench ? 'Verrouiller l’espace médecin' : 'Lock workspace');
 
   String get clinicianPinTooShortError => isArabic
-      ? 'الرمز السري لازم يكون فيه على الأقل 4 أرقام.'
+      ? 'يجب أن يتكوّن الرمز السري من 4 أرقام على الأقل.'
       : (isFrench
             ? 'Le code PIN doit contenir au moins 4 chiffres.'
             : 'PIN must be at least 4 digits.');
 
   String get clinicianPinMismatchError => isArabic
-      ? 'الرمزين ما يتطابقوش، عاود ثبت.'
+      ? 'الرمزان غير متطابقين، يرجى التأكد مجدداً.'
       : (isFrench
             ? 'Les deux codes PIN ne correspondent pas.'
             : 'PINs do not match.');
@@ -7104,13 +7104,13 @@ class AppStrings {
     switch (code) {
       case ClinicAuthErrorCode.invalidCredentials:
         return isArabic
-            ? 'رقم الهاتف أو الرمز السري غير صحيح. ثبّت وعاود المحاولة.'
+            ? 'رقم الهاتف أو الرمز السري غير صحيح. تحقّق وأعد المحاولة.'
             : (isFrench
                   ? 'Identifiant ou code PIN incorrect. Vérifiez et réessayez.'
                   : 'Incorrect login ID or PIN. Please check and try again.');
       case ClinicAuthErrorCode.tooManyAttempts:
         return isArabic
-            ? 'محاولات برشا غلط. استنّى شوية وعاود جرّب.'
+            ? 'محاولات خاطئة كثيرة. انتظر قليلاً وأعد التجربة.'
             : (isFrench
                   ? 'Trop d’essais incorrects. Patientez quelques instants avant de réessayer.'
                   : 'Too many wrong attempts. Please wait a moment before trying again.');
@@ -7122,25 +7122,25 @@ class AppStrings {
                   : 'This account is paused. Please contact your clinic.');
       case ClinicAuthErrorCode.inviteExpired:
         return isArabic
-            ? 'رمز الدعوة هذا فات وقته. اطلب رمز جديد من طبيبك.'
+            ? 'انتهت صلاحية رمز الدعوة هذا. اطلب رمزاً جديداً من طبيبك.'
             : (isFrench
                   ? 'Ce code d’invitation a expiré. Demandez un nouveau code à votre médecin.'
                   : 'This invitation code has expired. Ask your doctor for a new one.');
       case ClinicAuthErrorCode.inviteAlreadyUsed:
         return isArabic
-            ? 'رمز الدعوة هذا استُعمل قبل. ادخل برقمك والرمز السري ولا اطلب رمز جديد.'
+            ? 'استُعمل رمز الدعوة هذا مسبقاً. ادخل برقمك والرمز السري أو اطلب رمزاً جديداً.'
             : (isFrench
                   ? 'Ce code d’invitation a déjà été utilisé. Connectez-vous avec votre code PIN ou demandez un nouveau code.'
                   : 'This invitation code has already been used. Log in with your PIN or ask your doctor for a new code.');
       case ClinicAuthErrorCode.inviteRevoked:
         return isArabic
-            ? 'طبيبك بدّل رمز الدعوة هذا. استعمل الرمز الجديد.'
+            ? 'غيّر طبيبك رمز الدعوة هذا. استخدم الرمز الجديد.'
             : (isFrench
                   ? 'Cette invitation a été remplacée par votre médecin. Utilisez le nouveau code.'
                   : 'This invitation was replaced by your doctor. Use the newer code.');
       case ClinicAuthErrorCode.invalidQrFormat:
         return isArabic
-            ? 'رمز QR أو كود الدخول هذا غير صالح. ثبّت إنه من عيادتك.'
+            ? 'رمز QR أو رمز الدخول هذا غير صالح. تحقّق من أنه من عيادتك.'
             : (isFrench
                   ? 'Code QR ou code d’accès non reconnu. Vérifiez qu’il provient de votre cabinet.'
                   : 'Unrecognized clinic QR or access code. Check that it came from your doctor.');
@@ -7152,13 +7152,13 @@ class AppStrings {
                   : 'A patient account already uses this phone number or username.');
       case ClinicAuthErrorCode.weakPin:
         return isArabic
-            ? 'الرمز السري لازم يكون فيه على الأقل 4 أرقام.'
+            ? 'يجب أن يتكوّن الرمز السري من 4 أرقام على الأقل.'
             : (isFrench
                   ? 'Le code PIN doit contenir au moins 4 caractères.'
                   : 'PIN must be at least 4 characters.');
       case ClinicAuthErrorCode.accountNotFound:
         return isArabic
-            ? 'ما لقيناش حساب مريض بهذا المعرّف.'
+            ? 'لم نجد حساب مريض بهذا المعرّف.'
             : (isFrench
                   ? 'Aucun compte patient trouvé pour cet identifiant.'
                   : 'Patient account not found.');
@@ -7181,7 +7181,7 @@ class AppStrings {
                   : 'Unsupported sync packet version.');
       case ClinicianSyncErrorCode.decryptionFailed:
         return isArabic
-            ? 'تعذّر فك التشفير. ثبّت في كلمة المرور وعاود المحاولة.'
+            ? 'تعذّر فك التشفير. تحقّق من كلمة المرور وأعد المحاولة.'
             : (isFrench
                   ? 'Déchiffrement impossible. Vérifiez la phrase secrète et réessayez.'
                   : 'Unable to decrypt sync code. Check the passphrase and try again.');
@@ -7195,13 +7195,13 @@ class AppStrings {
   }
 
   String get genericActionError => isArabic
-      ? 'صار مشكل صغير، عاود حاول بعد لحظة.'
+      ? 'حدث خلل بسيط، أعد المحاولة بعد لحظة.'
       : (isFrench
             ? 'Une erreur s’est produite. Veuillez réessayer.'
             : 'Something went wrong. Please try again.');
 
   String get biometricUnlockReason => isArabic
-      ? 'أكّد هويتك باش تحل خزينة Mindora'
+      ? 'أكّد هويتك لفتح خزينة Mindora'
       : (isFrench
             ? 'Authentifiez-vous pour déverrouiller Mindora'
             : 'Authenticate to unlock your Mindora vault');
@@ -7213,7 +7213,7 @@ class AppStrings {
             : 'Confirm biometrics to enable app lock');
 
   String get clinicianBiometricReason => isArabic
-      ? 'أكّد هويتك باش تحل فضاء الطبيب'
+      ? 'أكّد هويتك لفتح فضاء الطبيب'
       : (isFrench
             ? 'Authentifiez-vous pour ouvrir l’espace médecin'
             : 'Unlock Mindora Doctor Workspace');
@@ -7223,7 +7223,7 @@ class AppStrings {
       : (isFrench ? 'Rappels quotidiens doux' : 'Gentle Check-In Reminders');
 
   String get reminderChannelDescription => isArabic
-      ? 'تذكير اختياري وبسيط باش تسجّل كيفاش تحس اليوم.'
+      ? 'تذكير اختياري وبسيط لتسجيل شعورك اليوم.'
       : (isFrench
             ? 'Rappels optionnels et bienveillants pour votre bilan quotidien.'
             : 'Optional, gentle prompts to pause and record a daily check-in.');
@@ -7289,7 +7289,7 @@ class AppStrings {
       : (isFrench ? 'Document clinique confidentiel' : 'Confidential clinical record');
 
   String get pdfExportFailedError => isArabic
-      ? 'تعذّر حفظ أو مشاركة ملف PDF. عاود المحاولة.'
+      ? 'تعذّر حفظ أو مشاركة ملف PDF. أعد المحاولة.'
       : (isFrench
             ? 'Impossible d’exporter ou de partager le PDF. Veuillez réessayer.'
             : 'Could not export or share the PDF. Please try again.');
@@ -7311,7 +7311,7 @@ class AppStrings {
             : 'Your Personal Mindora Access Card');
 
   String get welcomeCardStepsTitle => isArabic
-      ? 'كيفاش تدخل في 3 خطوات بسيطة'
+      ? 'كيفية الدخول في 3 خطوات بسيطة'
       : (isFrench
             ? 'Comment vous connecter en 3 étapes simples'
             : 'How to sign in — 3 simple steps');
@@ -7323,13 +7323,13 @@ class AppStrings {
             : '1. Open the Mindora app on your phone.');
 
   String get welcomeCardStep2 => isArabic
-      ? '2. اضغط على «امسح رمز QR متاع طبيبك»، ولا أدخل المعرّف والرمز السري أسفله.'
+      ? '2. اضغط على «امسح رمز QR الخاص بطبيبك»، أو أدخل المعرّف والرمز السري أسفله.'
       : (isFrench
             ? '2. Touchez « Scanner le QR du médecin » ou saisissez votre identifiant et votre code PIN.'
             : '2. Tap “Scan doctor’s QR”, or type your Login ID and Temporary PIN below.');
 
   String get welcomeCardStep3 => isArabic
-      ? '3. سجّل حالتك كل يوم بهدوء. تقدر تقفل أي ملاحظة خاصة باش تبقى ليك وحدك.'
+      ? '3. سجّل حالتك كل يوم بهدوء. يمكنك قفل أي ملاحظة خاصة لتبقى لك وحدك.'
       : (isFrench
             ? '3. Notez votre journée en douceur. Tout élément marqué « Privé » reste uniquement sur votre téléphone.'
             : '3. Check in gently each day. Any entry you mark “Keep just for me” stays strictly on your phone.');
@@ -7704,7 +7704,7 @@ class AppStrings {
       : (isFrench ? 'Supprimer cette note ?' : 'Delete this note?');
 
   String get deleteNoteConfirmBody => isArabic
-      ? 'سيتم إزالة الملاحظة من الملف السريري. يمكنك التراجع مباشرة بعد الحذف.'
+      ? 'ستُزال الملاحظة من الملف السريري. يمكنك التراجع مباشرة بعد الحذف.'
       : (isFrench
             ? 'Cette note sera retirée du dossier. Vous pourrez annuler juste après.'
             : 'This note will be removed from the chart. You can undo right away.');
@@ -8107,7 +8107,7 @@ class AppStrings {
             : 'Please enter your phone number or username.');
 
   String get authPinTooShortError => isArabic
-      ? 'الرمز السري لازم يكون 4 أحرف أو أرقام على الأقل.'
+      ? 'يجب أن يتكوّن الرمز السري من 4 أحرف أو أرقام على الأقل.'
       : (isFrench
             ? 'Le code PIN doit contenir au moins 4 caractères.'
             : 'PIN must be at least 4 characters.');
@@ -8248,7 +8248,7 @@ class AppStrings {
             : 'Daily medication check');
 
   String get dailyMedicationCheckHint => isArabic
-      ? 'اختيار بسيط إيه / مازال بدون أسماء أدوية أو جرعات'
+      ? 'اختيار بسيط نعم / ليس بعد دون أسماء أدوية أو جرعات'
       : (isFrench
             ? 'Simple oui / pas encore — sans noms ni doses'
             : 'Simple yes / not yet — never logs drug names or doses');

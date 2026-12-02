@@ -28,7 +28,7 @@ class ObservatoryAiService {
   }) {
     if (selectedSymptoms.isEmpty) {
       if (languageCode == 'ar') {
-        return 'شنوة أكثر إحساس أو فكرة تحسها مسيطرة على انتباهك توا؟';
+        return 'ما أكثر شعور أو فكرة تشعر أنها تسيطر على انتباهك الآن؟';
       } else if (languageCode == 'fr') {
         return 'Quel ressenti ou pensée occupe le plus votre esprit en ce moment ?';
       }
@@ -39,7 +39,7 @@ class ObservatoryAiService {
     switch (first.domain) {
       case SymptomDomain.mood:
         if (languageCode == 'ar') {
-          return 'كي تحس بالثقل هذا، هل تحسه مصحوب ببطء جسدي وإرهاق، والا بعزلة ورغبة في الهدوء؟';
+          return 'عندما تشعر بهذا الثقل، هل يرافقه بطء جسدي وإرهاق أم رغبة في الهدوء والانعزال؟';
         } else if (languageCode == 'fr') {
           return 'Cette lourdeur s’accompagne-t-elle plutôt de fatigue physique ou d’un besoin de retrait ?';
         }
@@ -47,7 +47,7 @@ class ObservatoryAiService {
 
       case SymptomDomain.anxiety:
         if (languageCode == 'ar') {
-          return 'التوتر هذا، هل هو استباق لشيء معين قادم، والا مجرد تسارع جسدي من غير موضوع واضح؟';
+          return 'هل يرتبط هذا التوتّر بتوقّع أمر قادم بعينه، أم هو مجرّد تسارع جسدي من دون سبب واضح؟';
         } else if (languageCode == 'fr') {
           return 'Cette tension est-elle liée à une anticipation précise ou à une agitation physique diffuse ?';
         }
@@ -55,7 +55,7 @@ class ObservatoryAiService {
 
       case SymptomDomain.cognitive:
         if (languageCode == 'ar') {
-          return 'الأفكار اللي تدور في ذهنك، هل تحسها تطالبك بالتحقق السريع، والا مجرد سيناريوهات للمستقبل؟';
+          return 'الأفكار التي تدور في ذهنك، هل تدفعك إلى التحقّق السريع أم هي سيناريوهات للمستقبل؟';
         } else if (languageCode == 'fr') {
           return 'Ces pensées vous poussent-elles à vérifier immédiatement, ou s’agit-il de scénarios futurs ?';
         }
@@ -63,7 +63,7 @@ class ObservatoryAiService {
 
       case SymptomDomain.attention:
         if (languageCode == 'ar') {
-          return 'صعوبة الانطلاق توا، هل هي نابعة من كثرة التفاصيل، والا من غياب الطاقة للخطوة الأولى؟';
+          return 'هل تنبع صعوبة البدء الآن من كثرة التفاصيل أم من نقص الطاقة للخطوة الأولى؟';
         } else if (languageCode == 'fr') {
           return 'La difficulté à démarrer vient-elle d’une surcharge de détails ou d’un manque d’élan ?';
         }
@@ -71,7 +71,7 @@ class ObservatoryAiService {
 
       case SymptomDomain.somatic:
         if (languageCode == 'ar') {
-          return 'الشد الجسدي هذا، هل لاحظت متى بدا بالتحديد خلال نهارك؟';
+          return 'متى لاحظت بداية هذا الشدّ الجسدي تحديداً خلال يومك؟';
         } else if (languageCode == 'fr') {
           return 'À quel moment de la journée avez-vous senti cette tension physique s’installer ?';
         }
@@ -79,7 +79,7 @@ class ObservatoryAiService {
 
       case SymptomDomain.stress:
         if (languageCode == 'ar') {
-          return 'هل تحس المحيط داير بيك حاد وصاخب أكثر من المعتاد، والا تحس برغبة في الانعزال التام؟';
+          return 'هل يبدو المحيط حولك صاخباً وحادّاً أكثر من المعتاد، أم تشعر برغبة في الانفصال والهدوء؟';
         } else if (languageCode == 'fr') {
           return 'L’environnement vous paraît-il trop stimulant et bruyant, ou ressentez-vous une coupure ?';
         }
@@ -155,7 +155,7 @@ class ObservatoryAiService {
 
       final strategyText = intensity >= 7
           ? 'تخفيف الحمل الحسي وتطبيق تمرين تنفس مهدئ (4-4-4-4) لتخفيض استثارة الجهاز العصبي دون إجبار نفسك على حل المشكلات الآن.'
-          : 'خطوة ميكرو-بسيطة تدوم دقيقتين أو تثبيت حسي (5-4-3-2-1) لإعادة وصل الانتباه باللحظة الحاضرة.';
+          : 'خطوة صغيرة وبسيطة تدوم دقيقتين أو تثبيت حسي (5-4-3-2-1) لإعادة وصل الانتباه باللحظة الحاضرة.';
 
       return (analysis: analysisText, stabilizingStrategy: strategyText);
     }

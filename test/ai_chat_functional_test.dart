@@ -136,7 +136,7 @@ void main() {
         expect(prompt, contains('clinical_intake_note'));
         expect(prompt, contains('65+ older adult'));
         expect(prompt, contains('Be extra brief and calming.'));
-        expect(prompt, contains('تحدث بلهجة تونسية دافئة'));
+        expect(prompt, contains('تحدّث بعربية فصحى ميسّرة ودافئة'));
       },
     );
 

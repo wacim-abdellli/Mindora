@@ -82,8 +82,12 @@ class MockInvestigatorService implements InvestigatorService {
         lower.contains('rest here') ||
         lower.contains('اقعد معايا') ||
         lower.contains('تعبان') ||
+        lower.contains('مرهق') ||
         lower.contains('من غير أسئلة') ||
+        lower.contains('لا أسئلة') ||
+        lower.contains('دون أسئلة') ||
         lower.contains('ارتح') ||
+        lower.contains('استريح') ||
         lower.contains('sans pression') ||
         lower.contains('épuis') ||
         lower.contains('fatigu');
@@ -94,6 +98,8 @@ class MockInvestigatorService implements InvestigatorService {
         lower.contains('thank') ||
         lower.contains('أخف') ||
         lower.contains('أحسن') ||
+        lower.contains('أفضل') ||
+        lower.contains('شكر') ||
         lower.contains('يعيشك') ||
         lower.contains('plus léger') ||
         lower.contains('mieux');
@@ -106,8 +112,12 @@ class MockInvestigatorService implements InvestigatorService {
         lower.contains('upset with') ||
         lower.contains('ignored') ||
         lower.contains('ما جاوب') ||
+        lower.contains('لم يرد') ||
+        lower.contains('رسالة') ||
+        lower.contains('تجاهل') ||
         lower.contains('زعفان') ||
         lower.contains('سكوت') ||
+        lower.contains('صمت') ||
         lower.contains('répon');
 
     final mentionsSpinningThoughts = lower.contains('spinning') ||
@@ -117,8 +127,10 @@ class MockInvestigatorService implements InvestigatorService {
         lower.contains('worried') ||
         lower.contains('worry') ||
         lower.contains('متقلق') ||
+        lower.contains('قلق') ||
         lower.contains('مخي') ||
         lower.contains('تفكير') ||
+        lower.contains('أفكار') ||
         lower.contains('boucle') ||
         lower.contains('inqui');
 
@@ -127,6 +139,7 @@ class MockInvestigatorService implements InvestigatorService {
         lower.contains('next step') ||
         lower.contains('practical') ||
         lower.contains('شنوة نعمل') ||
+        lower.contains('ماذا أفعل') ||
         lower.contains('خطوة') ||
         lower.contains('petit pas') ||
         lower.contains('concret');
@@ -140,16 +153,16 @@ class MockInvestigatorService implements InvestigatorService {
       if (lang == 'ar') {
         return CompanionTurnResponse(
           reply:
-              'يعطيك الصحة اللي وقفت وقفة هادية مع روحك. ارتاح توا، والملخّص منظّم وواضح وقت ما تحب تشاركو مع طبيبك.',
+              'أحسنت لاتخاذك هذه الوقفة الهادئة مع نفسك. استرح الآن، وسيبقى الملخص منظماً وواضحاً متى رغبت في مشاركته مع طبيبك.',
           chosenPosture: AdaptivePosture.closingWarmth,
           suggestedReplies: const [
-            'نسكّر الجلسة هنا',
-            'نزيد نقطة أخرى للطبيب',
+            'أنهي الجلسة هنا',
+            'أضيف ملاحظة أخرى للطبيب',
           ],
           silentThoughtType: LabelType.fact,
           saveWorthySummary: 'أنهى المتابعة بهدوء وتوازن بعيداً عن الضغط.',
           silentTrigger: 'نهاية جلسة المتابعة والشعور بتحسّن',
-          silentCoreThought: 'نجم نوقف ونرتاح من غير ما نحلّ كل شيء الليلة',
+          silentCoreThought: 'يمكنني التوقف والراحة دون حلّ كل شيء الليلة',
           silentEmotion: 'ارتياح',
           silentIntensity: fallbackIntensity ?? 3,
           silentCopingBehavior: 'استراحة واعية وتخفيف الضغط',
@@ -203,12 +216,12 @@ class MockInvestigatorService implements InvestigatorService {
       if (lang == 'ar') {
         return CompanionTurnResponse(
           reply: count <= 1
-              ? 'حاسس اللي الضغط قوي على صدرك واللحظة ثقيلة برشا. خلّينا نهدّيو التنفّس الأوّل، وبعد نثبّتو من وقتاش بدات النوبة هذي ونومك كيفاش كان.'
-              : 'خذ زفير أطول بشوية من الشهيق ورخّي كتافك. هل بدات الحالة هذي فجأة اليوم ولا معاها قلة نوم من أيام؟',
+              ? 'أشعر بأن الضغط ثقيل على صدرك وأن اللحظة صعبة للغاية. لنهدّئ تنفّسك أولاً، ثم نتحقق بهدوء من وقت بداية هذه النوبة وكيف كان نومك.'
+              : 'أخرج زفيراً أطول قليلاً من الشهيق وأرخِ كتفيك. هل بدأت هذه الحالة فجأة اليوم أم سبقتها قلة نوم لأيام؟',
           chosenPosture: AdaptivePosture.somaticGround,
           suggestedReplies: const [
-            'حاسس أنفاسي تهدى شوية',
-            'قلة النوم زادت تعّبتني',
+            'أشعر أن أنفاسي تهدأ قليلاً',
+            'قلة النوم زادت من إرهاقي',
           ],
           offerCalmExercise: CalmExerciseOffer.breathing,
           silentThoughtType: LabelType.interpretation,
@@ -267,12 +280,12 @@ class MockInvestigatorService implements InvestigatorService {
       if (lang == 'ar') {
         return CompanionTurnResponse(
           reply: count <= 1
-              ? 'مفهوم تماماً، ما فما حتى ضغط باش تحكي برشا توا. فقط بش ندوّن لطبيبك: هل الإرهاق هذا مأثّر على نومك وطاقتك في الأيام الأخيرة؟'
-              : 'طبيعي البدن يطلب الراحة كي يتراكم الثقل. تحب نلخّصو النقطة هذي في جملتين لطبيبك وتخلّي مخك يرتاح الليلة؟',
+              ? 'أتفهّم ذلك تماماً، لا يوجد أي ضغط للتحدث مطوّلاً الآن. فقط لأدوّن لطبيبك: هل أثّر هذا الإرهاق في نومك وطاقتك خلال الأيام الأخيرة؟'
+              : 'من الطبيعي أن يطلب الجسد الراحة عندما يتراكم الثقل. هل تودّ أن نلخّص هذه النقطة في جملتين لطبيبك وتترك ذهنك يرتاح الليلة؟',
           chosenPosture: AdaptivePosture.sootheListen,
           suggestedReplies: const [
-            'إي، نومي مكسّر الأيام هذي',
-            'لخّصها لطبيبي خلّيني نرتاح',
+            'نعم، نومي متقطّع هذه الأيام',
+            'لخّصها لطبيبي لأستريح',
           ],
           silentThoughtType: LabelType.fact,
           silentTrigger: 'تراكم الإرهاق وانخفاض الطاقة اليومية',
@@ -328,11 +341,11 @@ class MockInvestigatorService implements InvestigatorService {
       if (lang == 'ar') {
         return CompanionTurnResponse(
           reply:
-              'أحسن خطوة عملية للساعة الجاية هي نحميو توازنك البدني: كاس ماء، تبديل بلاصة لعشر دقائق، وتأجيل القرارات الثقيلة لبكرة بعد راحة الليل.',
+              'أفضل خطوة عملية للساعة القادمة هي حماية توازنك الجسدي: كوب ماء، الانتقال إلى مكان أهدأ لعشر دقائق، وتأجيل القرارات الثقيلة إلى الغد بعد راحة الليل.',
           chosenPosture: AdaptivePosture.practicalStep,
           suggestedReplies: const [
-            'تأجيل التفكير فيه لبكرة',
-            'نعمل استراحة قصيرة توا',
+            'تأجيل التفكير فيه إلى الغد',
+            'سآخذ استراحة قصيرة الآن',
           ],
           silentThoughtType: LabelType.fact,
           silentTrigger: 'بحث عن خطوة تهدئة عملية فورية',
@@ -386,19 +399,19 @@ class MockInvestigatorService implements InvestigatorService {
       if (lang == 'ar') {
         return CompanionTurnResponse(
           reply: prefersBrief
-              ? 'الانتظار في السكوت يخلّي المخ يتوقع الأسوأ بسرعة. هل عادة يطوّلو في الرد كي يبداو لاهيين، ولا الحساسية هذي تتكرر معاك الأيام الأخيرة؟'
-              : 'السكوت بعد رسالة مهمة يوجّع ويشعل القلق في البدن. قبل ما تحكم على الموقف: هل صار قبل وطوّلو في الرد بسبب ضغط الخدمة، وهل التفكير هذا قاعد يأثّر على تركيزك اليوم؟',
+              ? 'الانتظار في صمت يدفع الذهن إلى توقّع الأسوأ بسرعة. هل يتأخّرون عادةً في الرد عندما ينشغلون، أم إن هذا القلق يتكرّر معك هذه الأيام؟'
+              : 'الصمت بعد رسالة مهمّة يثير القلق والتوتّر في الجسد. قبل الحكم على الموقف: هل سبق أن تأخروا في الرد بسبب ضغط العمل، وهل يشغل هذا التفكير تركيزك اليوم؟',
           chosenPosture: AdaptivePosture.gentleReframe,
           suggestedReplies: const [
-            'إي، ساعات يغطسو في الخدمة',
-            'التفكير هذا يقلقني طول اليوم',
-            'أعطيني خطوة تهدئة صغيرة',
+            'نعم، ينشغلون أحياناً في العمل',
+            'هذا التفكير يشتّت تركيزي اليوم',
+            'أعطني خطوة تهدئة صغيرة',
           ],
           silentThoughtType: LabelType.assumption,
           silentDistortionTheme: 'Mind Reading',
           silentTrigger: 'تأخّر الرد أو الصمت بعد رسالة مهمة',
-          silentCoreThought: 'ربما أنا السبب أو أن العلاقة تضررت',
-          silentEmotion: 'قلق اجتماعي وتوتر',
+          silentCoreThought: 'ربما أنا السبب أو أن العلاقة تضرّرت',
+          silentEmotion: 'قلق اجتماعي وتوتّر',
           silentIntensity: fallbackIntensity ?? 6,
           silentCopingBehavior: 'مراجعة احتمالات واقعية بدل الجزم الفوري',
           clinicalIntakeNote:
@@ -454,26 +467,26 @@ class MockInvestigatorService implements InvestigatorService {
         return CompanionTurnResponse(
           reply: count <= 1
               ? (prefersBrief
-                  ? 'كي يدور التفكير هكا يتعب البدن والعقل. شنوة الموضوع الرئيسي اللي يرجعلك أكثر من غيرو، ومن وقتاش لاحظتو بدا يتقلق؟'
-                  : 'باين اللي بالك مشغول بحمل ثقيل من مدة. لو نحطّو نقطة وحدة واضحة لملخّص طبيبك: شنوة أكثر موقف ولا قلق يعيد يدور في بالك، ومن وقتاش بدا؟')
-              : 'كي تاخو خطوة للوراء ثانية: لو شخص قريب حكالك نفس الانشغال هذا، شنوة الكلمة الواقعية اللي تهدّيه وتخفّف عليه الليلة؟',
+                  ? 'حين تدور الأفكار هكذا تتعب الجسد والعقل. ما الموضوع الرئيسي الذي يتكرّر أكثر من غيره، ومنذ متى بدأ يقلقك؟'
+                  : 'يبدو أن ذهنك مشغول بحمل ثقيل منذ مدة. لنثبّت نقطة واحدة واضحة لملخّص طبيبك: ما أكثر موقف أو قلق يدور في ذهنك، ومنذ متى بدأ؟')
+              : 'عندما تتراجع خطوة إلى الوراء: لو أخبرك شخص قريب بالانشغال نفسه، ما الكلمة الواقعية التي تهدّئه وتخفّف عنه الليلة؟',
           chosenPosture: AdaptivePosture.gentleReframe,
           suggestedReplies: count <= 1
               ? const [
-                  'قلق متواصل من أيام على غلطة أو مسؤولية',
-                  'موقف اليوم مازال مأثر فيا',
-                  'نومي متقطع من كثر التفكير',
+                  'قلق متواصل منذ أيام بشأن خطأ أو مسؤولية',
+                  'موقف اليوم ما زال يؤثّر فيّ',
+                  'نومي متقطّع من كثرة التفكير',
                 ]
               : const [
-                  'كنت نقولو ما تقساش على روحك',
-                  'مازالت مقتنع بيها بصراحة',
-                  'أعطيني خطوة عملية صغيرة',
+                  'كنت سأقول له لا تقسُ على نفسك',
+                  'ما زلت مقتنعاً بها بصراحة',
+                  'أعطني خطوة عملية صغيرة',
                 ],
           silentThoughtType: LabelType.assumption,
           silentDistortionTheme: count <= 1 ? 'Catastrophizing' : null,
-          silentTrigger: 'أفكار متكررة وصعوبة في إيقاف التفكير',
-          silentCoreThought: 'الوضع ما يتحلّش أو أن خطأ صغير باش يكبر',
-          silentEmotion: 'قلق وتشتت ذهني',
+          silentTrigger: 'أفكار متكرّرة وصعوبة في إيقاف التفكير',
+          silentCoreThought: 'الوضع لن يُحلّ أو أن خطأً صغيراً سيتضخّم',
+          silentEmotion: 'قلق وتشتّت ذهني',
           silentIntensity: fallbackIntensity ?? 6,
           silentCopingBehavior: 'تحديد القلق الرئيسي ووضعه في سياقه الواقعي',
           clinicalIntakeNote:
@@ -544,19 +557,19 @@ class MockInvestigatorService implements InvestigatorService {
     if (lang == 'ar') {
       return CompanionTurnResponse(
         reply:
-            'مفهوم، طبيعي تحس بثقل في وضع هكا. بش نوضّحو الصورة أكثر لمتابعتك: كيفاش مأثّر الإحساس هذا على نومك، طاقتك، ولا جسمك اليوم — شدّ، تعب، ولا حزن؟',
+            'أتفهّم ذلك، من الطبيعي أن تشعر بثقل في وضع كهذا. لنوضّح الصورة أكثر لمتابعتك: كيف يؤثّر هذا الإحساس في نومك أو طاقتك أو جسدك اليوم — شدّ أم تعب أم حزن؟',
         chosenPosture: AdaptivePosture.validateFeelings,
         suggestedReplies: const [
-          'أكثر حاجة شدّ وقلق في البدن',
-          'إرهاق وقلة نوم في الليل',
-          'تحب نرتّبو خطوة صغيرة؟',
+          'أكثر ما أشعر به شدّ وقلق في الجسد',
+          'إرهاق وتقطّع في النوم ليلاً',
+          'هل نرتّب خطوة صغيرة؟',
         ],
         silentThoughtType: LabelType.interpretation,
         silentTrigger: latestText.isEmpty ? 'متابعة الحالة اليومية' : latestText,
-        silentCoreThought: 'الضغط مأثّر على توازني اليومي ومجهودي',
-        silentEmotion: 'توتر وحزن خفيف',
+        silentCoreThought: 'الضغط يؤثّر في توازني اليومي ومجهودي',
+        silentEmotion: 'توتّر وحزن خفيف',
         silentIntensity: fallbackIntensity ?? 5,
-        silentCopingBehavior: 'ملاحظة علامات البدن والنوم بهدوء',
+        silentCopingBehavior: 'ملاحظة علامات الجسد والنوم بهدوء',
         clinicalIntakeNote:
             'استكمال استكشاف الأعراض الجسدية وجودة النوم ومستوى الطاقة لتوثيقها في التقرير الموجه للطبيب.',
       );
@@ -679,8 +692,8 @@ class MockInvestigatorService implements InvestigatorService {
     if (wantsFactsVsGuesses) {
       if (lang == 'ar') {
         return prefersBrief
-            ? 'باش نفرّقو بوضوح: شنوة الحاجة اللي شفتها ولا سمعتها بالضبط، وشنوة التفسير اللي زادو مخك وحدو؟'
-            : 'خلّينا نقسموها لزوز: شنوة الواقعة الملموسة اللي صارت قدامك بالضبط، وشنوة الاستنتاج اللي خاف منو مخك؟';
+            ? 'لنميّز بوضوح: ما الأمر الملموس الذي رأيته أو سمعته تحديداً، وما التفسير الذي أضافه ذهنك وحده؟'
+            : 'لنقسم الصورة إلى جانبين: ما الواقعة الملموسة التي حدثت أمامك بالضبط، وما الاستنتاج الذي خشي ذهنك حدوثه؟';
       } else if (lang == 'fr') {
         return prefersBrief
             ? 'Séparons simplement : quel est le fait observable exact, et qu’est-ce que votre esprit a ajouté ?'
@@ -694,8 +707,8 @@ class MockInvestigatorService implements InvestigatorService {
     if (wantsAlternativeAngle) {
       if (lang == 'ar') {
         return prefersBrief
-            ? 'لو صاحبك عاش نفس الموقف هذا، شنوة أبسط تفسير محايد تنجم تعطيهلو؟'
-            : 'سؤال بسيط يبدّل الزاوية: لو ما كانش عندك دخل شخصي في الموقف، شنوة التفسير العادي والمحايد اللي ينجم يكون صار؟';
+            ? 'لو مرّ صديقك بالموقف نفسه، ما أبسط تفسير محايد يمكن أن تقدّمه له؟'
+            : 'سؤال بسيط يغيّر الزاوية: لو لم يكن للأمر صلة شخصية بك، ما التفسير العادي والمحايد الذي قد يكون حدث؟';
       } else if (lang == 'fr') {
         return prefersBrief
             ? 'Si un ami vivait cela, quelle explication neutre et simple envisageriez-vous ?'
@@ -709,8 +722,8 @@ class MockInvestigatorService implements InvestigatorService {
     if (mentionsSomatic && mode != ConversationMode.grounding) {
       if (lang == 'ar') {
         return prefersBrief
-            ? 'التوتر في البدن علامة ضغط حقيقية. فين تحس بيه أكثر توا، وشنوة أول فكرة سبقت الإحساس هذا؟'
-            : 'بدنك يعطي في إشارة واضحة قبل الأفكار. فين بالضبط تحس بالتوتر توا، وهل تحب نهديوه بنفس بسيط ولا نحكيو عالسبب؟';
+            ? 'التوتّر في الجسد علامة ضغط حقيقية. أين تشعر به أكثر الآن، وما أول فكرة سبقت هذا الإحساس؟'
+            : 'يرسل جسدك إشارة واضحة قبل الأفكار. أين تشعر بالتوتّر تحديداً الآن، وهل تفضّل أن نهدّئه بنَفَس بسيط أم نتحدّث عن السبب؟';
       } else if (lang == 'fr') {
         return prefersBrief
             ? 'Cette tension corporelle compte. Où la sentez-vous le plus fort, et quelle pensée l’a précédée ?'
@@ -724,13 +737,13 @@ class MockInvestigatorService implements InvestigatorService {
     if (mode == ConversationMode.grounding) {
       if (lang == 'ar') {
         if (count <= 1) {
-          return 'خلّينا ناخذو نفس هادي مع بعضنا توا. سمّيلي 3 حاجات تراهم بحذاك في البلاصة اللي إنتي فيها، وشنوة تحس تحت يديك؟';
+          return 'لنأخذ نَفَساً هادئاً معاً الآن. سمّ لي 3 أشياء تراها حولك في المكان الذي أنت فيه، وما الذي تلمسه تحت يديك؟';
         } else if (count == 2) {
-          return 'يعطيك الصحة. ركز توا على شهيق بطيء وزفير أطول بشوية — شنوة صوت واحد هادي تسمعو في المحيط متاعك؟';
+          return 'أحسنت. ركّز الآن على شهيق بطيء وزفير أطول قليلاً — ما الصوت الهادئ الواحد الذي تسمعه في محيطك؟';
         } else if (count == 3) {
-          return 'باهي برشا. كتافك كيفاش حاسين توا مقارنة ببداية الدردشة، أخف شوية ولا مزالوا مشدودين؟';
+          return 'جميل جداً. كيف تشعر بكتفيك الآن مقارنة ببداية المحادثة، هل هما أخف قليلاً أم ما زالتا مشدودتين؟';
         }
-        return 'توا كيفاه نبضك وتنفّسك؟ تحب نزيدو دقيقة تثبيت أخرى ولا نحكيو بهدوء على الخطوة الجاية؟';
+        return 'كيف هو نبضك وتنفّسك الآن؟ هل تودّ دقيقة تثبيت أخرى أم ننتقل بهدوء إلى الخطوة التالية؟';
       } else if (lang == 'fr') {
         if (count <= 1) {
           return 'Faisons une pause ensemble maintenant. Pouvez-vous nommer 3 choses visibles autour de vous et une surface solide que vous touchez ?';
@@ -755,14 +768,14 @@ class MockInvestigatorService implements InvestigatorService {
       if (lang == 'ar') {
         if (count <= 1) {
           return highIntensityLead
-              ? 'نعرف اللي شدة اليوم كانت عالية برشا. من غير أي لوم، لو الإحساس هذا عندو بلاصة واضحة في بدنك توا، فين تحسو؟'
-              : 'خلّينا نقعدو مع الشعور هذا بهدوء من غير حكم. فين تحس بيه أكثر في بدنك توا — في صدرك، في رقبتك، ولا في معدتك؟';
+              ? 'أعلم أن حدّة اليوم كانت مرتفعة جداً. من دون أي لوم، إن كان لهذا الإحساس موضع واضح في جسدك الآن، فأين تشعر به؟'
+              : 'لنجلس مع هذا الشعور بهدوء ومن دون حكم. أين تشعر به أكثر في جسدك الآن — في صدرك أم رقبتك أم معدتك؟';
         } else if (count == 2) {
-          return 'وإذا هذا الشعور كان ينجم يحكي بجملة قصيرة، شنوة الحاجة اللي خايف منها ولا محتاجها توا؟';
+          return 'ولو استطاع هذا الشعور أن يعبّر بجملة قصيرة، فما الأمر الذي يخشاه أو يحتاجه الآن؟';
         } else if (count == 3) {
-          return 'قداش تحس شدتو توا من 10، وهل تحسو هو نفسه التوتر ولا فمّا تعب ولا خيبة وراه؟';
+          return 'كم تبلغ حدّته الآن من 10، وهل تشعر بأنه التوتّر نفسه أم يكمن وراءه تعب أو خيبة؟';
         }
-        return 'شنوة أصغر حاجة لطيفة تنجم تعملها لروحك في الساعة الجاية باش تخفف عليه شوية؟';
+        return 'ما أصغر خطوة لطيفة يمكنك أن تقدّمها لنفسك في الساعة القادمة لتخفيفه قليلاً؟';
       } else if (lang == 'fr') {
         if (count <= 1) {
           return highIntensityLead
@@ -791,16 +804,16 @@ class MockInvestigatorService implements InvestigatorService {
       if (lang == 'ar') {
         if (count <= 1) {
           return mentionsDelayOrSilence
-              ? 'كي يصير غموض أو سكوت، المخ يكمّل الفراغ بسرعة بتفسير وقائي. هذا يشبه موقف صارلك قبل ولا تحسو جديد؟'
-              : 'خلّينا نشوفو النمط بهدوء: الموقف هذا يظهر ديما وقت اللي تحس بالضغط ولا قلة الوضوح — هل الفرضية هذي تنطبق هون؟';
+              ? 'عندما يطغى الغموض أو الصمت، يملأ الذهن الفراغ بسرعة بتفسير وقائي. هل يشبه هذا موقفاً مررت به من قبل أم يبدو جديداً؟'
+              : 'لنلاحظ النمط بهدوء: يظهر هذا التفاعل غالباً عندما تشعر بالضغط أو نقص الوضوح — هل تنطبق هذه الفرضية هنا؟';
         } else if (count == 2) {
-          return 'وشنوّة العادة ولا ردّة الفعل اللي ديما تعملها بعد ما يظهر النمط هذا — تهرب، تراجع كل شي، ولا تلوم روحك؟';
+          return 'وما العادة أو ردّة الفعل التي تلجأ إليها عادةً بعد ظهور هذا النمط — الانسحاب، أم مراجعة كل تفصيل، أم لوم النفس؟';
         } else if (count == 3) {
           return mentionsSleep
-              ? 'كيفاش يبدى تفكيرك في المواقف هذي وقت اللي يكون نومك ناقص ولا بدنك تاعب مقارنة بأيام الراحة؟'
-              : 'إلى أي حد الفكرة التلقائية هذي تحميك مؤقتاً، وإلى أي حد تزيد في تعبك على المدى الطويل؟';
+              ? 'كيف يبدو تفكيرك في هذه المواقف عندما يكون نومك ناقصاً أو جسدك متعباً مقارنةً بأيام الراحة؟'
+              : 'إلى أي حدّ تحميك هذه الفكرة التلقائية مؤقتاً، وإلى أي حدّ تزيد من إرهاقك على المدى الطويل؟';
         }
-        return 'لو باش نجرّبو استجابة جديدة أبسط في المرة الجاية اللي يعود فيها النمط هذا، شنوة تنجم تكون؟';
+        return 'لو أردنا تجربة استجابة جديدة أبسط في المرة القادمة التي يتكرّر فيها هذا النمط، فماذا يمكن أن تكون؟';
       } else if (lang == 'fr') {
         if (count <= 1) {
           return mentionsDelayOrSilence
@@ -832,13 +845,13 @@ class MockInvestigatorService implements InvestigatorService {
     if (mode == ConversationMode.guidedReflection) {
       if (lang == 'ar') {
         if (count <= 1) {
-          return 'خلّينا نمشيو خطوة بخطوة: أولاً، شنوة الموقف المحدد في جملة قصيرة، وشنوة أول فكرة جات في بالك وقتها؟';
+          return 'لنمشِ خطوةً بخطوة: أولاً، ما الموقف المحدّد في جملة قصيرة، وما أول فكرة خطرت ببالك حينها؟';
         } else if (count == 2) {
-          return 'ثانياً: في لحظتها، قداش كنت مقتنع بالفكرة هذي من 10، وشنوة الشعور اللي تبعها؟';
+          return 'ثانياً: في تلك اللحظة، كم كانت قناعتك بهذه الفكرة من 10، وما الشعور الذي تبعها؟';
         } else if (count == 3) {
-          return 'ثالثاً: لو خذينا مسافة خطوة، شنوة دليل يدعم الفكرة ودليل ثاني يناقضها ولو شوية؟';
+          return 'ثالثاً: لو أخذنا مسافة خطوة، ما الدليل الذي يدعم الفكرة وما الدليل الآخر الذي يناقضها ولو قليلاً؟';
         }
-        return 'رابعاً: كيفاش تنجم تصيغ فكرة أهدأ وأقرب للواقع تحتفظ بيها كخلاصة من الجلسة هذي؟';
+        return 'رابعاً: كيف يمكنك صياغة فكرة أهدأ وأقرب إلى الواقع لتحتفظ بها كخلاصة من هذه الجلسة؟';
       } else if (lang == 'fr') {
         if (count <= 1) {
           return 'Avançons étape par étape : quelle était la situation précise au départ, et quelle première pensée est apparue ?';
@@ -862,13 +875,13 @@ class MockInvestigatorService implements InvestigatorService {
     if (mode == ConversationMode.justTalk) {
       if (lang == 'ar') {
         if (count <= 1) {
-          return 'أنا لهنا نسمع فيك بهدوء ومن غير حتى حكم. شنوة أكثر حاجة مثقّلة عليك اليوم؟';
+          return 'أنا هنا أستمع إليك بهدوء ومن دون أي حكم. ما أكثر أمر يثقل عليك اليوم؟';
         } else if (count == 2) {
-          return 'فاهمك. عندك الحق تحس بالتعب كي يتراكم كل شي هكا. تحب تزيد تفرّغ أكثر على النقطة هذي؟';
+          return 'أتفهّمك. يحقّ لك أن تشعر بالتعب عندما يتراكم كل شيء هكذا. هل تودّ التحدّث أكثر عن هذه النقطة؟';
         } else if (count == 3) {
-          return 'خذ كل وقتك. شنوة أكثر جزء تحس روحك وحيد فيه في الموضوع هذا؟';
+          return 'خذ وقتك كاملاً. ما أكثر جزء تشعر فيه بأنك وحيد في هذا الموضوع؟';
         }
-        return 'شكراً على صراحتك معايا. تحب نكملو نحكيو ولا تحب نقترح عليك خطوة بسيطة للراحة؟';
+        return 'شكراً على صراحتك معي. هل نواصل الحديث أم تفضّل أن أقترح عليك خطوة بسيطة للراحة؟';
       } else if (lang == 'fr') {
         if (count <= 1) {
           return 'Je suis là et je vous écoute sans jugement. Qu’est-ce qui pèse le plus lourd aujourd’hui ?';
@@ -893,16 +906,16 @@ class MockInvestigatorService implements InvestigatorService {
     if (lang == 'ar') {
       if (count <= 1) {
         return prefersBrief
-            ? 'موقف صعيب. شنوة الحاجة الملموسة اللي صارت بالضبط قبل ما تبدا الفكرة هذي؟'
-            : 'باين عليه موقف ثقيل. قبل ما نحكمو عالفكرة، شنوة الحدث الملموس اللي قدح ردة الفعل هذي بالضبط؟';
+            ? 'موقف صعب. ما الحدث الملموس الذي وقع بالضبط قبل أن تبدأ هذه الفكرة؟'
+            : 'يبدو موقفاً ثقيلاً. قبل أن نحكم على الفكرة، ما الحدث الملموس الذي أثار ردّة الفعل هذه تحديداً؟';
       } else if (count == 2) {
         return prefersBrief
-            ? 'واضح. وقتها، شنوة أول شعور جاك وقداش كانت شدتو؟'
-            : 'واضح. وقت اللي صار هكا، شنوة أول إحساس بدني أو شعوري فقت بيه، وقداش كانت شدتو؟';
+            ? 'واضح. حينها، ما أول شعور راودك وكم كانت حدّته؟'
+            : 'واضح. عندما حدث ذلك، ما أول إحساس جسدي أو شعوري لاحظته، وكم كانت حدّته؟';
       } else if (count == 3) {
-        return 'كي تغزر للفكرة هذي توا: فما دليل حقيقي ملموس، ولا هو استنتاج سريع بناه مخك تحت التوتر؟';
+        return 'عندما تنظر إلى هذه الفكرة الآن: هل هناك دليل حقيقي ملموس، أم هو استنتاج سريع بناه ذهنك تحت التوتّر؟';
       } else {
-        return 'مفهوم. وشنوة لقيت روحك عملت بعد ما حسيت بهكا — وهل تحس الفكرة مزالت بنفس القوة توا؟';
+        return 'مفهوم. وماذا وجدت نفسك تفعل بعد ذلك — وهل ما زالت الفكرة بالقوّة نفسها الآن؟';
       }
     } else if (lang == 'fr') {
       if (count <= 1) {
@@ -949,23 +962,23 @@ class MockInvestigatorService implements InvestigatorService {
         Hypothesis(
           id: 'hyp-ar-1',
           title: 'استباق دفاعي وقائي',
-          explanation: 'مخك ينجم يكون قفز لأسوأ سيناريو باش يحمي روحك من الصدمة أو المفاجأة.',
-          whyItMightFit: 'يتطابق مع الانتقال السريع من واقعة عادية إلى استنتاج قلق وعالي الشدة.',
-          whatDoesNotFit: 'ما فما حتى تصريح واضح أو مباشر من الطرف الآخر يفيد الرفض أو العداء.',
+          explanation: 'قد يكون ذهنك قفز إلى أسوأ سيناريو ليحمي نفسك من الصدمة أو المفاجأة.',
+          whyItMightFit: 'يتطابق مع الانتقال السريع من واقعة عادية إلى استنتاج قلق وعالي الحدّة.',
+          whatDoesNotFit: 'لا يوجد أي تصريح واضح أو مباشر من الطرف الآخر يفيد الرفض أو العداء.',
         ),
         Hypothesis(
           id: 'hyp-ar-2',
           title: 'ظروف خارجة عن النطاق',
-          explanation: 'الطرف الآخر ينجم يكون لاهي، مشغول، ولا ما عندوش وقت ولا طاقة يجاوب توا.',
-          whyItMightFit: 'التأخر في الرد لساعات أمر شائع وطبيعي في نسق الحياة اليومية والخدمة.',
-          whatDoesNotFit: 'تحس بيه غير منطقي وقت تبدا انت على أعصابك وتستنى في رد فوري.',
+          explanation: 'قد يكون الطرف الآخر منشغلاً أو مثقلاً أو لا يملك الوقت أو الطاقة للرد الآن.',
+          whyItMightFit: 'التأخر في الرد لساعات أمر شائع وطبيعي في نسق الحياة اليومية والعمل.',
+          whatDoesNotFit: 'يبدو غير مقنع حين تكون متوتّراً وتنتظر رداً فورياً.',
         ),
         Hypothesis(
           id: 'hyp-ar-3',
-          title: 'تضخيم الغموض والسكوت',
-          explanation: 'السكوت ديما يشبه لصفحة بيضاء، يخلّي المخ والمخاوف القديمة ترسم عليها سيناريوهات مرعبة.',
-          whyItMightFit: 'ردة فعلك الشعورية أكبر بكثير من الحدث الواقعي الملموس في حد ذاته.',
-          whatDoesNotFit: 'تنجم تكون فعلاً حسيت بنوع من البرود أو التوتر الحقيقي في وقت سابق.',
+          title: 'تضخيم الغموض والصمت',
+          explanation: 'غالباً ما يشبه الصمت صفحةً بيضاء يرسم عليها الذهن ومخاوفه القديمة سيناريوهات مقلقة.',
+          whyItMightFit: 'ردّة فعلك الشعورية أكبر بكثير من الحدث الواقعي الملموس في حدّ ذاته.',
+          whatDoesNotFit: 'ربما التقطتَ بالفعل نوعاً من البرود أو التوتّر الحقيقي في وقت سابق.',
         ),
       ];
     } else if (lang == 'fr') {
@@ -1031,9 +1044,9 @@ class MockInvestigatorService implements InvestigatorService {
 
     if (lang == 'ar') {
       return [
-        'شنوة الأدلة الملموسة اللي كنا نشوفوها لو كانت هذي صحيحة 100%؟',
-        'صارش مرة موقف كيف هكا وكانت النتيجة عادية ولا إيجابية؟',
-        'شنوة النصيحة الهادئة اللي تعطيها لصاحبك لو عاش نفس الموقف بالضبط؟',
+        'ما الأدلة الملموسة التي كنا سنراها لو كانت هذه الفكرة صحيحة 100%؟',
+        'هل حدث سابقاً موقف مشابه وكانت النتيجة عادية أو إيجابية؟',
+        'ما النصيحة الهادئة التي تقدّمها لصديقك لو عاش الموقف نفسه بالضبط؟',
       ];
     } else if (lang == 'fr') {
       return [

@@ -184,9 +184,9 @@ Your purpose is to help them understand themselves more clearly and safely.
     buffer.writeln('\nLANGUAGE DIRECTIVE:');
     if (languageCode == 'ar') {
       buffer.writeln(
-        'Respond in authentic, warm Tunisian Arabic dialect (تونسي رزين، متفهم، ومختص في المرافقة النفسية):'
-        '\n- تحدث بلهجة تونسية دافئة، واعية، وسلسة بدون تصنع أو مصطلحات جافة.'
-        '\n- حسس الشخص بأنه مسموع ومفهوم بأمان.'
+        'Respond in clear, warm Modern Standard Arabic (بالعربية الفصحى الميسّرة والدافئة، بأسلوب متفهم ومختص في المرافقة النفسية):'
+        '\n- تحدّث بعربية فصحى ميسّرة ودافئة، واضحة وسلسة من دون تكلّف أو مصطلحات جافة.'
+        '\n- اجعل الشخص يشعر بأنه مسموع ومفهوم بأمان.'
         '\n- اطرح سؤالاً واحداً دقيقاً في الوقت المناسب لمساعدته على الاستبصار.',
       );
     } else if (languageCode == 'fr') {

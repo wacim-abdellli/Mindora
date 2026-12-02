@@ -183,7 +183,7 @@ void main() {
           languageCode: 'ar',
         );
 
-        expect(contextAr.contains('تحدث بلهجة تونسية دافئة'), isTrue);
+        expect(contextAr.contains('تحدّث بعربية فصحى ميسّرة ودافئة'), isTrue);
         expect(
           contextAr.contains('Generalized Anxiety Disorder (GAD)'),
           isTrue,
