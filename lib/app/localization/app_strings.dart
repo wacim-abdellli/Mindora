@@ -8343,6 +8343,24 @@ class AppStrings {
     }
   }
 
+  String get seedRichTestUsersTitle => isArabic
+      ? 'إعادة ضبط وبذر مرضى تجريبيين'
+      : (isFrench
+            ? 'Réinitialiser et peupler les patients de test'
+            : 'Reset & seed rich test users');
+
+  String get seedRichTestUsersSub => isArabic
+      ? 'يزيل جميع المستخدمين الحاليين ويبذر 6 ملفات متعددة الحالات.'
+      : (isFrench
+            ? 'Supprime les comptes actuels et crée 6 dossiers multi-états.'
+            : 'Clears current users and seeds 6 multi-state test patients.');
+
+  String get seedRichTestUsersDone => isArabic
+      ? 'تمت إزالة المستخدمين السابقين وبذر 6 مرضى تجريبيين.'
+      : (isFrench
+            ? 'Comptes réinitialisés : 6 patients multi-états créés.'
+            : 'Cleared existing users and seeded 6 multi-state test patients.');
+
   // Helper factory
   static AppStrings of(BuildContext context) {
     final locale = Localizations.localeOf(context);

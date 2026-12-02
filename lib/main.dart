@@ -19,6 +19,7 @@ import 'core/diagnostics/app_diagnostics.dart';
 import 'core/notifications/gentle_reminder_service.dart';
 import 'core/security/lock_overlay.dart';
 import 'features/clinician/data/clinician_auth_service.dart';
+import 'features/clinician/data/rich_test_cohort_seeder.dart';
 import 'features/mind_trace/controllers/mind_trace_controller.dart';
 import 'features/mind_trace/domain/mind_trace_model.dart';
 
@@ -34,6 +35,9 @@ Future<void> bootstrapMindoraApp({MindoraEdition? edition}) async {
   }
   if (AppEditionConfig.isClinicianApp) {
     await ClinicianAuthService.restoreSessionUnlock();
+  }
+  if (kDebugMode) {
+    await RichTestCohortSeeder.seedIfFirstDebugLaunch();
   }
   final initialThemeMode = await ThemeController.loadInitialThemeMode();
   final initialComfortMode = await DisplayComfortController.loadInitial();

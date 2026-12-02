@@ -50,6 +50,18 @@ class LocalClinicSimulatorRepository
   static const String _inboxKey = 'mf_clinic_sim_patient_inbox_v1';
   static const String _pinThrottleKey = 'mf_clinic_sim_pin_throttle_v1';
 
+  /// Wipes all clinic simulator accounts, invite tokens, doctor packets,
+  /// patient inboxes, audit logs, and PIN throttle state.
+  Future<void> clearAllSimulatorData() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_accountsKey);
+    await prefs.remove(_tokensKey);
+    await prefs.remove(_auditKey);
+    await prefs.remove(_doctorPacketsKey);
+    await prefs.remove(_inboxKey);
+    await prefs.remove(_pinThrottleKey);
+  }
+
   static Duration? _cooldownForFailures(int failures) {
     if (failures >= 10) return const Duration(minutes: 5);
     if (failures >= 8) return const Duration(minutes: 2);
@@ -1092,6 +1104,8 @@ class LocalClinicSimulatorRepository
     required List<CaseModel> cases,
     required List<SymptomReport> symptomReports,
     PsychologicalProfileModel? profile,
+    PreVisitAgenda? preVisitAgenda,
+    ClinicalConsentScope? consentScope,
     DateTime? now,
   }) async {
     final accounts = await _loadAccounts();
@@ -1109,23 +1123,26 @@ class LocalClinicSimulatorRepository
     // Everything not explicitly locked with `isPrivate: true` syncs automatically.
     // `ClinicianSyncService.buildPatientPacket` hard-excludes all `t.isPrivate`
     // and `c.isPrivate` entries before building the doctor packet.
+    final effectiveScope = consentScope ??
+        ClinicalConsentScope(
+          windowDays: 90,
+          includeMoodMetrics: true,
+          includeSleepEnergyAnxiety: true,
+          includePersonalNotes: true,
+          includeSharedCases: true,
+          includeSymptomReports: true,
+          includePsychologicalProfile: true,
+          includePreVisitAgenda: preVisitAgenda != null,
+        );
     final packet = _syncService.buildPatientPacket(
       patientDisplayName: account.displayName,
       patientAnonymousId: account.patientId,
-      consentScope: const ClinicalConsentScope(
-        windowDays: 90,
-        includeMoodMetrics: true,
-        includeSleepEnergyAnxiety: true,
-        includePersonalNotes: true,
-        includeSharedCases: true,
-        includeSymptomReports: true,
-        includePsychologicalProfile: true,
-        includePreVisitAgenda: false,
-      ),
+      consentScope: effectiveScope,
       traces: traces,
       cases: cases,
       symptomReports: symptomReports,
       profile: profile,
+      preVisitAgenda: preVisitAgenda,
       referenceNow: timestamp,
     );
 

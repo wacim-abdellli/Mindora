@@ -36,6 +36,7 @@ import '../../profile/domain/clinical_condition_catalog.dart';
 import '../../track/presentation/widgets/track_mood_utils.dart';
 import '../controllers/clinician_providers.dart';
 import '../data/clinician_auth_service.dart';
+import '../data/rich_test_cohort_seeder.dart';
 import '../domain/clinician_models.dart';
 import 'clinician_patient_detail_screen.dart';
 import 'widgets/clinician_record_editor_sheets.dart';
@@ -2325,6 +2326,25 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                 enabled: offlineImportedCount > 0,
                 onTap: () => _confirmClearImported(context, strings),
               ),
+              if (kDebugMode) ...[
+                Divider(height: 1, color: tokens.line),
+                _practiceActionRow(
+                  key: const ValueKey<String>('clinician-seed-rich-users-btn'),
+                  tokens: tokens,
+                  icon: CupertinoIcons.person_2_fill,
+                  title: strings.seedRichTestUsersTitle,
+                  subtitle: strings.seedRichTestUsersSub,
+                  onTap: () async {
+                    await RichTestCohortSeeder.clearAllAndSeed();
+                    if (!context.mounted) return;
+                    ref.invalidate(clinicianDemoEnabledProvider);
+                    ref.invalidate(clinicianRosterProvider);
+                    ref.invalidate(clinicDoctorAccountsProvider);
+                    ref.invalidate(clinicAuditLogProvider);
+                    showMindToast(context, strings.seedRichTestUsersDone);
+                  },
+                ),
+              ],
             ],
           ),
         ),
