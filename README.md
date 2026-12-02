@@ -12,7 +12,7 @@
 [![Analysis](https://img.shields.io/badge/Analysis-0%20Issues-111114?style=flat-square)](lib/)
 [![Theme](https://img.shields.io/badge/Theme-Warm%20Alabaster%20%7C%20Vercel%20Obsidian-111114?style=flat-square)]()
 [![Languages](https://img.shields.io/badge/Languages-EN%20%7C%20FR%20%7C%20AR%20(RTL)-0F766E?style=flat-square)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-34D399.svg?style=flat-square)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-34D399.svg?style=flat-square)]()
 
 </div>
 
@@ -224,4 +224,4 @@ Before onboarding **any** real user or clinic account, teams MUST complete [`doc
 
 ## License
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License (no standalone `LICENSE` file is included in this repository).
