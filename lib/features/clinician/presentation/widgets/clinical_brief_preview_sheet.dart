@@ -144,7 +144,7 @@ class _ClinicalBriefPreviewSheetState
       HapticFeedback.mediumImpact();
       showMindToast(
         context,
-        strings.pdfSavedSnackbar(exported.fileName),
+        strings.pdfSavedSnackbar(exported.displayLocation),
         variant: MindToastVariant.success,
       );
     } catch (_) {

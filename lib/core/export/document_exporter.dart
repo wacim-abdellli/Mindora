@@ -20,6 +20,12 @@ class DocumentExportResult {
   final String? savedPath;
 
   bool get isCancelled => status == DocumentExportStatus.cancelled;
+
+  /// User-facing label shown in confirmation toasts (public Downloads path when available).
+  String get displayLocation =>
+      (savedPath != null && savedPath!.startsWith('Downloads/'))
+          ? savedPath!
+          : fileName;
 }
 
 /// Cross-platform document export abstraction (Desktop Save As, Web direct

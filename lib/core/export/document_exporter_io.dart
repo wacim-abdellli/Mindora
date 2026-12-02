@@ -1,11 +1,15 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:printing/printing.dart';
 
 import 'document_exporter.dart';
+
+const MethodChannel _androidExportChannel = MethodChannel(
+  'com.mindforensics.mind_forensics/document_export',
+);
 
 bool get _isFlutterTest {
   try {
@@ -47,7 +51,7 @@ Future<DocumentExportResult> saveDocumentBytes({
     final initialDir = await _resolveAccessibleDirectory();
     final location = await getSaveLocation(
       suggestedName: safeName,
-      initialDirectory: initialDir.path,
+      initialDirectory: initialDir.existsSync() ? initialDir.path : null,
       acceptedTypeGroups: [
         XTypeGroup(
           label: extensionLabel,
@@ -75,7 +79,46 @@ Future<DocumentExportResult> saveDocumentBytes({
     );
   }
 
-  // Mobile or test environment: save to accessible Downloads/Documents folder.
+  // On real Android devices (API 29+ Scoped Storage), write directly to the
+  // system MediaStore Downloads collection so it appears immediately in Files.
+  if (Platform.isAndroid && !_isFlutterTest) {
+    try {
+      final publicPath = await _androidExportChannel.invokeMethod<String>(
+        'saveToDownloads',
+        <String, Object?>{
+          'bytes': bytes,
+          'fileName': safeName,
+          'mimeType': mimeType,
+        },
+      );
+      if (publicPath != null && publicPath.isNotEmpty) {
+        return DocumentExportResult(
+          status: DocumentExportStatus.saved,
+          fileName: safeName,
+          savedPath: publicPath,
+        );
+      }
+    } on PlatformException {
+      // Fall back to share/save sheet on restricted ROMs or legacy Android APIs.
+      if (mimeType == 'application/pdf') {
+        await Printing.sharePdf(bytes: bytes, filename: safeName);
+        return DocumentExportResult(
+          status: DocumentExportStatus.saved,
+          fileName: safeName,
+        );
+      }
+    } on MissingPluginException {
+      if (mimeType == 'application/pdf') {
+        await Printing.sharePdf(bytes: bytes, filename: safeName);
+        return DocumentExportResult(
+          status: DocumentExportStatus.saved,
+          fileName: safeName,
+        );
+      }
+    }
+  }
+
+  // iOS (exposed in Files via UIFileSharingEnabled), test environment, or fallback.
   final dir = await _resolveAccessibleDirectory();
   await dir.create(recursive: true);
   final file = File('${dir.path}${Platform.pathSeparator}$safeName');

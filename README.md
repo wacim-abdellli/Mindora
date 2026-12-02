@@ -8,7 +8,7 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.38+-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.10+-0175C2?style=flat-square&logo=dart&logoColor=white)](https://dart.dev)
-[![Tests](https://img.shields.io/badge/Tests-681%20Passing-34D399?style=flat-square)](test/)
+[![Tests](https://img.shields.io/badge/Tests-683%20Passing-34D399?style=flat-square)](test/)
 [![Analysis](https://img.shields.io/badge/Analysis-0%20Issues-111114?style=flat-square)](lib/)
 [![Theme](https://img.shields.io/badge/Theme-Warm%20Alabaster%20%7C%20Vercel%20Obsidian-111114?style=flat-square)]()
 [![Languages](https://img.shields.io/badge/Languages-EN%20%7C%20FR%20%7C%20AR%20(RTL)-0F766E?style=flat-square)]()
@@ -80,7 +80,7 @@ Built around a strict **Options-First, Zero-Yapping** UX standard, Mindora pairs
 4. **Empirical Recovery Ledger (`ObservedStabilizersCard`) & Closed-Loop Relief Micro-Checks:**
    - Computes real within-day peak-to-later-entry calming shifts (`last - earlierPeak`) and co-occurring lower intensity days tied to user coping actions, breathing resets (`4-4-4-4`), and sensory grounding (`5-4-3-2-1`).
 5. **1-Page Printable A4 Consultation Brief & Cross-Platform Export:**
-   - Pure-Dart PDF 1.4 generator (`595x842 pt`, RTL-aware Arabic/Latin typography, optional doctor-notes exclusion toggle before patient handouts) with native OS save/print/share via `share_plus` and `printing`.
+   - Pure-Dart PDF 1.4 generator (`595x842 pt`, RTL-aware Arabic/Latin typography, optional doctor-notes exclusion toggle before patient handouts) with native **Save to public Downloads** on Android (`MediaStore.Downloads`), Files app exposure on iOS (`UIFileSharingEnabled`), Desktop native Save As dialogs, direct Web download, and OS print/share via `share_plus` and `printing`.
 6. **iOS-Inspired Craft & WCAG Hardening:**
    - Unified `MindTokens`, `MindSheet`, `MindNavBar`, `MindInsetGroup`, `MindButton`, `MindSegmented`, `MindToast`, `MindBanner`, and `CupertinoIcons` with `matchTextDirection`-safe directional navigation arrows (`CupertinoIcons.back` / `CupertinoIcons.forward`), adaptive dark calendar luminance contrast, semantic sliders (`SmoothSplineChart`, `MindIntensityPicker`), and `>= 48dp` (`>= 56dp` primary) tap targets.
 
@@ -199,7 +199,7 @@ flutter pub get
 # 2. Static analysis (0 issues required)
 flutter analyze --no-pub
 
-# 3. Run full test suite (681 passing tests)
+# 3. Run full test suite (683 passing tests)
 flutter test
 
 # 4. Run Patient or Psychiatrist Edition locally

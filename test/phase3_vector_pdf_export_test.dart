@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -615,5 +616,36 @@ void main() {
         await tester.pump(const Duration(seconds: 4));
       },
     );
+
+    test('9. DocumentExportResult.displayLocation surfaces public Downloads path', () {
+      const publicResult = DocumentExportResult(
+        status: DocumentExportStatus.saved,
+        fileName: 'mindora_brief_nadia.pdf',
+        savedPath: 'Downloads/mindora_brief_nadia.pdf',
+      );
+      expect(publicResult.displayLocation, 'Downloads/mindora_brief_nadia.pdf');
+
+      const fallbackResult = DocumentExportResult(
+        status: DocumentExportStatus.saved,
+        fileName: 'mindora_brief_nadia.pdf',
+        savedPath: '/tmp/mindora_brief_nadia.pdf',
+      );
+      expect(fallbackResult.displayLocation, 'mindora_brief_nadia.pdf');
+    });
+
+    test('10. DefaultDocumentExporter.savePdf writes valid PDF bytes cleanly', () async {
+      final exporter = const DefaultDocumentExporter();
+      final bytes = Uint8List.fromList(latin1.encode('%PDF-1.4\n%%EOF\n'));
+      final res = await exporter.savePdf(
+        bytes: bytes,
+        fileName: 'mindora_test_export.pdf',
+      );
+      expect(res.status, DocumentExportStatus.saved);
+      expect(res.savedPath, isNotNull);
+      final outFile = File(res.savedPath!);
+      expect(outFile.existsSync(), isTrue);
+      expect(outFile.readAsBytesSync(), bytes);
+      outFile.deleteSync();
+    });
   });
 }
