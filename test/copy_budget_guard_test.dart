@@ -221,11 +221,12 @@ void main() {
           findsOneWidget,
         );
 
-        // Verify Onboarding Step 1 Biggest toggle works in 320px AR RTL cleanly
+        // Verify Onboarding renders cleanly at 1.30x text scale in 320px AR RTL
         await tester.binding.setSurfaceSize(const Size(320, 640));
         addTearDown(() => tester.binding.setSurfaceSize(null));
         await tester.pumpWidget(
-          ProviderScope(
+          UncontrolledProviderScope(
+            container: container,
             child: MaterialApp(
               locale: const Locale('ar'),
               supportedLocales: const [Locale('en'), Locale('fr'), Locale('ar')],
@@ -235,22 +236,18 @@ void main() {
                 GlobalCupertinoLocalizations.delegate,
               ],
               theme: buildMindTheme(Brightness.light, isArabic: true),
+              builder: (ctx, child) => MediaQuery(
+                data: MediaQuery.of(ctx).copyWith(
+                  textScaler: const TextScaler.linear(1.3),
+                ),
+                child: child!,
+              ),
               home: const OnboardingScreen(),
             ),
           ),
         );
         await tester.pumpAndSettle();
-
-        final biggestBtn = find.byKey(
-          const ValueKey('onboarding-biggest-text-toggle'),
-        );
-        await tester.ensureVisible(biggestBtn);
-        await tester.tap(biggestBtn);
-        await tester.pumpAndSettle();
-        expect(
-          find.byKey(const ValueKey('onboarding-text-size-preview')),
-          findsOneWidget,
-        );
+        expect(find.text('Mindora'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

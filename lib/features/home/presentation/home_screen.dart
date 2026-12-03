@@ -39,7 +39,6 @@ import '../../onboarding/domain/app_personalization_engine.dart';
 import '../../profile/controllers/profile_controller.dart';
 import '../../support/presentation/contextual_support_sheet.dart';
 import 'widgets/daily_routine_card.dart';
-import 'widgets/home_organic_exercise_art.dart';
 import 'widgets/home_post_visit_focus_card.dart';
 import 'widgets/home_weekly_rhythm_card.dart';
 
@@ -191,8 +190,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   String _getLocalizedGreeting(AppStrings strings) {
     final hour = DateTime.now().hour;
-    if (hour < 12) return strings.greetingMorning;
-    if (hour < 18) return strings.greetingAfternoon;
+    if (hour >= 5 && hour < 12) return strings.greetingMorning;
+    if (hour >= 12 && hour < 18) return strings.greetingAfternoon;
     return strings.greetingEvening;
   }
 
@@ -496,62 +495,96 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
                   const SizedBox(height: 14),
 
-                  // 4. Calm Support Card (opens direct breathing before check-in; full calming toolkit after)
+                  // 4. Compact Utility Row: 1-min breather · Crisis helplines
                   MindCard(
-                    onTap: () {
-                      HapticFeedback.mediumImpact();
-                      ContextualSupportSheet.show(
-                        context,
-                        initialChoice: todayTrace == null
-                            ? SupportChoice.settle
-                            : null,
-                      );
-                    },
-                    semanticLabel: todayTrace == null
-                        ? strings.takeOneMinuteBreather
-                        : strings.contextualSupportTitle,
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        const HomeOrganicExerciseArt(size: 56),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                todayTrace == null
-                                    ? strings.takeOneMinuteBreather
-                                    : strings.contextualSupportTitle,
-                                style: LabTheme.textStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: tokens.ink,
-                                ),
+                    key: const ValueKey<String>('home-utility-row'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final breatherAction = MindPressable(
+                          semanticLabel: todayTrace == null
+                              ? strings.takeOneMinuteBreather
+                              : strings.contextualSupportTitle,
+                          borderRadius: BorderRadius.circular(12),
+                          onPressed: () {
+                            HapticFeedback.mediumImpact();
+                            ContextualSupportSheet.show(
+                              context,
+                              initialChoice: todayTrace == null
+                                  ? SupportChoice.settle
+                                  : null,
+                            );
+                          },
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 8,
                               ),
-                              const SizedBox(height: 3),
-                              Text(
-                                todayTrace == null
-                                    ? strings.breathingTitle
-                                    : strings.homeSupportCardSub,
-                                style: LabTheme.textStyle(
-                                  fontSize: 13.5,
-                                  color: tokens.ink2,
-                                ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    CupertinoIcons.wind,
+                                    size: 16,
+                                    color: tokens.ink,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      todayTrace == null
+                                          ? strings.takeOneMinuteBreather
+                                          : strings.contextualSupportTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: LabTheme.textStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: tokens.ink,
+                                        isArabic: strings.isArabic,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                        Icon(
-                          CupertinoIcons.forward,
-                          size: 16,
-                          color: tokens.ink2,
-                        ),
-                      ],
+                        );
+
+                        final textScale =
+                            MediaQuery.textScalerOf(context).scale(16.0) / 16.0;
+                        if (constraints.maxWidth < 300 || textScale > 1.35) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              breatherAction,
+                              Divider(height: 1, color: tokens.line),
+                              const EmergencyHelpLink(compact: true),
+                            ],
+                          );
+                        }
+
+                        return Row(
+                          children: [
+                            Expanded(child: breatherAction),
+                            Container(
+                              width: 1,
+                              height: 22,
+                              margin: const EdgeInsets.symmetric(horizontal: 6),
+                              color: tokens.line,
+                            ),
+                            const Expanded(
+                              child: EmergencyHelpLink(compact: true),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  const Center(child: EmergencyHelpLink()),
                 ] else ...[
                   const SizedBox(height: 16),
                   MindButton(

@@ -19,6 +19,7 @@ import '../../../core/widgets/mind_chip.dart';
 import '../../../core/widgets/mind_inset_group.dart';
 import '../../../core/widgets/mind_nav_bar.dart';
 import '../../../core/widgets/mind_page_container.dart';
+import '../../../core/widgets/mind_pressable.dart';
 import '../../../core/widgets/mind_sheet.dart';
 import '../../../core/widgets/mind_strength_picker.dart';
 import '../../../core/widgets/mind_toast.dart';
@@ -328,40 +329,39 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
       if (dayEntries.isEmpty)
         MindCard(
           variant: MindCardVariant.flat,
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              const MoodFace(mood: AppMood.calm, size: 52),
-              const SizedBox(height: 12),
-              Text(
-                strings.thoughtTraceQuote,
-                textAlign: TextAlign.center,
-                style: LabTheme.textStyle(
-                  fontSize: 15,
-                  height: 1.45,
-                  color: tokens.ink2,
-                ),
-              ),
-              const SizedBox(height: 14),
-              MindButton(
-                text: strings.addCheckInForDayBtn,
-                isFullWidth: true,
-                onPressed: () => _openQuickLogSheet(
-                  forDate: _selectedDateKey != null
-                      ? _parseDateKey(_selectedDateKey!)
-                      : DateTime.now(),
-                ),
-              ),
-            ],
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          child: Text(
+            strings.thoughtTraceQuote,
+            textAlign: TextAlign.center,
+            style: LabTheme.textStyle(
+              fontSize: 14.5,
+              height: 1.4,
+              color: tokens.ink2,
+              isArabic: strings.isArabic,
+            ),
           ),
         )
       else ...[
-        for (final entry in dayEntries) ...[
-          _buildTimelineEntryCard(entry, tokens, strings),
-          const SizedBox(height: 10),
-        ],
+        MindCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < dayEntries.length; i++) ...[
+                _buildTimelineEntryRow(dayEntries[i], tokens, strings),
+                if (i < dayEntries.length - 1)
+                  Divider(
+                    height: 1,
+                    thickness: MindTokens.hairline,
+                    indent: 74,
+                    color: tokens.line,
+                  ),
+              ],
+            ],
+          ),
+        ),
         if (hasMoreAllEntries) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: 10),
           MindButton(
             key: const ValueKey('track-load-older-btn'),
             text: strings.loadOlderEntriesBtn,
@@ -435,7 +435,7 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
     );
   }
 
-  Widget _buildTimelineEntryCard(
+  Widget _buildTimelineEntryRow(
     MindTraceModel trace,
     MindTokens tokens,
     AppStrings strings,
@@ -454,9 +454,9 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
       if (trace.sleepHours != null)
         '${strings.sleepTrackingLabel} ${MindFormatters.hours(trace.sleepHours!, strings)}',
       if (trace.energyLevel != null)
-        '${strings.energyTrackingLabel} ${trace.energyLevel}/10',
+        '${strings.energyTrackingLabel} ${strings.energyWordForLevel(trace.energyLevel!)}',
       if (trace.physicalTension != null)
-        '${strings.physicalTensionLabel} ${trace.physicalTension}/10',
+        '${strings.physicalTensionLabel} ${strings.strengthWordForIntensity(trace.physicalTension!)}',
       ...trace.contextTags
           .take(3)
           .map((tag) => DailyContextTags.localizedLabel(tag, strings)),
@@ -470,14 +470,16 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
             .map(strings.localizedWhatHelped),
     ];
 
-    return MindCard(
-      onTap: () {
+    return MindPressable(
+      onPressed: () {
         HapticFeedback.selectionClick();
         _inspectTrace(trace, strings);
       },
       semanticLabel: '$moodLabel · $subtitleText',
-      padding: const EdgeInsets.all(14),
-      child: Row(
+      borderRadius: BorderRadius.circular(tokens.cardRadius),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           MoodFace(mood: mood, size: 46),
@@ -581,6 +583,7 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

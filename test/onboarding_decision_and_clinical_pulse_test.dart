@@ -21,7 +21,6 @@ import 'package:mind_forensics/features/clinician/presentation/clinician_shell_s
 import 'package:mind_forensics/features/home/presentation/widgets/home_clinical_pulse_card.dart';
 import 'package:mind_forensics/features/mind_trace/domain/mind_trace_model.dart';
 import 'package:mind_forensics/features/onboarding/domain/app_personalization_engine.dart';
-import 'package:mind_forensics/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:mind_forensics/features/profile/domain/psychological_profile_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -180,45 +179,21 @@ void main() {
       expect(fakeContainer.read(authControllerProvider).hasCompletedOnboarding, isTrue);
     });
 
-    testWidgets('Onboarding Step 4 shows optional clinic pairing code only when seeing a doctor', (
+    testWidgets('ClinicWelcomeScreen keeps auto-sync and safety notices <= 12 words in EN', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(412, 915);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            theme: buildMindTheme(Brightness.light),
-            home: const OnboardingScreen(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
       const en = AppStrings('en');
-      await tester.tap(find.text(en.onboardingStartBtn));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(en.skipBtn));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(en.skipBtn));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.byKey(const ValueKey<String>('onboarding-clinic-code-input')),
-        findsNothing,
-      );
-
-      await tester.tap(
-        find.byKey(const ValueKey<String>('onboarding-care-regular_doctor')),
-      );
-      await tester.pumpAndSettle();
-
-      expect(
-        find.byKey(const ValueKey<String>('onboarding-clinic-code-input')),
-        findsOneWidget,
-      );
+      final syncWords = en
+          .clinicWelcomeAutoSyncBody('Dr. Salma')
+          .trim()
+          .split(RegExp(r'\s+'))
+          .length;
+      final safetyWords = en.clinicWelcomeNotEmergencyBody
+          .trim()
+          .split(RegExp(r'\s+'))
+          .length;
+      expect(syncWords, lessThanOrEqualTo(12));
+      expect(safetyWords, lessThanOrEqualTo(12));
     });
 
     testWidgets('ClinicianShellScreen search bar filters patients cleanly by name', (

@@ -344,10 +344,11 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Jumped straight to twoDaysKey and shows scannable pills
+        // Jumped straight to twoDaysKey and shows scannable pills (human words, zero /10)
         expect(find.text('Steady morning routine.'), findsOneWidget);
         expect(find.textContaining('7.5h'), findsOneWidget);
-        expect(find.textContaining('7/10'), findsOneWidget);
+        expect(find.textContaining(en.energyWordForLevel(7)), findsOneWidget);
+        expect(find.textContaining('/10'), findsNothing);
         expect(find.text('Walk'), findsOneWidget);
         expect(find.text('Breathing'), findsOneWidget);
 

@@ -322,67 +322,16 @@ class _FlashCaseScreenState extends ConsumerState<FlashCaseScreen> {
         ),
         actions: [
           if (!_showHubView)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 2),
-              child: MindPressable(
-                key: const ValueKey('talk-history-btn'),
-                semanticLabel: strings.talkHistoryTooltip,
-                borderRadius: BorderRadius.circular(tokens.chipRadius),
-                onPressed: () {
-                  HapticFeedback.selectionClick();
-                  setState(() => _showHubView = true);
-                },
-                child: Tooltip(
-                  message: strings.talkHistoryTooltip,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    child: Center(
-                      widthFactor: 1.0,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: (screenWidth >= 355 && scaledBody <= 18)
-                              ? 10
-                              : 8,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: tokens.surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: tokens.line,
-                            width: MindTokens.hairline,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              CupertinoIcons.clock,
-                              size: 16,
-                              color: tokens.ink,
-                            ),
-                            if (screenWidth >= 355 && scaledBody <= 18) ...[
-                              const SizedBox(width: 5),
-                              Text(
-                                strings.talkHistoryShortBtn,
-                                style: LabTheme.textStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: tokens.ink,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            IconButton(
+              key: const ValueKey('talk-history-btn'),
+              icon: Icon(CupertinoIcons.clock, size: 21, color: tokens.ink),
+              tooltip: strings.talkHistoryTooltip,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                setState(() => _showHubView = true);
+              },
             ),
           if (!_showHubView)
             IconButton(

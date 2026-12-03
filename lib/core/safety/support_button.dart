@@ -66,12 +66,54 @@ class SupportButton extends ConsumerWidget {
 /// Calm, non-intrusive footer link opening [SupportModalSheet] without
 /// crowding top navigation bars or stealing visual breathing room.
 class EmergencyHelpLink extends ConsumerWidget {
-  const EmergencyHelpLink({super.key});
+  const EmergencyHelpLink({super.key, this.compact = false});
+
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(appStringsProvider);
     final tokens = context.tokens;
+
+    if (compact) {
+      return MindPressable(
+        key: const ValueKey<String>('emergency-help-link'),
+        onPressed: () => SupportModalSheet.show(context),
+        semanticLabel: strings.supportCrisisRowTitle,
+        excludeChildSemantics: true,
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  CupertinoIcons.shield_lefthalf_fill,
+                  size: 16,
+                  color: tokens.safety,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    strings.crisisHelplinesShortLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LabTheme.textStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.ink,
+                      isArabic: strings.isArabic,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return MindPressable(
       key: const ValueKey<String>('emergency-help-link'),

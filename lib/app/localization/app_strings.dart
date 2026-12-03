@@ -1233,15 +1233,15 @@ class AppStrings {
             ? 'Chaque pensée laisse une trace.'
             : 'Every thought leaves a trace.');
   String get onboardingWelcomeBody => isArabic
-      ? 'سجّل إحساسك في لمستين واكتشف ما يريحك.'
+      ? 'سجّل مزاجك ونومك في عشر ثوانٍ.'
       : (isFrench
-            ? 'Notez votre humeur en deux gestes et voyez ce qui vous fait du bien.'
-            : 'Check in with two taps and see what helps you feel good.');
+            ? 'Notez humeur et sommeil en 10 secondes.'
+            : 'Log mood & sleep in 10 seconds.');
   String get onboardingPrivacyPromise => isArabic
-      ? 'محفوظ بخصوصية على هاتفك · خطوات مستوحاة من علم النفس لصفاء ذهنك.'
+      ? 'محفوظ بخصوصية على هاتفك.'
       : (isFrench
-            ? 'Privé sur votre téléphone · Outils doux pour votre clarté au quotidien.'
-            : 'Private on your phone · Calm psychology tools for daily clarity.');
+            ? 'Privé sur votre appareil.'
+            : 'Private on your device.');
 
   // Step 2: Focus (1–3 Options)
   String get onboardingFocusTitle => isArabic
@@ -1627,10 +1627,10 @@ class AppStrings {
       ? 'أثر الأفكار'
       : (isFrench ? 'L’Empreinte des Pensées' : 'The Thought Trace');
   String get thoughtTraceQuote => isArabic
-      ? 'كل تسجيل صغير يساعدك على فهم أيامك بوضوح أكثر.'
+      ? 'لا توجد تسجيلات لهذا اليوم.'
       : (isFrench
-            ? 'Chaque petit point vous aide à mieux comprendre vos journées.'
-            : 'Every small check-in helps you see your days more clearly.');
+            ? 'Aucune entrée pour cette journée.'
+            : 'No entries logged for this day.');
   String get thoughtTraceTab =>
       isArabic ? 'أثر الأفكار' : (isFrench ? 'Empreinte' : 'The Thought Trace');
   String get constellationTab => thoughtTraceTab;
@@ -3538,6 +3538,9 @@ class AppStrings {
   String get supportCrisisRowTitle => isArabic
       ? 'الدعم والمساعدة العاجلة'
       : (isFrench ? 'Aide & Lignes d’urgence' : 'Support & Crisis Helplines');
+  String get crisisHelplinesShortLabel => isArabic
+      ? 'أرقام الطوارئ'
+      : (isFrench ? 'Lignes d’urgence' : 'Crisis helplines');
   String get resetConfirmStep1Title => isArabic
       ? 'بدء تصفير كل البيانات؟'
       : (isFrench
@@ -6296,6 +6299,10 @@ class AppStrings {
       ? 'متابعتك الصباحية'
       : (isFrench ? 'Bilan du matin' : 'Morning health pulse');
 
+  String get afternoonPulseTitle => isArabic
+      ? 'متابعة بعد الظهر'
+      : (isFrench ? 'Bilan de l’après-midi' : 'Afternoon daily pulse');
+
   String get eveningPulseTitle => isArabic
       ? 'متابعتك المسائية'
       : (isFrench ? 'Bilan du soir' : 'Evening daily pulse');
@@ -6846,10 +6853,10 @@ class AppStrings {
             : 'Automatic updates for your doctor');
 
   String clinicWelcomeAutoSyncBody(String doctorName) => isArabic
-      ? 'تصل تسجيلاتك اليومية تلقائياً إلى $doctorName لتحضير زيارتك القادمة. ويمكنك قفل أي ملاحظة أو حوار «لي وحدي» متى شئت.'
+      ? 'تصل تسجيلاتك يومياً إلى $doctorName. ويمكنك قفل أي ملاحظة متى شئت.'
       : (isFrench
-            ? 'Vos bilans quotidiens informent automatiquement $doctorName pour préparer vos visites. Vous pouvez verrouiller toute note ou discussion « Rien que pour moi » à tout moment.'
-            : 'Your daily check-ins automatically update $doctorName so visits stay effortless. You can mark any note or talk "Keep just for me" anytime.');
+            ? 'Vos bilans sont transmis à $doctorName. Verrouillez toute note en privé.'
+            : 'Daily check-ins sync with $doctorName. Lock any note private anytime.');
 
   String get clinicWelcomeNotEmergencyTitle => isArabic
       ? 'هذا ليس رقم طوارئ على مدار الساعة'
@@ -6858,10 +6865,10 @@ class AppStrings {
             : 'Not a 24/7 emergency monitor');
 
   String get clinicWelcomeNotEmergencyBody => isArabic
-      ? 'يراجع طبيبك المعطيات قبل الموعد. إذا شعرت بأنك في خطر، اضغط على الدرع الأحمر للوصول إلى أرقام النجدة فوراً.'
+      ? 'يُراجع قبل المواعيد. اضغط الدرع الأحمر لأرقام النجدة عند الخطر.'
       : (isFrench
-            ? 'Votre médecin consulte vos bilans autour des rendez-vous. En cas d’urgence, appuyez sur le bouclier rouge pour obtenir une aide immédiate.'
-            : 'Your doctor reviews updates around appointments. If you ever feel unsafe, tap the red shield for immediate emergency help lines.');
+            ? 'Consulté avant les visites. Touchez le bouclier rouge en cas d’urgence.'
+            : 'Reviewed around visits. Tap the red shield for urgent help lines.');
 
   String get setOwnPinOptionalBtn => isArabic
       ? 'تغيير الرمز السري (PIN) إلى رمز شخصي (اختياري)'

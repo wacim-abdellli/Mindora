@@ -130,7 +130,7 @@ class HomeWeeklyRhythmCard extends StatelessWidget {
                 }
 
                 final semanticLabel = trace != null
-                    ? '${strings.weekdayName(day.weekday)}: ${getMoodLabel(trace.overallMood, strings)} (${trace.moodIntensity}/10)'
+                    ? '${strings.weekdayName(day.weekday)}: ${getMoodLabel(trace.overallMood, strings)} (${strings.strengthWordForIntensity(trace.moodIntensity)})'
                     : strings.weekdayName(day.weekday);
 
                 return Expanded(
@@ -195,15 +195,6 @@ class HomeWeeklyRhythmCard extends StatelessWidget {
                   ),
                 );
               }),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            strings.thisWeekSupportiveCaption,
-            style: TextStyle(
-              fontSize: 12,
-              height: 1.35,
-              color: tokens.ink2,
             ),
           ),
         ],

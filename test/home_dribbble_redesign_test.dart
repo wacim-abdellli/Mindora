@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mind_forensics/app/localization/app_strings.dart';
+import 'package:mind_forensics/core/safety/support_button.dart';
 import 'package:mind_forensics/core/widgets/mood_face.dart';
 import 'package:mind_forensics/features/home/presentation/home_screen.dart';
 import 'package:mind_forensics/features/home/presentation/widgets/daily_routine_card.dart';
-import 'package:mind_forensics/features/home/presentation/widgets/home_organic_exercise_art.dart';
 import 'package:mind_forensics/features/mind_trace/controllers/mind_trace_controller.dart';
 import 'package:mind_forensics/features/mind_trace/domain/mind_trace_model.dart';
 import 'package:mind_forensics/features/support/presentation/contextual_support_sheet.dart';
@@ -36,11 +36,12 @@ void main() {
       expect(find.text('Mindora'), findsOneWidget);
       expect(find.textContaining(strings.defaultFriendName), findsNothing);
 
-      // Single unified DailyRoutineCard + 6 MoodFace tiles + Breather card
+      // Single unified DailyRoutineCard + 6 MoodFace tiles + Compact utility row
       expect(find.byType(DailyRoutineCard), findsOneWidget);
       expect(find.byKey(const ValueKey('home-daily-routine-card')), findsOneWidget);
       expect(find.byType(MoodFaceTile), findsNWidgets(6));
-      expect(find.byType(HomeOrganicExerciseArt), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-utility-row')), findsOneWidget);
+      expect(find.byType(EmergencyHelpLink), findsOneWidget);
       expect(find.text(strings.takeOneMinuteBreather), findsOneWidget);
     });
 

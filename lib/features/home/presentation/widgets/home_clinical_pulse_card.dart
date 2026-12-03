@@ -62,7 +62,12 @@ class _HomeClinicalPulseCardState extends State<HomeClinicalPulseCard> {
 
   bool get _isMorning {
     final hour = widget.overrideHour ?? DateTime.now().hour;
-    return hour >= 5 && hour < 14;
+    return hour >= 5 && hour < 12;
+  }
+
+  bool get _isAfternoon {
+    final hour = widget.overrideHour ?? DateTime.now().hour;
+    return hour >= 12 && hour < 18;
   }
 
   int get _effectiveHour =>
@@ -158,7 +163,9 @@ class _HomeClinicalPulseCardState extends State<HomeClinicalPulseCard> {
                     Text(
                       _isMorning
                           ? strings.morningPulseTitle
-                          : strings.eveningPulseTitle,
+                          : (_isAfternoon
+                                ? strings.afternoonPulseTitle
+                                : strings.eveningPulseTitle),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: LabTheme.textStyle(

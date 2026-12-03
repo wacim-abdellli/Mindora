@@ -12,7 +12,6 @@ import 'package:mind_forensics/core/widgets/mind_pressable.dart';
 import 'package:mind_forensics/core/widgets/mood_face.dart';
 import 'package:mind_forensics/features/auth/controllers/auth_controller.dart';
 import 'package:mind_forensics/features/home/presentation/home_screen.dart';
-import 'package:mind_forensics/features/mind_trace/controllers/mind_trace_controller.dart';
 import 'package:mind_forensics/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:mind_forensics/features/profile/controllers/profile_controller.dart';
 import 'package:mind_forensics/features/profile/domain/condition_type.dart';
@@ -133,7 +132,7 @@ void main() {
     });
 
     testWidgets(
-      '3. Step 1 renders single unified EN/FR/AR language picker (zero duplicate bar), Daylight/Dark theme, comfort toggle & RTL',
+      '3. Single-screen Welcome renders EN/FR/AR language picker cleanly without Theme/Text clutter & supports live RTL',
       (tester) async {
         tester.view.physicalSize = const Size(412, 915);
         tester.view.devicePixelRatio = 1.0;
@@ -149,22 +148,21 @@ void main() {
         const ar = AppStrings('ar');
 
         expect(find.byType(MoodFace), findsOneWidget);
+        expect(find.text('Mindora'), findsOneWidget);
         expect(find.text(en.onboardingWelcomeBody), findsOneWidget);
-        expect(find.text('Vercel Dark'), findsNothing);
-        expect(find.text(en.themeNight), findsOneWidget);
+        expect(find.text(en.onboardingPrivacyPromise), findsOneWidget);
+        expect(find.text(en.themeNight), findsNothing);
         // Zero duplicate top short-code bar alongside full language chips
         expect(find.text('EN'), findsNothing);
         expect(find.text(AppLanguage.english.displayName), findsOneWidget);
         expect(find.text(AppLanguage.french.displayName), findsOneWidget);
         expect(find.text(AppLanguage.arabic.displayName), findsOneWidget);
-        expect(find.text(en.normalTextLabel), findsOneWidget);
-        expect(find.text(en.largerTextLabel), findsOneWidget);
         expect(find.text(en.onboardingStartBtn), findsOneWidget);
         expect(find.text(en.signInTab), findsOneWidget);
 
-        // Verify >= 48dp touch target on French pill and >= 56dp on Start CTA
-        final startPressable = find.ancestor(
-          of: find.text(en.onboardingStartBtn),
+        // Verify >= 56dp Start CTA height
+        final startPressable = find.descendant(
+          of: find.byKey(const ValueKey<String>('onboarding-start-btn')),
           matching: find.byType(MindPressable),
         );
         expect(tester.getSize(startPressable).height, greaterThanOrEqualTo(56));
@@ -187,101 +185,7 @@ void main() {
     );
 
     testWidgets(
-      '4. Welcome Start goes directly to Age & Safeguards (no Patient/Doctor Role Gate) with Under 18 safeguard',
-      (tester) async {
-        tester.view.physicalSize = const Size(412, 915);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.reset);
-
-        await tester.pumpWidget(
-          createLocalizedTestApp(child: const OnboardingScreen()),
-        );
-        await tester.pumpAndSettle();
-
-        const en = AppStrings('en');
-        await tester.tap(find.text(en.onboardingStartBtn));
-        await tester.pumpAndSettle();
-
-        expect(
-          find.byKey(const ValueKey('onboarding-role-clinician')),
-          findsNothing,
-        );
-        expect(
-          find.byKey(const ValueKey('onboarding-role-patient')),
-          findsNothing,
-        );
-        expect(find.text(en.stepProgressOf(2, 5)), findsOneWidget);
-        expect(find.text(en.minorSupportNotice), findsNothing);
-
-        await tester.tap(find.text(en.ageUnder18));
-        await tester.pumpAndSettle();
-        expect(find.text(en.minorSupportNotice), findsOneWidget);
-
-        await tester.tap(find.text('25-44'));
-        await tester.pumpAndSettle();
-        expect(find.text(en.minorSupportNotice), findsNothing);
-
-        expect(find.text(en.onboardingCrisisSafetyNote), findsOneWidget);
-        expect(find.text(en.openCrisisResourcesLabel), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      '5. Skip flows through Steps 2-5 cleanly without forcing a check-in',
-      (tester) async {
-        tester.view.physicalSize = const Size(412, 915);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.reset);
-
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
-
-        await tester.pumpWidget(
-          createLocalizedTestApp(
-            container: container,
-            child: const OnboardingScreen(),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        const en = AppStrings('en');
-        await tester.tap(find.text(en.onboardingStartBtn));
-        await tester.pumpAndSettle();
-        expect(find.text(en.stepProgressOf(2, 5)), findsOneWidget);
-
-        // Skip Step 2 (Age), Step 3 (Goals), Step 4 (Care/Focus), Step 5 (First mood)
-        await tester.tap(find.text(en.skipBtn));
-        await tester.pumpAndSettle();
-        expect(find.text(en.stepProgressOf(3, 5)), findsOneWidget);
-
-        await tester.tap(find.text(en.skipBtn));
-        await tester.pumpAndSettle();
-        expect(find.text(en.stepProgressOf(4, 5)), findsOneWidget);
-
-        await tester.tap(find.text(en.skipBtn));
-        await tester.pumpAndSettle();
-        expect(find.text(en.stepProgressOf(5, 5)), findsOneWidget);
-
-        await tester.tap(find.text(en.skipBtn));
-        await tester.pumpAndSettle();
-
-        expect(
-          container.read(authControllerProvider).hasCompletedOnboarding,
-          isTrue,
-        );
-        expect(
-          container.read(profileControllerProvider).value?.onboardingStep,
-          5,
-        );
-        expect(
-          container.read(mindTraceControllerProvider).value ?? [],
-          isEmpty,
-        );
-      },
-    );
-
-    testWidgets(
-      '6. Step 5 MoodFace + strength saves Trace #1 and hands off to HomeScreen',
+      '4. Tapping Start completes onboarding in 1 tap and routes straight to HomeScreen (zero role gate)',
       (tester) async {
         tester.view.physicalSize = const Size(430, 932);
         tester.view.devicePixelRatio = 1.0;
@@ -319,71 +223,85 @@ void main() {
         const en = AppStrings('en');
         await tester.tap(find.text(en.onboardingStartBtn));
         await tester.pumpAndSettle();
-        await tester.tap(find.text(en.skipBtn));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(en.skipBtn));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(en.skipBtn));
-        await tester.pumpAndSettle();
-
-        expect(find.byType(MoodFace), findsNWidgets(6));
-        await tester.tap(find.text(en.moodWorriedPlain));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(en.strengthALot));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(en.saveAndEnterBtn));
-        await tester.pumpAndSettle();
 
         expect(find.byType(HomeScreen), findsOneWidget);
-        final traces = container.read(mindTraceControllerProvider).value ?? [];
-        expect(traces.length, 1);
-        expect(traces.first.overallMood, 'anxious');
-        expect(traces.first.moodIntensity, 9);
+        expect(
+          container.read(authControllerProvider).hasCompletedOnboarding,
+          isTrue,
+        );
+        expect(
+          container.read(profileControllerProvider).value?.userRole,
+          'patient',
+        );
       },
     );
 
-    testWidgets('7. Interrupted onboarding recovery hydrates saved step draft', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(412, 915);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+    testWidgets(
+      '5. Tapping Sign in routes cleanly to /auth & 320px 2.0x AR RTL renders zero overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
 
-      final draftProfile = PsychologicalProfileModel(
-        userId: 'local_user',
-        ageRange: '25-44',
-        onboardingStep: 1,
-        updatedAt: DateTime.now(),
-      );
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        await container
+            .read(localeControllerProvider.notifier)
+            .setLanguage(AppLanguage.arabic);
 
-      final container = ProviderContainer(
-        overrides: [
-          profileControllerProvider
-              .overrideWith(() => _MockProfileNotifier(draftProfile)),
-        ],
-      );
-      addTearDown(container.dispose);
+        final testRouter = GoRouter(
+          initialLocation: AppRouter.onboarding,
+          routes: [
+            GoRoute(
+              path: AppRouter.onboarding,
+              builder: (context, state) => const OnboardingScreen(),
+            ),
+            GoRoute(
+              path: AppRouter.auth,
+              builder: (context, state) =>
+                  const Scaffold(body: Center(child: Text('AUTH_ROUTE_OK'))),
+            ),
+          ],
+        );
+        addTearDown(testRouter.dispose);
 
-      await tester.pumpWidget(
-        createLocalizedTestApp(
-          container: container,
-          child: const OnboardingScreen(),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp.router(
+              locale: const Locale('ar'),
+              supportedLocales: const [
+                Locale('en'),
+                Locale('fr'),
+                Locale('ar'),
+              ],
+              localizationsDelegates: const [
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              theme: buildMindTheme(Brightness.dark, isArabic: true),
+              builder: (ctx, child) => MediaQuery(
+                data: MediaQuery.of(ctx).copyWith(
+                  textScaler: const TextScaler.linear(2.0),
+                ),
+                child: child!,
+              ),
+              routerConfig: testRouter,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
 
-      const en = AppStrings('en');
-      expect(find.text(en.stepProgressOf(2, 5)), findsOneWidget);
-      expect(find.text(en.onboardingAboutYouTitle), findsOneWidget);
-    });
+        const ar = AppStrings('ar');
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('onboarding-sign-in-btn')),
+        );
+        await tester.tap(find.text(ar.signInTab));
+        await tester.pumpAndSettle();
+        expect(find.text('AUTH_ROUTE_OK'), findsOneWidget);
+      },
+    );
   });
-}
-
-class _MockProfileNotifier extends ProfileNotifier {
-  _MockProfileNotifier(this._initialProfile);
-
-  final PsychologicalProfileModel _initialProfile;
-
-  @override
-  Future<PsychologicalProfileModel> build() async => _initialProfile;
 }

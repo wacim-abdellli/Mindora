@@ -231,38 +231,6 @@ class _LiveDialogueViewState extends ConsumerState<LiveDialogueView> {
 
     return Column(
       children: [
-        Container(
-          key: const ValueKey('talk-companion-disclaimer-bar'),
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          decoration: BoxDecoration(
-            color: tokens.surface2,
-            border: Border(bottom: BorderSide(color: tokens.line)),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                CupertinoIcons.sparkles,
-                size: 14,
-                color: tokens.ink2,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  strings.talkCompanionDisclaimerBar,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.0,
-                    fontWeight: FontWeight.w500,
-                    color: tokens.ink2,
-                    height: 1.3,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
         if (runtimeNotice != AiFallbackReason.none)
           _buildRuntimeNoticeBanner(
             tokens: tokens,
@@ -492,6 +460,21 @@ class _LiveDialogueViewState extends ConsumerState<LiveDialogueView> {
                 ),
               ),
             ),
+          const SizedBox(height: 12),
+          Padding(
+            key: const ValueKey('talk-companion-disclaimer-bar'),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              strings.talkCompanionDisclaimerBar,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12.0,
+                fontWeight: FontWeight.w500,
+                color: tokens.ink2,
+                height: 1.35,
+              ),
+            ),
+          ),
         ],
       ),
     );

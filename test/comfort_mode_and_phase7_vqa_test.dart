@@ -285,7 +285,7 @@ void main() {
     );
 
     testWidgets(
-      'Onboarding Step 0 & Settings Group 2 toggle Comfort Mode in 1 tap without overflow',
+      'Settings Group 2 toggles Comfort Mode cleanly & Onboarding renders 320px AR RTL without overflow',
       (tester) async {
         tester.view.physicalSize = const Size(824, 1830);
         tester.view.devicePixelRatio = 2.0;
@@ -293,26 +293,6 @@ void main() {
 
         final container = ProviderContainer();
         addTearDown(container.dispose);
-
-        await tester.pumpWidget(
-          UncontrolledProviderScope(
-            container: container,
-            child: MaterialApp(
-              theme: buildMindTheme(Brightness.light),
-              home: const OnboardingScreen(),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        final onboardingToggle = find.byKey(
-          const ValueKey('onboarding-comfort-mode-toggle'),
-        );
-        expect(onboardingToggle, findsOneWidget);
-        await tester.tap(onboardingToggle);
-        await tester.pumpAndSettle();
-        expect(container.read(displayComfortProvider), isTrue);
-        expect(tester.takeException(), isNull);
 
         await tester.pumpWidget(
           UncontrolledProviderScope(
@@ -330,7 +310,32 @@ void main() {
         await tester.ensureVisible(find.text(enStrings.comfortModeTitle));
         await tester.tap(find.byType(MindSwitch).first);
         await tester.pumpAndSettle();
+        expect(container.read(displayComfortProvider), isTrue);
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(find.byType(MindSwitch).first);
+        await tester.pumpAndSettle();
         expect(container.read(displayComfortProvider), isFalse);
+
+        await tester.binding.setSurfaceSize(const Size(320, 640));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: buildMindTheme(Brightness.light, isArabic: true),
+              locale: const Locale('ar'),
+              supportedLocales: const [Locale('en'), Locale('fr'), Locale('ar')],
+              localizationsDelegates: const [
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              home: const OnboardingScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       },
     );

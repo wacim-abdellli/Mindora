@@ -8,7 +8,6 @@ import '../../../../app/theme/mind_motion.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/mind_badge.dart';
 import '../../../../core/widgets/mind_button.dart';
-import '../../../../core/widgets/mind_card.dart';
 import '../../../../core/widgets/mind_pressable.dart';
 import '../../../../core/widgets/mind_strength_picker.dart';
 import '../../../../core/widgets/mood_face.dart';
@@ -121,7 +120,14 @@ class _DailyRoutineCardState extends State<DailyRoutineCard> {
   }
 
   int get _effectiveHour => widget.overrideHour ?? DateTime.now().hour;
-  bool get _isMorning => _effectiveHour >= 5 && _effectiveHour < 14;
+  bool get _isMorning => _effectiveHour >= 5 && _effectiveHour < 12;
+  bool get _isAfternoon => _effectiveHour >= 12 && _effectiveHour < 18;
+
+  String _pulseTitle(AppStrings strings) {
+    if (_isMorning) return strings.morningPulseTitle;
+    if (_isAfternoon) return strings.afternoonPulseTitle;
+    return strings.eveningPulseTitle;
+  }
 
   List<AdaptiveMetricSpec> _resolveSpecs() {
     if (widget.plan.isMinimalExplorationMode) {
@@ -369,16 +375,16 @@ class _DailyRoutineCardState extends State<DailyRoutineCard> {
                   Icon(
                     _isMorning
                         ? CupertinoIcons.sun_haze
-                        : CupertinoIcons.moon_stars,
+                        : (_isAfternoon
+                              ? CupertinoIcons.sun_max
+                              : CupertinoIcons.moon_stars),
                     size: 16,
                     color: tokens.ink2,
                   ),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      _isMorning
-                          ? strings.morningPulseTitle
-                          : strings.eveningPulseTitle,
+                      _pulseTitle(strings),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: LabTheme.textStyle(
@@ -928,17 +934,14 @@ class _DailyRoutineCardState extends State<DailyRoutineCard> {
           ),
         ],
         if (mirror.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          MindCard(
-            variant: MindCardVariant.plain,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Text(
-              mirror,
-              style: LabTheme.textStyle(
-                fontSize: 14.5,
-                height: 1.45,
-                color: tokens.ink,
-              ),
+          const SizedBox(height: 10),
+          Text(
+            mirror,
+            style: LabTheme.textStyle(
+              fontSize: 13.0,
+              height: 1.4,
+              color: tokens.ink2,
+              isArabic: strings.isArabic,
             ),
           ),
         ],

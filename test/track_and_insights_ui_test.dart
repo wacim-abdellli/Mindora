@@ -54,7 +54,6 @@ void main() {
         expect(find.byType(TrackMonthCalendar), findsOneWidget);
         expect(find.text(en.logNewMomentLink), findsOneWidget);
         expect(find.text(en.thoughtTraceQuote), findsOneWidget);
-        expect(find.text(en.addCheckInForDayBtn), findsOneWidget);
 
         // Open 2-tap quick log sheet
         await tester.tap(find.text(en.logNewMomentLink));

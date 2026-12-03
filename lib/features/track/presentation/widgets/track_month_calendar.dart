@@ -360,7 +360,7 @@ class _SelectedDayBanner extends StatelessWidget {
         : tokens.ink2;
 
     final bannerText = hasTrace
-        ? '${strings.filteredByDateLabel(dateKey)} · ${trackMoodLabel(trace!.overallMood, strings)} (${trace!.moodIntensity}/10)${dayCount > 1 ? ' · ${strings.momentsCountLabel(dayCount)}' : ''}'
+        ? '${strings.filteredByDateLabel(dateKey)} · ${trackMoodLabel(trace!.overallMood, strings)} (${strings.strengthWordForIntensity(trace!.moodIntensity)})${dayCount > 1 ? ' · ${strings.momentsCountLabel(dayCount)}' : ''}'
         : strings.filteredByDateLabel(dateKey);
 
     return Container(
