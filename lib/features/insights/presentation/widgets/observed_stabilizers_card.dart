@@ -6,8 +6,8 @@ import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/widgets/mind_card.dart';
 import '../../domain/recovery_ledger_model.dart';
 
-/// Overflow-safe Empirical Recovery Ledger card shared by Insights (Patient)
-/// and Clinician Dossier (Psychiatrist) views.
+/// Flattened, hairline-divided Recovery Ledger card shared by Patterns (Patient)
+/// and Clinician Dossier (Doctor) views.
 class ObservedStabilizersCard extends StatefulWidget {
   const ObservedStabilizersCard({
     super.key,
@@ -35,126 +35,124 @@ class _ObservedStabilizersCardState extends State<ObservedStabilizersCard> {
     final items = _showAll ? allItems : allItems.take(3).toList(growable: false);
 
     return MindCard(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.zero,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Icon(
-                CupertinoIcons.sparkles,
-                size: 18,
-                color: tokens.ink,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  strings.observedStabilizersTitle,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                    color: tokens.ink,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+            child: Row(
+              children: [
+                Icon(CupertinoIcons.sparkles, size: 17, color: tokens.ink),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    strings.observedStabilizersTitle,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.ink,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            strings.observedStabilizersSub,
-            style: TextStyle(fontSize: 12.5, color: tokens.ink2, height: 1.35),
+          Divider(
+            height: MindTokens.hairline,
+            thickness: MindTokens.hairline,
+            color: tokens.line,
           ),
-          const SizedBox(height: 12),
-          ...items.map((item) {
-            final detailParts = <String>[
-              '${item.totalOccurrences}x',
-              if (item.avgSameDayShift != null && item.avgSameDayShift! < 0)
-                strings.sameDayShiftStat(item.avgSameDayShift!)
-              else if (item.avgCoOccurringIntensity != null)
-                strings.stabilizerAvgMoodStat(item.avgCoOccurringIntensity!),
-            ];
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: tokens.surface2,
-                  borderRadius: BorderRadius.circular(tokens.chipRadius),
-                  border: Border.all(color: tokens.line),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          item.icon,
-                          size: 16,
-                          color: tokens.ink,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            item.localizedLabel(strings),
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                              color: tokens.ink,
-                            ),
-                          ),
-                        ),
-                      ],
+          for (var i = 0; i < items.length; i++) ...[
+            Builder(
+              builder: (_) {
+                final item = items[i];
+                final detailParts = <String>[
+                  '${item.totalOccurrences}x',
+                  if (item.avgSameDayShift != null &&
+                      item.avgSameDayShift! < 0)
+                    strings.sameDayShiftStat(item.avgSameDayShift!)
+                  else if (item.avgCoOccurringIntensity != null)
+                    strings.stabilizerAvgMoodStat(
+                      item.avgCoOccurringIntensity!,
                     ),
-                    const SizedBox(height: 4),
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 24),
-                      child: Text(
-                        detailParts.join(' · '),
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
-                          color: tokens.ink2,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                ];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 11,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Icon(item.icon, size: 16, color: tokens.ink),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.localizedLabel(strings),
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: tokens.ink,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              detailParts.join(' · '),
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                                color: tokens.ink2,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
-          if (allItems.length > 3)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: () => setState(() => _showAll = !_showAll),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  foregroundColor: tokens.ink,
-                ),
-                child: Text(
-                  _showAll
-                      ? strings.showLessLabel
-                      : strings.showAllCountLabel(allItems.length),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    ],
                   ),
+                );
+              },
+            ),
+            if (i < items.length - 1)
+              Divider(
+                height: MindTokens.hairline,
+                thickness: MindTokens.hairline,
+                indent: 42,
+                color: tokens.line,
+              ),
+          ],
+          if (allItems.length > 3) ...[
+            Divider(
+              height: MindTokens.hairline,
+              thickness: MindTokens.hairline,
+              color: tokens.line,
+            ),
+            TextButton(
+              onPressed: () => setState(() => _showAll = !_showAll),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                foregroundColor: tokens.ink,
+              ),
+              child: Text(
+                _showAll
+                    ? strings.showLessLabel
+                    : strings.showAllCountLabel(allItems.length),
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-          const SizedBox(height: 4),
-          Text(
-            strings.stabilizerDisclaimer,
-            style: TextStyle(
-              fontSize: 12.0,
-              color: tokens.ink3,
-              height: 1.35,
-            ),
-          ),
+          ],
         ],
       ),
     );

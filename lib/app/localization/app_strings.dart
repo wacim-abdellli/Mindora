@@ -1956,15 +1956,11 @@ class AppStrings {
             ? 'Supprimer le compte et les données'
             : 'Delete Account & Data');
   String get vaultStatusAnonymous => isArabic
-      ? 'حساب محلي على الجهاز'
-      : (isFrench
-            ? 'Compte local (sur l’appareil)'
-            : 'Local On-Device Account');
+      ? 'على الجهاز'
+      : (isFrench ? 'Sur l’appareil' : 'On-device');
   String get vaultStatusCloud => isArabic
-      ? 'حساب متزامن سحابياً'
-      : (isFrench
-            ? 'Compte synchronisé dans le cloud'
-            : 'Cloud-Synced Account');
+      ? 'متزامن سحابياً'
+      : (isFrench ? 'Compte cloud' : 'Cloud account');
   String get onboardingVaultChoiceTitle => isArabic
       ? 'الحساب والخصوصية'
       : (isFrench ? 'Compte & Confidentialité' : 'Account & Privacy');
@@ -3538,6 +3534,15 @@ class AppStrings {
   String get supportCrisisRowTitle => isArabic
       ? 'الدعم والمساعدة العاجلة'
       : (isFrench ? 'Aide & Lignes d’urgence' : 'Support & Crisis Helplines');
+  String get accessibilitySectionTitle => isArabic
+      ? 'إمكانية الوصول'
+      : (isFrench ? 'Accessibilité' : 'Accessibility');
+  String get accessibilitySummarySub => isArabic
+      ? 'تباين مريح وواجهة أبسط'
+      : (isFrench ? 'Contraste renforcé & mode simple' : 'Comfort contrast & simple layout');
+  String get sleepLast7DaysTitle => isArabic
+      ? 'النوم (آخر 7 أيام)'
+      : (isFrench ? 'Sommeil (7 derniers jours)' : 'Sleep (last 7 days)');
   String get crisisHelplinesShortLabel => isArabic
       ? 'أرقام الطوارئ'
       : (isFrench ? 'Lignes d’urgence' : 'Crisis helplines');
@@ -4561,10 +4566,9 @@ class AppStrings {
             : 'Descriptive observation from your own check-ins — not medical advice.');
 
   String sameDayShiftStat(double delta) {
-    final formatted = delta.toStringAsFixed(1);
-    if (isArabic) return 'متوسط $formatted/10 في نفس اليوم';
-    if (isFrench) return 'moy. $formatted/10 le même jour';
-    return 'avg $formatted/10 same-day shift';
+    if (isArabic) return 'تحوّل أهدأ في نفس اليوم';
+    if (isFrench) return 'apaisement le même jour';
+    return 'calmer same-day shift';
   }
 
   String stabilizerAvgMoodStat(double avg) {
@@ -5380,10 +5384,8 @@ class AppStrings {
             : '+ Add sleep, tags or a note');
 
   String get takeOneMinuteBreather => isArabic
-      ? 'خذ دقيقة تنفّس هادئ'
-      : (isFrench
-            ? 'Prendre 1 minute pour respirer'
-            : 'Take a 1-minute breather');
+      ? 'تنفّس دقيقة'
+      : (isFrench ? 'Pause 1 min' : '1-min breather');
 
   String get breatheQuickBtn =>
       isArabic ? 'تنفّس' : (isFrench ? 'Respirer' : 'Breathe');
@@ -5880,10 +5882,8 @@ class AppStrings {
       : (isFrench ? 'Un petit rappel doux par jour' : 'One gentle daily reminder');
 
   String get reminderPermissionBody => isArabic
-      ? 'نرسل إليك رسالة هادئة دون ضغط ويمكنك إيقافها في أي وقت.'
-      : (isFrench
-            ? 'Un message calme, sans pression, désactivable à tout moment.'
-            : 'A calm check-in nudge with zero streak pressure. Turn off anytime.');
+      ? 'تذكير يومي اختياري.'
+      : (isFrench ? 'Rappel quotidien optionnel.' : 'Optional daily nudge.');
 
   String get enableReminderBtn => isArabic
       ? 'فعّل التذكير'

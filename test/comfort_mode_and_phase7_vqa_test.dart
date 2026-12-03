@@ -15,7 +15,6 @@ import 'package:mind_forensics/app/theme/display_comfort_controller.dart';
 import 'package:mind_forensics/app/theme/lab_theme.dart';
 import 'package:mind_forensics/app/theme/mind_tokens.dart';
 import 'package:mind_forensics/core/security/secure_key_manager.dart';
-import 'package:mind_forensics/core/widgets/mind_switch.dart';
 import 'package:mind_forensics/core/widgets/mood_face.dart';
 import 'package:mind_forensics/features/home/presentation/home_screen.dart';
 import 'package:mind_forensics/features/insights/domain/discovery_milestones_model.dart';
@@ -306,14 +305,26 @@ void main() {
         await tester.pumpAndSettle();
 
         const enStrings = AppStrings('en');
+        final a11yRow = find.byKey(
+          const ValueKey<String>('settings-accessibility-row'),
+        );
+        expect(a11yRow, findsOneWidget);
+        await tester.ensureVisible(a11yRow);
+        await tester.tap(a11yRow);
+        await tester.pumpAndSettle();
+
         expect(find.text(enStrings.comfortModeTitle), findsOneWidget);
         await tester.ensureVisible(find.text(enStrings.comfortModeTitle));
-        await tester.tap(find.byType(MindSwitch).first);
+        await tester.tap(
+          find.byKey(const ValueKey('settings-comfort-mode-switch')),
+        );
         await tester.pumpAndSettle();
         expect(container.read(displayComfortProvider), isTrue);
         expect(tester.takeException(), isNull);
 
-        await tester.tap(find.byType(MindSwitch).first);
+        await tester.tap(
+          find.byKey(const ValueKey('settings-comfort-mode-switch')),
+        );
         await tester.pumpAndSettle();
         expect(container.read(displayComfortProvider), isFalse);
 
@@ -478,16 +489,16 @@ void main() {
 
         final scrollable = find.byType(Scrollable).first;
         await tester.scrollUntilVisible(
-          find.text(enStrings.discoveryMilestonesTitle),
+          find.text(enStrings.personalBaselineTitle),
           300,
           scrollable: scrollable,
         );
-        await tester.ensureVisible(find.text(enStrings.openMoodAuraBtn));
-        await tester.ensureVisible(find.text(enStrings.discoveryMilestonesTitle));
+        await tester.ensureVisible(find.text(enStrings.personalBaselineTitle));
         await tester.pumpAndSettle();
 
-        expect(find.text(enStrings.discoveryMilestonesTitle), findsOneWidget);
-        expect(find.text(enStrings.openMoodAuraBtn), findsOneWidget);
+        expect(find.text(enStrings.personalBaselineTitle), findsOneWidget);
+        expect(find.text(enStrings.moodTrendsHeader), findsOneWidget);
+        expect(find.textContaining('/10'), findsNothing);
 
         await capturePng(
           tester,

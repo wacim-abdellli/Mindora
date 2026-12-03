@@ -18,11 +18,8 @@ import '../../../core/widgets/mind_segmented.dart';
 import '../../../core/widgets/mind_sheet.dart';
 import '../../../core/widgets/mood_face.dart';
 import '../../../core/widgets/smooth_spline_chart.dart';
-import 'widgets/mood_aura_poster_sheet.dart';
-import '../../investigation/controllers/investigation_providers.dart';
 import '../../mind_trace/controllers/mind_trace_controller.dart';
 import '../../mind_trace/domain/adaptive_tracking_engine.dart';
-import '../../mind_trace/domain/affect_taxonomy.dart';
 import '../../mind_trace/domain/daily_context_tags.dart';
 import '../../mind_trace/domain/mind_trace_model.dart';
 import '../../profile/controllers/profile_controller.dart';
@@ -31,12 +28,7 @@ import '../../progress/data/progress_analytics_service.dart';
 import '../../progress/domain/progress_analytics_model.dart';
 import '../../track/presentation/widgets/track_mood_utils.dart';
 import '../data/pattern_awareness_service.dart';
-import '../domain/discovery_milestones_model.dart';
-import '../domain/forensic_loop_model.dart';
-import '../domain/pattern_divergence_model.dart';
 import '../domain/personal_baseline_model.dart';
-import 'widgets/discovery_milestones_card.dart';
-import 'widgets/forensic_loop_map_card.dart';
 import 'widgets/observed_stabilizers_card.dart';
 
 /// Insights destination: Turns self-observation into personal understanding.
@@ -233,9 +225,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     final tokens = context.tokens;
     final strings = ref.watch(appStringsProvider);
     final baseline = ref.watch(personalBaselineProvider);
-    final divergences = ref.watch(patternDivergencesProvider);
     final weeklySummary = ref.watch(weeklySummaryProvider);
-    final cases = ref.watch(savedCasesProvider).value ?? [];
     final allTraces = ref.watch(mindTraceControllerProvider).value ?? [];
     final traces = _filterTracesByRange(allTraces);
     final analytics = ref.watch(progressAnalyticsProvider);
@@ -265,6 +255,14 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     final weekPreviewTraces = thisWeekTraces.isNotEmpty
         ? thisWeekTraces.take(7).toList()
         : allTraces.take(7).toList();
+    final canonicalDailySleep = <String, double>{};
+    final sleepSorted = [...allTraces]
+      ..sort((a, b) => a.effectiveTimestamp.compareTo(b.effectiveTimestamp));
+    for (final t in sleepSorted) {
+      if (t.sleepHours != null && t.sleepHours! >= 0.0 && t.sleepHours! <= 24.0) {
+        canonicalDailySleep[t.dateKey] = t.sleepHours!;
+      }
+    }
 
     return Scaffold(
       backgroundColor: tokens.bg,
@@ -366,13 +364,21 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                       strings: strings,
                       sourceTraces: traces.isNotEmpty ? traces : allTraces,
                     ),
+                    if (canonicalDailySleep.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      _buildWeekSleepBarStrip(
+                        tokens: tokens,
+                        strings: strings,
+                        dailySleepByDate: canonicalDailySleep,
+                      ),
+                    ],
                   ],
                 ],
               ),
             ),
             const SizedBox(height: 14),
 
-            // Card 2: What helps you feel better (Observed Stabilizers)
+            // Card 2: What helps you feel better (Flattened hairline list)
             if (baseline.recoveryLedger.hasEvidence) ...[
               ObservedStabilizersCard(
                 ledger: baseline.recoveryLedger,
@@ -381,66 +387,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               const SizedBox(height: 14),
             ],
 
-            // Card 3: Your Mood Colors Poster (Vivid Sunrise / Twilight Keepsake)
-            if (allTraces.isNotEmpty) ...[
-              MindCard(
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  MoodAuraPosterSheet.show(
-                    context,
-                    traces: allTraces,
-                    summary: DiscoveryMilestonesService.compute(
-                      traces: allTraces,
-                      ledger: baseline.recoveryLedger,
-                      strings: strings,
-                    ),
-                  );
-                },
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    MoodFace(
-                      mood: AppMood.fromKey(allTraces.first.overallMood),
-                      size: 46,
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            strings.moodColorsPosterTitle,
-                            style: LabTheme.textStyle(
-                              fontSize: 16.5,
-                              fontWeight: FontWeight.w800,
-                              color: tokens.ink,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            strings.moodColorsPosterSub,
-                            style: LabTheme.textStyle(
-                              fontSize: 13.5,
-                              color: tokens.ink2,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(
-                      Directionality.of(context) == TextDirection.rtl
-                          ? CupertinoIcons.chevron_back
-                          : CupertinoIcons.chevron_forward,
-                      size: 16,
-                      color: tokens.primary,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-            ],
-
-            // Progressive Disclosure Toggle -> Deep Charts & Condition Details
+            // Progressive Disclosure Toggle -> Sleep, Trends & Concise Patterns
             MindButton(
               key: const ValueKey<String>('patterns-more-details-btn'),
               text: _showMoreDetails
@@ -459,57 +406,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             const SizedBox(height: 16),
 
             if (_showMoreDetails) ...[
-              if (nonDefaultTracks.isNotEmpty ||
-                  conditionMarkers.isNotEmpty) ...[
-                MindCard(
-                  key: const ValueKey('insights-condition-tracks-card'),
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        strings.clinicalTracksSectionTitle,
-                        style: LabTheme.textStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: tokens.ink,
-                        ),
-                      ),
-                      if (nonDefaultTracks.isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final track in nonDefaultTracks)
-                              MindBadge(
-                                label: track.localizedTitle(strings),
-                                backgroundColor: tokens.cardTint,
-                                textColor: tokens.ink,
-                              ),
-                          ],
-                        ),
-                      ],
-                      if (conditionMarkers.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        for (final line in conditionMarkers)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Text(
-                              '• $line',
-                              style: LabTheme.textStyle(
-                                fontSize: 13.5,
-                                color: tokens.ink2,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-              ],
-              // 1. Time Horizon Filter + Quick Self-Care Tools Shortcut
+              // 1. Time Horizon Filter
               MindSegmented(
                 index: _rangeLabels
                     .indexOf(_selectedRange)
@@ -523,14 +420,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   });
                 },
               ),
-              const SizedBox(height: 12),
-              _buildLiveCadenceAndToolsRow(
-                context: context,
-                tokens: tokens,
-                traces: allTraces,
-                strings: strings,
-              ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
 
               // 2. Mood Trends Section
               Text(
@@ -544,70 +434,54 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               ),
               const SizedBox(height: 10),
               _buildMoodTrendsCard(context, tokens, traces, strings),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
 
-              // 2b. Affect Spectrum & Diurnal Rhythm
-              if (baseline.emotionFrequencyMap.isNotEmpty ||
-                  baseline.diurnalIntensityAverages.length >= 2 ||
-                  baseline.multiEntryDaysCount > 0) ...[
-                _buildAffectSpectrumAndDiurnalCard(
-                  tokens,
-                  baseline,
-                  strings,
-                ),
-                const SizedBox(height: 18),
-              ],
-
-              // 2c. Daily Routine & Context Correlations
+              // 3. Concise What Helps & Context (max 5 hairline items)
               if (baseline.contextTagCorrelations.isNotEmpty) ...[
                 _buildDailyContextCorrelationsCard(
                   tokens,
                   baseline,
                   strings,
                 ),
-                const SizedBox(height: 18),
-              ],
-
-              // 2e. How a tough moment unfolds (Observed Loop)
-              Builder(
-                builder: (context) {
-                  final loop = ForensicLoopLink.synthesize(
-                    baseline: baseline,
-                    cases: cases,
-                    strings: strings,
-                    excludePrivateCases: false,
-                    includeSomatic: true,
-                  );
-                  if (!loop.hasSufficientSignal) {
-                    return const SizedBox.shrink();
-                  }
-                  return Column(
+                const SizedBox(height: 16),
+              ] else if (nonDefaultTracks.isNotEmpty &&
+                  conditionMarkers.isNotEmpty) ...[
+                MindCard(
+                  key: const ValueKey('insights-condition-tracks-card'),
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ForensicLoopMapCard(
-                        loop: loop,
-                        strings: strings,
+                      Text(
+                        strings.clinicalTracksSectionTitle,
+                        style: LabTheme.textStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: tokens.ink,
+                        ),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 8),
+                      for (final line in conditionMarkers.take(5))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(
+                            '• $line',
+                            style: LabTheme.textStyle(
+                              fontSize: 13.5,
+                              color: tokens.ink2,
+                            ),
+                          ),
+                        ),
                     ],
-                  );
-                },
-              ),
-
-              // 2f. Non-Punitive Discovery Milestones
-              if (allTraces.isNotEmpty) ...[
-                DiscoveryMilestonesCard(
-                  traces: allTraces,
-                  summary: DiscoveryMilestonesService.compute(
-                    traces: allTraces,
-                    ledger: baseline.recoveryLedger,
-                    strings: strings,
                   ),
-                  strings: strings,
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
               ],
 
-              // 3. Your Patterns Section
+              // 4. Personal Baseline & Patterns
+              _buildBaselineCard(context, baseline, tokens, strings),
+              const SizedBox(height: 16),
+
               _buildYourPatternsSection(
                 context,
                 tokens,
@@ -616,219 +490,75 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                 allTraces,
                 strings,
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
 
-              // 4. Context & Mood Links
-              if (traces.any((t) =>
-                  (t.situation?.trim().isNotEmpty ?? false) ||
-                  (t.behavioralResponse?.trim().isNotEmpty ?? false))) ...[
-                _buildContextMoodLinksCard(context, traces, tokens, strings),
-                const SizedBox(height: 18),
-              ],
-
-              // 5. Your Usual Rhythm Card
-              _buildBaselineCard(context, baseline, tokens, strings),
-              const SizedBox(height: 18),
-
-              // 6. Pattern Awareness Divergences
-              if (divergences.isNotEmpty) ...[
-                Text(
-                  strings.patternAwarenessTitle,
-                  style: LabTheme.textStyle(
-                    color: tokens.ink,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                ...divergences.map(
-                  (d) => _buildDivergenceCard(context, d, tokens, strings),
-                ),
-                const SizedBox(height: 18),
-              ],
-
-              // 7. Weekly Summary
+              // 5. Weekly Summary
               _buildWeeklyTherapistSummaryCard(
                 context,
                 weeklySummary,
                 tokens,
                 strings,
               ),
-              const SizedBox(height: 18),
-            ],
+              const SizedBox(height: 16),
 
-            // 8. Detailed Analytics Deep-Dive Button (Preserved Core)
-            MindCard(
-              padding: const EdgeInsets.all(16),
-              onTap: () => context.go(AppRouter.track),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: tokens.cardTint,
-                      borderRadius: BorderRadius.circular(tokens.chipRadius),
+              // 6. Full Timeline Link
+              MindCard(
+                padding: const EdgeInsets.all(16),
+                onTap: () => context.go(AppRouter.track),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: tokens.cardTint,
+                        borderRadius: BorderRadius.circular(tokens.chipRadius),
+                      ),
+                      child: Icon(
+                        CupertinoIcons.chart_bar,
+                        size: 20,
+                        color: tokens.ink,
+                      ),
                     ),
-                    child: Icon(CupertinoIcons.chart_bar, size: 20, color: tokens.ink),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          strings.fullProgressTrendsTitle,
-                          style: TextStyle(
-                            color: tokens.ink,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            strings.fullProgressTrendsTitle,
+                            style: TextStyle(
+                              color: tokens.ink,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          strings.fullProgressTrendsSub,
-                          style: TextStyle(color: tokens.ink2, fontSize: 12.5),
-                        ),
-                      ],
+                          const SizedBox(height: 2),
+                          Text(
+                            strings.fullProgressTrendsSub,
+                            style: TextStyle(color: tokens.ink2, fontSize: 12.5),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  Icon(
-                    Directionality.of(context) == TextDirection.rtl
-                        ? CupertinoIcons.chevron_back
-                        : CupertinoIcons.chevron_forward,
-                    size: 15,
-                    color: tokens.ink3,
-                  ),
-                ],
+                    Icon(
+                      Directionality.of(context) == TextDirection.rtl
+                          ? CupertinoIcons.chevron_back
+                          : CupertinoIcons.chevron_forward,
+                      size: 15,
+                      color: tokens.ink3,
+                    ),
+                  ],
+                ),
               ),
-            ),
-          const SizedBox(height: 32),
+              const SizedBox(height: 16),
+            ],
+          const SizedBox(height: 24),
         ],
         ),
       ),
     ),
   );
 }
-
-  Widget _buildLiveCadenceAndToolsRow({
-    required BuildContext context,
-    required MindTokens tokens,
-    required List<MindTraceModel> traces,
-    required AppStrings strings,
-  }) {
-    final now = DateTime.now();
-    final loggedDateKeys = traces.map((t) => t.dateKey).toSet();
-    final recentSevenDays = List<bool>.generate(7, (idx) {
-      final d = DateTime(now.year, now.month, now.day)
-          .subtract(Duration(days: 6 - idx));
-      final key =
-          '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-      return loggedDateKeys.contains(key);
-    });
-    final weekLoggedCount = recentSevenDays.where((b) => b).length;
-    final sorted = [...traces]..sort((a, b) => b.date.compareTo(a.date));
-    final latestTrace = sorted.isNotEmpty ? sorted.first : null;
-    final statusColor = latestTrace != null
-        ? trackMoodOptionFor(latestTrace.overallMood).color
-        : tokens.m1;
-
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 48),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: tokens.surface,
-              borderRadius: BorderRadius.circular(tokens.buttonRadius),
-              border: Border.all(color: tokens.line),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: statusColor,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '$weekLoggedCount/7d',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: tokens.ink,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (int i = 0; i < recentSevenDays.length; i++)
-                      Container(
-                        width: 7,
-                        height: recentSevenDays[i] ? 16 : 8,
-                        margin: EdgeInsetsDirectional.only(start: i == 0 ? 0 : 4),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(3),
-                          color: recentSevenDays[i]
-                              ? tokens.ink
-                              : tokens.line,
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        MindPressable(
-          semanticLabel: strings.navObservatory,
-          onPressed: () => context.push('/observatory'),
-          borderRadius: BorderRadius.circular(tokens.buttonRadius),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 48),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: tokens.cardTint,
-              borderRadius: BorderRadius.circular(tokens.buttonRadius),
-              border: Border.all(
-                color: tokens.ink.withValues(alpha: 0.35),
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  CupertinoIcons.sparkles,
-                  size: 16,
-                  color: tokens.ink,
-                ),
-                const SizedBox(width: 7),
-                Text(
-                  strings.navObservatory,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: tokens.ink,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _buildMoodTrendsCard(
     BuildContext context,
@@ -949,7 +679,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         : recentTraces.length - 1;
     final selectedTrace = recentTraces[activeIdx];
     final activeLabel =
-        '${strings.shortMonthName(selectedTrace.date.month)} ${selectedTrace.date.day} · ${selectedTrace.moodIntensity}/10';
+        '${strings.shortMonthName(selectedTrace.date.month)} ${selectedTrace.date.day} · ${strings.strengthWordForIntensity(selectedTrace.moodIntensity)}';
     final activeNote = (selectedTrace.journalText?.trim().isNotEmpty ?? false)
         ? selectedTrace.journalText!.trim()
         : ((selectedTrace.situation?.trim().isNotEmpty ?? false)
@@ -1040,7 +770,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '${strings.shortMonthName(selectedTrace.date.month)} ${selectedTrace.date.day} · $moodTitle (${selectedTrace.moodIntensity}/10)'
+                    '${strings.shortMonthName(selectedTrace.date.month)} ${selectedTrace.date.day} · $moodTitle (${strings.strengthWordForIntensity(selectedTrace.moodIntensity)})'
                     '${activeNote.isNotEmpty ? ' — "$activeNote"' : ''}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1059,169 +789,91 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     );
   }
 
-  Widget _buildAffectSpectrumAndDiurnalCard(
-    MindTokens tokens,
-    PersonalBaseline baseline,
-    AppStrings strings,
-  ) {
-    final feelingEntries = baseline.emotionFrequencyMap.entries.take(6).toList();
-    final diurnal = baseline.diurnalIntensityAverages;
-    String bucketLabel(DayTimeBucket b) => switch (b) {
-      DayTimeBucket.morning => strings.morningBucketLabel,
-      DayTimeBucket.afternoon => strings.afternoonBucketLabel,
-      DayTimeBucket.evening => strings.eveningBucketLabel,
-      DayTimeBucket.night => strings.nightBucketLabel,
-    };
-
-    return MindCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  strings.affectSpectrumSectionTitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: tokens.ink,
-                  ),
-                ),
-              ),
-              if (baseline.averageIntraDaySwing != null &&
-                  baseline.multiEntryDaysCount > 0) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: tokens.surface2,
-                    borderRadius: BorderRadius.circular(tokens.chipRadius),
-                    border: Border.all(color: tokens.line),
-                  ),
-                  child: Text(
-                    '±${baseline.averageIntraDaySwing!.toStringAsFixed(1)}',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 12.0,
-                      fontWeight: FontWeight.w700,
-                      color: tokens.ink,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-              ],
-            ],
+  Widget _buildWeekSleepBarStrip({
+    required MindTokens tokens,
+    required AppStrings strings,
+    required Map<String, double> dailySleepByDate,
+  }) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final days = List<DateTime>.generate(
+      7,
+      (i) => today.subtract(Duration(days: 6 - i)),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          strings.sleepLast7DaysTitle,
+          style: LabTheme.textStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: tokens.ink,
           ),
-          if (feelingEntries.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Text(
-              strings.recurringFeelingsLabel,
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: tokens.ink2,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final entry in feelingEntries)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: tokens.surface2,
-                      borderRadius: BorderRadius.circular(tokens.chipRadius),
-                      border: Border.all(color: tokens.line),
-                    ),
-                    child: Text(
-                      '${AffectTaxonomy.localizedLabel(entry.key, strings)} · ${entry.value}',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: tokens.ink,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-          if (diurnal.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Text(
-              strings.diurnalRhythmLabel,
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: tokens.ink2,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final bucket in DayTimeBucket.values)
-                  if (diurnal.containsKey(bucket))
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tokens.surface2,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: tokens.line),
-                      ),
-                      child: Row(
+        ),
+        const SizedBox(height: 10),
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (final d in days)
+                Expanded(
+                  child: Builder(
+                    builder: (_) {
+                      final key =
+                          '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+                      final h = dailySleepByDate[key];
+                      final isLow = h != null && h < 6.0;
+                      final barH = h != null
+                          ? ((h / 10.0).clamp(0.18, 1.0) * 34.0)
+                          : 5.0;
+                      return Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            bucketLabel(bucket),
+                            h != null
+                                ? '${h.toStringAsFixed(h == h.roundToDouble() ? 0 : 1)}h'
+                                : '–',
+                            maxLines: 1,
                             style: TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 12,
+                              fontSize: 12.0,
                               fontWeight: FontWeight.w600,
-                              color: tokens.ink2,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            '${diurnal[bucket]!.toStringAsFixed(1)}/10',
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: tokens.ink,
+                              color: isLow ? tokens.safety : tokens.ink2,
                               fontFeatures: const [
                                 FontFeature.tabularFigures(),
                               ],
                             ),
                           ),
+                          const SizedBox(height: 4),
+                          Container(
+                            width: 14,
+                            height: barH,
+                            decoration: BoxDecoration(
+                              color: h == null
+                                  ? tokens.line
+                                  : (isLow ? tokens.safety : tokens.ink),
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            strings.weekdayInitial(d.weekday),
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 12.0,
+                              color: tokens.ink3,
+                            ),
+                          ),
                         ],
-                      ),
-                    ),
-              ],
-            ),
-          ],
-        ],
-      ),
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -1230,85 +882,99 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     PersonalBaseline baseline,
     AppStrings strings,
   ) {
-    final items = baseline.contextTagCorrelations.take(6).toList();
+    final items = baseline.contextTagCorrelations.take(5).toList();
     return MindCard(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.zero,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            strings.dailyContextSectionTitle,
-            style: TextStyle(
-              fontSize: 13.0,
-              fontWeight: FontWeight.w700,
-              color: tokens.ink,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+            child: Text(
+              strings.dailyContextSectionTitle,
+              style: TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w700,
+                color: tokens.ink,
+              ),
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            strings.dailyContextCorrelationSub,
-            style: TextStyle(fontSize: 12, color: tokens.ink3),
+          Divider(
+            height: MindTokens.hairline,
+            thickness: MindTokens.hairline,
+            color: tokens.line,
           ),
-          const SizedBox(height: 12),
-          ...items.map((c) {
-            final tag = DailyContextTags.byKey(c.tagKey);
-            final metrics = <String>[
-              '${c.occurrences}x',
-              if (c.avgMoodIntensity != null)
-                '${strings.metricMoodLabel}: ${c.avgMoodIntensity!.toStringAsFixed(1)}/10',
-              if (c.avgSleepHours != null)
-                '${strings.metricSleepLabel}: ${c.avgSleepHours!.toStringAsFixed(1)}h',
-            ];
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: tokens.surface2,
-                  borderRadius: BorderRadius.circular(tokens.chipRadius),
-                  border: Border.all(color: tokens.line),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
+          for (var i = 0; i < items.length; i++) ...[
+            Builder(
+              builder: (_) {
+                final c = items[i];
+                final tag = DailyContextTags.byKey(c.tagKey);
+                final metrics = <String>[
+                  '${c.occurrences}x',
+                  if (c.avgMoodIntensity != null)
+                    '${strings.metricMoodLabel}: ${strings.strengthWordForIntensity(c.avgMoodIntensity!.round())}',
+                  if (c.avgSleepHours != null)
+                    '${strings.metricSleepLabel}: ${c.avgSleepHours!.toStringAsFixed(1)}h',
+                ];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 11,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Icon(
                           tag?.icon ?? CupertinoIcons.tag,
                           size: 16,
                           color: tokens.ink,
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            DailyContextTags.localizedLabel(c.tagKey, strings),
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: tokens.ink,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              DailyContextTags.localizedLabel(
+                                c.tagKey,
+                                strings,
+                              ),
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: tokens.ink,
+                              ),
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 24),
-                      child: Text(
-                        metrics.join(' · '),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: tokens.ink2,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                            const SizedBox(height: 2),
+                            Text(
+                              metrics.join(' · '),
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: tokens.ink2,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            if (i < items.length - 1)
+              Divider(
+                height: MindTokens.hairline,
+                thickness: MindTokens.hairline,
+                indent: 42,
+                color: tokens.line,
               ),
-            );
-          }),
+          ],
         ],
       ),
     );
@@ -1438,12 +1104,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     tokens: tokens,
                     icon: CupertinoIcons.speedometer,
                     label: strings.baselineMoodComparisonTitle,
-                    value: ProgressAnalyticsCalculator.describeDeltaVsBaseline(
-                      recentAverage: avgWeekMood,
-                      baselineAverage: baseline.averageMoodIntensity!,
-                      unit: '/10',
-                      strings: strings,
-                    ),
+                    value: strings.strengthWordForIntensity(avgWeekMood.round()),
                   ),
                 ],
                 if (mostCommonMood != null) ...[
@@ -1596,98 +1257,6 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     );
   }
 
-  Widget _buildContextMoodLinksCard(
-    BuildContext context,
-    List<MindTraceModel> traces,
-    MindTokens tokens,
-    AppStrings strings,
-  ) {
-    final triggerStats = <String, List<int>>{};
-    final helpedStats = <String, int>{};
-
-    for (final t in traces) {
-      if (t.situation != null && t.situation!.isNotEmpty) {
-        for (final raw in t.situation!.split(',')) {
-          final tag = raw.trim();
-          if (tag.isEmpty) continue;
-          triggerStats.putIfAbsent(tag, () => []).add(t.moodIntensity);
-        }
-      }
-      if (t.behavioralResponse != null && t.behavioralResponse!.isNotEmpty) {
-        for (final raw in t.behavioralResponse!.split(',')) {
-          final tag = raw.trim();
-          if (tag.isEmpty) continue;
-          helpedStats[tag] = (helpedStats[tag] ?? 0) + 1;
-        }
-      }
-    }
-
-    final topTriggers = triggerStats.entries.toList()
-      ..sort((a, b) => b.value.length.compareTo(a.value.length));
-    final topHelpers = helpedStats.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-
-    return MindCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(CupertinoIcons.circle_grid_hex, size: 17, color: tokens.ink),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  strings.triggerMoodCorrelationsTitle,
-                  style: TextStyle(
-                    color: tokens.ink,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              MindBadge(label: _selectedRange),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            strings.triggerMoodCorrelationsSub,
-            style: TextStyle(fontSize: 12.5, color: tokens.ink2, height: 1.35),
-          ),
-          if (topTriggers.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: topTriggers.take(4).map((e) {
-                final avg = (e.value.reduce((a, b) => a + b) / e.value.length).toStringAsFixed(1);
-                return MindBadge(
-                  label: '${e.key} • $avg/10 (${e.value.length}x)',
-                  backgroundColor: tokens.surface2,
-                );
-              }).toList(),
-            ),
-          ],
-          if (topHelpers.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: topHelpers.take(3).map((e) {
-                return MindBadge(
-                  icon: CupertinoIcons.sparkles,
-                  label: '${e.key} (${e.value}x)',
-                  backgroundColor: tokens.cardTint,
-                  textColor: tokens.ink,
-                );
-              }).toList(),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
   Widget _buildBaselineCard(
     BuildContext context,
     PersonalBaseline baseline,
@@ -1775,13 +1344,21 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                 const SizedBox(width: 8),
                 _buildStatColumn(
                   strings.typicalEnergyLabel,
-                  baseline.averageEnergyLevel != null ? '${baseline.averageEnergyLevel}/10' : '—',
+                  baseline.averageEnergyLevel != null
+                      ? strings.energyWordForLevel(
+                          baseline.averageEnergyLevel!.round(),
+                        )
+                      : '—',
                   tokens,
                 ),
                 const SizedBox(width: 8),
                 _buildStatColumn(
                   strings.moodIntensityShortLabel,
-                  baseline.averageMoodIntensity != null ? '${baseline.averageMoodIntensity}/10' : '—',
+                  baseline.averageMoodIntensity != null
+                      ? strings.strengthWordForIntensity(
+                          baseline.averageMoodIntensity!.round(),
+                        )
+                      : '—',
                   tokens,
                 ),
               ],
@@ -1829,92 +1406,6 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDivergenceCard(
-    BuildContext context,
-    PatternDivergence d,
-    MindTokens tokens,
-    AppStrings strings,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: MindCard(
-        borderColor: tokens.ink,
-        backgroundColor: tokens.cardTint.withValues(alpha: 0.35),
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(CupertinoIcons.slider_horizontal_3, size: 16, color: tokens.ink),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    d.title,
-                    style: TextStyle(
-                      color: tokens.ink,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-                MindBadge(label: d.timeWindow),
-              ],
-            ),
-            const SizedBox(height: 10),
-            ...d.contributingObservations.map((obs) => Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('• ', style: TextStyle(color: tokens.ink, fontSize: 13)),
-                      Expanded(
-                        child: Text(
-                          obs,
-                          style: TextStyle(color: tokens.ink, fontSize: 12.5),
-                        ),
-                      ),
-                    ],
-                  ),
-                )),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: tokens.surface,
-                borderRadius: BorderRadius.circular(tokens.chipRadius),
-                border: Border.all(color: tokens.line, width: 0.5),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    d.userCheckInQuestion,
-                    style: TextStyle(color: tokens.ink, fontSize: 12, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    d.supportPlanPrompt,
-                    style: TextStyle(color: tokens.ink2, fontSize: 12.5),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              d.uncertaintyStatement,
-              style: TextStyle(
-                color: tokens.ink3,
-                fontSize: 12.0,
-                fontStyle: FontStyle.italic,
               ),
             ),
           ],

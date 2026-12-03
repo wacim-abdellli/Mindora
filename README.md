@@ -173,10 +173,10 @@ lib/
     ├── journey/                             # Reflective activity detail & progression flows
     ├── mind_trace/                          # Multi-moment daily tracking, affect taxonomy & context tags
     ├── observatory/                         # Non-diagnostic symptom log & 300+ catalog explorer
-    ├── onboarding/                          # 5-step accessible setup (Language/Theme, Context, Tier, Habits, Ready)
+    ├── onboarding/                          # Single-screen accessible welcome (EN/FR/AR, Start -> /, Sign in -> /auth)
     ├── profile/                             # Psychological profile overview & sharing preferences
     ├── progress/                            # Longitudinal observation analytics helpers
-    ├── settings/                            # Daylight/Dark/Auto, Comfort & Simple modes, language & PIN settings
+    ├── settings/                            # Compact 1-row header, Daylight/Dark/Auto, Text size, Language & Accessibility sheet
     ├── support/                             # Grounding exercises, micro-actions, routine anchors & relief checks
     ├── tools/                               # Quick calm breathing sheet & cognitive reframe drills
     └── track/                               # Month calendar, mood picker, somatic sliders & intraday timeline
@@ -199,7 +199,7 @@ flutter pub get
 # 2. Static analysis (0 issues required)
 flutter analyze --no-pub
 
-# 3. Run full test suite (685 passing tests)
+# 3. Run full test suite (683 passing tests)
 flutter test
 
 # 4. Run Patient or Psychiatrist Edition locally

@@ -86,13 +86,15 @@ class PatternAwarenessService {
         ),
       ];
       if (baseline.averageEnergyLevel != null && recentAvgEnergy != null) {
-        final recEng = recentAvgEnergy.toStringAsFixed(1);
-        final baseEng = baseline.averageEnergyLevel!.toStringAsFixed(1);
+        final recEng = strings.energyWordForLevel(recentAvgEnergy.round());
+        final baseEng = strings.energyWordForLevel(
+          baseline.averageEnergyLevel!.round(),
+        );
         observations.add(
           tr(
-            'Reported energy averaged $recEng/10 across ${recentEnergyValues.length} entries (baseline: $baseEng/10 across ${baseline.energyObservationCount} entries).',
-            'L’énergie déclarée était en moyenne de $recEng/10 sur ${recentEnergyValues.length} bilans (repère : $baseEng/10 sur ${baseline.energyObservationCount} bilans).',
-            'الطاقة المسجّلة كانت في حدود $recEng/10 على ${recentEnergyValues.length} تسجيلات (معدّلك المعتاد: $baseEng/10 على ${baseline.energyObservationCount} تسجيل).',
+            'Reported energy felt $recEng across ${recentEnergyValues.length} entries (usual: $baseEng).',
+            'L’énergie déclarée était « $recEng » sur ${recentEnergyValues.length} bilans (habitude : $baseEng).',
+            'الطاقة المسجّلة كانت «$recEng» على ${recentEnergyValues.length} تسجيلات (المعتاد: $baseEng).',
           ),
         );
       }
@@ -100,11 +102,12 @@ class PatternAwarenessService {
         final maxRacing = recentTraces
             .map((t) => t.racingThoughts ?? 0)
             .reduce((a, b) => a > b ? a : b);
+        final racingWord = strings.strengthWordForIntensity(maxRacing);
         observations.add(
           tr(
-            'Racing thoughts were rated at $maxRacing/10 on a recent check-in.',
-            'Des pensées rapides ont été notées à $maxRacing/10 sur un bilan récent.',
-            'الأفكار السريعة اتقيّمت بـ $maxRacing/10 في متابعة قريبة.',
+            'Racing thoughts felt $racingWord on a recent check-in.',
+            'Des pensées rapides ($racingWord) ont été notées sur un bilan récent.',
+            'الأفكار السريعة كانت «$racingWord» في متابعة قريبة.',
           ),
         );
       }
@@ -175,24 +178,29 @@ class PatternAwarenessService {
     if (energyDrop != null &&
         energyDrop >= 1.5 &&
         ((moodDrop != null && moodDrop >= 1.2) || hasHeavyOrLowMood)) {
-      final recEng = recentAvgEnergy!.toStringAsFixed(1);
-      final baseEng = baseline.averageEnergyLevel!.toStringAsFixed(1);
+      final recEng = strings.energyWordForLevel(recentAvgEnergy!.round());
+      final baseEng = strings.energyWordForLevel(
+        baseline.averageEnergyLevel!.round(),
+      );
       final List<String> observations = [
         tr(
-          'Reported energy averaged $recEng/10 across ${recentEnergyValues.length} entries (baseline: $baseEng/10 across ${baseline.energyObservationCount} entries).',
-          'L’énergie déclarée était en moyenne de $recEng/10 sur ${recentEnergyValues.length} bilans (repère : $baseEng/10 sur ${baseline.energyObservationCount} bilans).',
-          'الطاقة المسجّلة كانت في حدود $recEng/10 على ${recentEnergyValues.length} تسجيلات (معدّلك المعتاد: $baseEng/10 على ${baseline.energyObservationCount} تسجيل).',
+          'Reported energy felt $recEng across ${recentEnergyValues.length} entries (usual: $baseEng).',
+          'L’énergie déclarée était « $recEng » sur ${recentEnergyValues.length} bilans (habitude : $baseEng).',
+          'الطاقة المسجّلة كانت «$recEng» على ${recentEnergyValues.length} تسجيلات (المعتاد: $baseEng).',
         ),
       ];
       if (moodDrop != null && moodDrop >= 1.2) {
-        final recMood = recentAvgIntensity!.toStringAsFixed(1);
-        final dropStr = moodDrop.toStringAsFixed(1);
-        final baseMood = baseline.averageMoodIntensity!.toStringAsFixed(1);
+        final recMood = strings.strengthWordForIntensity(
+          recentAvgIntensity!.round(),
+        );
+        final baseMood = strings.strengthWordForIntensity(
+          baseline.averageMoodIntensity!.round(),
+        );
         observations.add(
           tr(
-            'Mood intensity averaged $recMood/10 (lower by $dropStr points compared to your baseline of $baseMood/10 across ${baseline.moodObservationCount} entries).',
-            'L’intensité d’humeur moyenne était de $recMood/10 ($dropStr points de moins que votre repère de $baseMood/10 sur ${baseline.moodObservationCount} bilans).',
-            'شدّة المزاج كانت $recMood/10 (أقلّ بـ $dropStr نقاط من معدّلك $baseMood/10 على ${baseline.moodObservationCount} تسجيل).',
+            'Mood intensity felt $recMood compared to your usual $baseMood across ${baseline.moodObservationCount} entries.',
+            'L’intensité d’humeur était « $recMood » (habitude : $baseMood sur ${baseline.moodObservationCount} bilans).',
+            'شدّة المزاج كانت «$recMood» مقارنة بالمعتاد ($baseMood على ${baseline.moodObservationCount} تسجيل).',
           ),
         );
       }
@@ -305,8 +313,10 @@ class PatternAwarenessService {
     // Independent Energy difference: reported regardless of mood
     final alreadyHasCombinedEnergy = divergences.any((d) => d.category == DivergenceCategory.lowActivation || d.category == DivergenceCategory.elevatedActivation);
     if (!alreadyHasCombinedEnergy && energyDrop != null && energyDrop.abs() >= 1.5) {
-      final recEng = recentAvgEnergy!.toStringAsFixed(1);
-      final baseEng = baseline.averageEnergyLevel!.toStringAsFixed(1);
+      final recEng = strings.energyWordForLevel(recentAvgEnergy!.round());
+      final baseEng = strings.energyWordForLevel(
+        baseline.averageEnergyLevel!.round(),
+      );
       final diffStr = energyDrop.abs().toStringAsFixed(1);
       divergences.add(
         PatternDivergence(
@@ -321,9 +331,9 @@ class PatternAwarenessService {
           timeWindow: timeWindow,
           contributingObservations: [
             tr(
-              'Reported energy averaged $recEng/10 across ${recentEnergyValues.length} entries (baseline: $baseEng/10 across ${baseline.energyObservationCount} entries).',
-              'L’énergie déclarée était en moyenne de $recEng/10 sur ${recentEnergyValues.length} bilans (repère : $baseEng/10 sur ${baseline.energyObservationCount} bilans).',
-              'الطاقة المسجّلة كانت في حدود $recEng/10 على ${recentEnergyValues.length} تسجيلات (معدّلك المعتاد: $baseEng/10 على ${baseline.energyObservationCount} تسجيل).',
+              'Reported energy felt $recEng across ${recentEnergyValues.length} entries (usual: $baseEng).',
+              'L’énergie déclarée était « $recEng » sur ${recentEnergyValues.length} bilans (habitude : $baseEng).',
+              'الطاقة المسجّلة كانت «$recEng» على ${recentEnergyValues.length} تسجيلات (المعتاد: $baseEng).',
             ),
           ],
           baselineComparison: tr(
@@ -381,14 +391,14 @@ class PatternAwarenessService {
           contributingObservations: [
             isMultiDay
                 ? tr(
-                    'Physical tension or anxiety was rated 7/10 or higher on $daysCount separate recorded days ($highTensionDays tension check-ins, $highAnxietyDays anxiety check-ins).',
-                    'Une tension physique ou anxiété ≥ 7/10 a été notée sur $daysCount jours distincts ($highTensionDays tension, $highAnxietyDays anxiété).',
-                    'التوتر البدني أو القلق تجاوز 7/10 في $daysCount أيام مختلفة ($highTensionDays متابعات توتر، $highAnxietyDays متابعات قلق).',
+                    'High physical tension or anxiety was noted on $daysCount separate recorded days ($highTensionDays tension check-ins, $highAnxietyDays anxiety check-ins).',
+                    'Une forte tension physique ou anxiété a été notée sur $daysCount jours distincts ($highTensionDays tension, $highAnxietyDays anxiété).',
+                    'تمّ تسجيل توتر أو قلق مرتفع في $daysCount أيام مختلفة ($highTensionDays متابعات توتر، $highAnxietyDays متابعات قلق).',
                   )
                 : tr(
-                    'Physical tension or anxiety was rated 7/10 or higher on a recent check-in.',
-                    'Une tension physique ou anxiété ≥ 7/10 a été notée sur un bilan récent.',
-                    'التوتر البدني أو القلق بلغ 7/10 أو أكثر في متابعة قريبة.',
+                    'High physical tension or anxiety was noted on a recent check-in.',
+                    'Une forte tension physique ou anxiété a été notée sur un bilan récent.',
+                    'تمّ تسجيل توتر أو قلق مرتفع في متابعة قريبة.',
                   ),
           ],
           baselineComparison: tr(
@@ -494,21 +504,27 @@ class WeeklySummaryReport {
         ? avgSleepThisWeek - baselineSleep
         : null;
 
+    final weekMoodWord = strings.strengthWordForIntensity(
+      avgMoodThisWeek.round(),
+    );
     String whatChanged = strings.isArabic
-        ? 'هذا الأسبوع، بلغ متوسط شدة المزاج ${avgMoodThisWeek.toStringAsFixed(1)}/10 '
+        ? 'هذا الأسبوع، كانت شدة المزاج «$weekMoodWord» '
         : (strings.isFrench
-            ? 'Cette semaine, l’intensité moyenne était de ${avgMoodThisWeek.toStringAsFixed(1)}/10 '
-            : 'This week, mood intensity averaged ${avgMoodThisWeek.toStringAsFixed(1)}/10 ');
+            ? 'Cette semaine, l’intensité d’humeur était « $weekMoodWord » '
+            : 'This week, mood intensity felt $weekMoodWord ');
     if (moodDiff != null && baselineMood != null) {
+      final baselineWord = strings.strengthWordForIntensity(
+        baselineMood.round(),
+      );
       if (moodDiff.abs() < 0.1) {
-        whatChanged += '(${strings.steadyWithBaseline}: ${baselineMood.toStringAsFixed(1)}/10). ';
+        whatChanged += '(${strings.steadyWithBaseline}: $baselineWord). ';
       } else {
-        final signed = '${moodDiff > 0 ? '+' : '-'}${moodDiff.abs().toStringAsFixed(1)}';
+        final stronger = moodDiff > 0;
         whatChanged += strings.isArabic
-            ? '($signed مقارنةً بمرجع ${baselineMood.toStringAsFixed(1)}/10). '
+            ? (stronger ? '(أشدّ من المعتاد: $baselineWord). ' : '(أهدأ من المعتاد: $baselineWord). ')
             : (strings.isFrench
-                ? '($signed par rapport à votre repère de ${baselineMood.toStringAsFixed(1)}/10). '
-                : '($signed points from baseline average of ${baselineMood.toStringAsFixed(1)}/10 across ${baseline.moodObservationCount} entries). ');
+                ? (stronger ? '(plus intense que d’habitude : $baselineWord). ' : '(plus calme que d’habitude : $baselineWord). ')
+                : (stronger ? '(stronger than usual $baselineWord across ${baseline.moodObservationCount} entries). ' : '(calmer than usual $baselineWord across ${baseline.moodObservationCount} entries). '));
       }
     } else {
       whatChanged += strings.isArabic

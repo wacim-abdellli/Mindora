@@ -354,6 +354,13 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        final morePatternsBtn = find.byKey(
+          const ValueKey('dossier-more-patterns-btn'),
+        );
+        await tester.ensureVisible(morePatternsBtn);
+        await tester.tap(morePatternsBtn);
+        await tester.pumpAndSettle();
+
         expect(
           find.byKey(const ValueKey('clinician-condition-markers-card')),
           findsOneWidget,

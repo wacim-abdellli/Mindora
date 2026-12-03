@@ -480,6 +480,16 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        final moreBtn = find.byKey(const ValueKey('dossier-more-patterns-btn'));
+        await tester.scrollUntilVisible(
+          moreBtn,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(moreBtn);
+        await tester.tap(moreBtn);
+        await tester.pumpAndSettle();
+
         await tester.scrollUntilVisible(
           find.text('DAILY CONTEXT & ROUTINE LINKS'),
           240,
@@ -576,10 +586,24 @@ void main() {
         await tester.pumpAndSettle();
 
         const arStrings = AppStrings('ar');
+        final moreBtn = find.byKey(const ValueKey('dossier-more-patterns-btn'));
+        await tester.scrollUntilVisible(
+          moreBtn,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.drag(
+          find.byType(Scrollable).last,
+          const Offset(0, -140),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(moreBtn);
+        await tester.pumpAndSettle();
+
         await tester.scrollUntilVisible(
           find.text(arStrings.dailyContextSectionTitle),
           200,
-          scrollable: find.byType(Scrollable).first,
+          scrollable: find.byType(Scrollable).last,
         );
         await tester.pumpAndSettle();
 

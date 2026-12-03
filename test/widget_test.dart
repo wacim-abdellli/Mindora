@@ -33,9 +33,9 @@ void main() {
       expect(find.text('Me'), findsOneWidget);
       expect(find.text('Observatory'), findsNothing);
 
-      // 3. Verify single-job Today screen components (2-tap check-in + 1 breather card)
+      // 3. Verify single-job Today screen components (2-tap check-in + 1-min breather utility)
       expect(find.text('How are you right now?'), findsOneWidget);
-      expect(find.text('Take a 1-minute breather'), findsOneWidget);
+      expect(find.text('1-min breather'), findsOneWidget);
     },
   );
 }

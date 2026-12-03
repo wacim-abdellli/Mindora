@@ -103,7 +103,7 @@ void main() {
 
       const en = AppStrings('en');
       expect(find.text(en.yourWeekHeader), findsOneWidget);
-      expect(find.text(en.moodColorsPosterTitle), findsOneWidget);
+      expect(find.text(en.moodColorsPosterTitle), findsNothing);
       expect(find.text(en.seeMoreDetailsBtn), findsOneWidget);
       // Deep chart hidden initially for low cognitive load
       expect(find.text(en.moodTrendsHeader), findsNothing);

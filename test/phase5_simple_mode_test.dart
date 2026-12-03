@@ -239,6 +239,13 @@ void main() {
         await tester.pumpAndSettle();
 
         const en = AppStrings('en');
+        expect(find.text(en.simpleModeSuggestionLabel), findsOneWidget);
+        final a11yRow = find.byKey(
+          const ValueKey<String>('settings-accessibility-row'),
+        );
+        await tester.ensureVisible(a11yRow);
+        await tester.tap(a11yRow);
+        await tester.pumpAndSettle();
         expect(
           find.byKey(const ValueKey('settings-simple-mode-suggestion')),
           findsOneWidget,
@@ -314,6 +321,14 @@ void main() {
               ),
             ),
           );
+          await tester.pumpAndSettle();
+        }
+        if (find.text(en.turnOnSimpleModeBtn).evaluate().isEmpty) {
+          final a11yRow = find.byKey(
+            const ValueKey<String>('settings-accessibility-row'),
+          );
+          await tester.ensureVisible(a11yRow);
+          await tester.tap(a11yRow);
           await tester.pumpAndSettle();
         }
         await tester.ensureVisible(find.text(en.turnOnSimpleModeBtn));

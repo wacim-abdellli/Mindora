@@ -19,7 +19,6 @@ import '../../../core/safety/support_button.dart';
 import '../../../core/security/app_lock_provider.dart';
 import '../../../core/security/biometric_service.dart';
 import '../../../core/security/secure_key_manager.dart';
-import '../../../core/widgets/botanical_emblem.dart';
 import '../../../core/widgets/mind_badge.dart';
 import '../../../core/widgets/mind_button.dart';
 import '../../../core/widgets/mind_card.dart';
@@ -29,6 +28,7 @@ import '../../../core/widgets/mind_nav_bar.dart';
 import '../../../core/widgets/mind_page_container.dart';
 import '../../../core/widgets/mind_pressable.dart';
 import '../../../core/widgets/mind_segmented.dart';
+import '../../../core/widgets/mind_sheet.dart';
 import '../../../core/widgets/mind_switch.dart';
 import '../../../core/widgets/mind_toast.dart';
 import '../../auth/controllers/auth_controller.dart';
@@ -337,66 +337,42 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Warm Personal Header Card
+            // Sleek 1-Row Profile Header (wraps cleanly on 320px 2.0x RTL)
             MindCard(
-              padding: const EdgeInsets.all(18),
-              child: Row(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Container(
-                    width: 60,
-                    height: 60,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: tokens.primarySoft,
-                      border: Border.all(
-                        color: tokens.primary.withValues(alpha: 0.25),
-                      ),
+                  Text(
+                    preferredName.isNotEmpty
+                        ? preferredName
+                        : strings.meSpaceDefaultTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.ink,
                     ),
-                    alignment: Alignment.center,
-                    child: const BotanicalEmblem(size: 36),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          preferredName.isNotEmpty
-                              ? preferredName
-                              : strings.meSpaceDefaultTitle,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: tokens.ink,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          strings.profileSubtitle,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: tokens.ink2,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        MindBadge(
-                          label: isClinicConnected
-                              ? strings.connectedToDoctorBadge(
-                                  authUser!.doctorName ?? 'Mindora',
-                                )
-                              : (isCloudLinked
-                                    ? strings.vaultStatusCloud
-                                    : strings.vaultStatusAnonymous),
-                          icon: isClinicConnected || isCloudLinked
-                              ? CupertinoIcons.checkmark_seal
-                              : CupertinoIcons.device_phone_portrait,
-                          backgroundColor: isClinicConnected || isCloudLinked
-                              ? tokens.primarySoft
-                              : tokens.surface2,
-                          textColor: tokens.ink,
-                        ),
-                      ],
-                    ),
+                  MindBadge(
+                    label: isClinicConnected
+                        ? strings.connectedToDoctorBadge(
+                            authUser!.doctorName ?? 'Mindora',
+                          )
+                        : (isCloudLinked
+                              ? strings.vaultStatusCloud
+                              : strings.vaultStatusAnonymous),
+                    icon: isClinicConnected || isCloudLinked
+                        ? CupertinoIcons.checkmark_seal
+                        : CupertinoIcons.device_phone_portrait,
+                    backgroundColor: isClinicConnected || isCloudLinked
+                        ? tokens.primarySoft
+                        : tokens.surface2,
+                    textColor: tokens.ink,
                   ),
                 ],
               ),
@@ -451,12 +427,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        _buildThemeSwatchStrip(
-                          tokens: tokens,
-                          strings: strings,
-                          themeIndex: themeIndex,
-                        ),
-                        const SizedBox(height: 10),
                         MindSegmented(
                           index: themeIndex,
                           labels: [
@@ -485,31 +455,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     indent: 56,
                     color: tokens.line,
                   ),
-                  _buildSwitchRow(
-                    tokens: tokens,
-                    icon: CupertinoIcons.textformat_size,
-                    title: strings.comfortModeTitle,
-                    subtitle: strings.comfortModeSub,
-                    value: comfortMode,
-                    onChanged: (val) => ref
-                        .read(displayComfortProvider.notifier)
-                        .setComfortMode(val),
-                  ),
-                  const SizedBox(height: 6),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           strings.textSizeLabel,
                           style: TextStyle(
-                            fontSize: 13.0,
+                            fontSize: 13.5,
                             fontWeight: FontWeight.w700,
-                            color: tokens.ink2,
+                            color: tokens.ink,
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
                         Builder(
                           builder: (context) {
                             final currentTier = ref.watch(textScaleTierProvider);
@@ -552,77 +511,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     indent: 56,
                     color: tokens.line,
                   ),
-                  Builder(
-                    builder: (context) {
-                      final simpleMode = ref.watch(simpleModeProvider);
-                      final plan = ref.watch(appPersonalizationPlanProvider);
-                      return Column(
-                        children: [
-                          if (plan.recommendSimpleMode && !simpleMode)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
-                              child: Container(
-                                key: const ValueKey(
-                                  'settings-simple-mode-suggestion',
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: tokens.cardTint,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: tokens.line),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        strings.simpleModeSuggestionLabel,
-                                        style: TextStyle(
-                                          fontSize: 13.0,
-                                          fontWeight: FontWeight.w600,
-                                          color: tokens.ink,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    MindButton(
-                                      text: strings.turnOnSimpleModeBtn,
-                                      variant: MindButtonVariant.soft,
-                                      onPressed: () {
-                                        ref
-                                            .read(simpleModeProvider.notifier)
-                                            .setSimpleMode(true);
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          _buildSwitchRow(
-                            tokens: tokens,
-                            switchKey: const ValueKey(
-                              'settings-simple-mode-switch',
-                            ),
-                            icon: CupertinoIcons.rectangle_3_offgrid,
-                            title: strings.simpleModeForPatientLabel,
-                            subtitle: strings.simpleModeForPatientHint,
-                            value: simpleMode,
-                            onChanged: (val) => ref
-                                .read(simpleModeProvider.notifier)
-                                .setSimpleMode(val),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                  Divider(
-                    height: MindTokens.hairline,
-                    thickness: MindTokens.hairline,
-                    indent: 56,
-                    color: tokens.line,
-                  ),
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
@@ -654,6 +542,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       ],
                     ),
+                  ),
+                  Divider(
+                    height: MindTokens.hairline,
+                    thickness: MindTokens.hairline,
+                    indent: 56,
+                    color: tokens.line,
+                  ),
+                  Builder(
+                    builder: (context) {
+                      final simpleMode = ref.watch(simpleModeProvider);
+                      final plan = ref.watch(appPersonalizationPlanProvider);
+                      final activeSummary = [
+                        if (comfortMode) strings.comfortModeTitle,
+                        if (simpleMode) strings.simpleModeForPatientLabel,
+                      ].join(' · ');
+                      return _buildNavRow(
+                        key: const ValueKey<String>('settings-accessibility-row'),
+                        tokens: tokens,
+                        icon: CupertinoIcons.textformat_size,
+                        title: strings.accessibilitySectionTitle,
+                        subtitle: activeSummary.isNotEmpty
+                            ? activeSummary
+                            : (plan.recommendSimpleMode
+                                  ? strings.simpleModeSuggestionLabel
+                                  : strings.accessibilitySummarySub),
+                        onTap: () => _showAccessibilitySheet(
+                          context,
+                          tokens,
+                          strings,
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -692,7 +612,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     tokens: tokens,
                     icon: CupertinoIcons.book,
                     title: strings.myStoryAndGoalsLabel,
-                    subtitle: strings.myAccountSub,
                     onTap: () => Navigator.of(context).push(
                       CupertinoPageRoute(
                         builder: (_) => const PsychologicalProfileScreen(),
@@ -709,7 +628,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     tokens: tokens,
                     icon: CupertinoIcons.sparkles,
                     title: strings.toolboxAndBodyNotesLabel,
-                    subtitle: strings.calmToolsHeader,
                     onTap: () => Navigator.of(context).push(
                       CupertinoPageRoute(
                         builder: (_) => const InnerObservatoryScreen(),
@@ -814,7 +732,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     tokens: tokens,
                     icon: CupertinoIcons.lock_shield,
                     title: strings.biometricLockTitle,
-                    subtitle: strings.biometricLockDesc,
+                    subtitle: '',
                     value: appLock.isEnabled,
                     onChanged: (val) async {
                       final success = await ref
@@ -907,6 +825,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _buildNavRow({
+    Key? key,
     required MindTokens tokens,
     required IconData icon,
     required String title,
@@ -923,6 +842,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         trailingText.length > 14;
 
     return MindPressable(
+      key: key,
       semanticLabel: title,
       onPressed: () {
         HapticFeedback.lightImpact();
@@ -1046,211 +966,91 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildThemeSwatchStrip({
-    required MindTokens tokens,
-    required AppStrings strings,
-    required int themeIndex,
-  }) {
-    Widget buildCard({
-      required int idx,
-      required String semanticLabel,
-      required ThemeMode targetMode,
-      required Widget preview,
-    }) {
-      final selected = themeIndex == idx;
-      return Expanded(
-        child: MindPressable(
-          semanticLabel: semanticLabel,
-          selected: selected,
-          onPressed: () {
-            HapticFeedback.selectionClick();
-            ref.read(themeControllerProvider.notifier).setTheme(targetMode);
-          },
-          borderRadius: BorderRadius.circular(tokens.iconButtonRadius),
-          child: Container(
-            height: 54,
-            foregroundDecoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(tokens.iconButtonRadius),
-              border: Border.all(
-                color: selected ? tokens.ink : tokens.line,
-                width: selected ? 1.8 : 1.0,
-              ),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(tokens.iconButtonRadius),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  preview,
-                  if (selected)
-                    PositionedDirectional(
-                      top: 7,
-                      end: 7,
-                      child: Container(
-                        width: 9,
-                        height: 9,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: tokens.ink,
-                          border: Border.all(color: tokens.bg, width: 1.5),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    Widget buildMiniFrame({
-      required Color bg,
-      required Color card,
-      required Color border,
-      required Color bar,
-      required Color subBar,
-    }) {
-      return ColoredBox(
-        color: bg,
-        child: Padding(
-          padding: const EdgeInsets.all(7),
-          child: Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: card,
-              borderRadius: BorderRadius.circular(7),
-              border: Border.all(color: border, width: 0.8),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 24,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: bar,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: subBar,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Row(
-      children: [
-        buildCard(
-          idx: 0,
-          semanticLabel: strings.themeDaylight,
-          targetMode: ThemeMode.light,
-          preview: buildMiniFrame(
-            bg: MindTokens.light.bg,
-            card: MindTokens.light.surface,
-            border: MindTokens.light.line,
-            bar: MindTokens.light.ink,
-            subBar: MindTokens.light.ink2.withValues(alpha: 0.35),
-          ),
-        ),
-        const SizedBox(width: 8),
-        buildCard(
-          idx: 1,
-          semanticLabel: strings.themeNight,
-          targetMode: ThemeMode.dark,
-          preview: buildMiniFrame(
-            bg: MindTokens.dark.bg,
-            card: MindTokens.dark.surface,
-            border: MindTokens.dark.line,
-            bar: MindTokens.dark.ink,
-            subBar: MindTokens.dark.ink2.withValues(alpha: 0.4),
-          ),
-        ),
-        const SizedBox(width: 8),
-        buildCard(
-          idx: 2,
-          semanticLabel: strings.themeSystem,
-          targetMode: ThemeMode.system,
-          preview: Row(
+  Future<void> _showAccessibilitySheet(
+    BuildContext context,
+    MindTokens tokens,
+    AppStrings strings,
+  ) {
+    return showMindSheet<void>(
+      context: context,
+      title: strings.accessibilitySectionTitle,
+      showCloseButton: true,
+      builder: (_) => Consumer(
+        builder: (ctx, sheetRef, _) {
+          final sheetTokens = ctx.tokens;
+          final comfort = sheetRef.watch(displayComfortProvider);
+          final simple = sheetRef.watch(simpleModeProvider);
+          final plan = sheetRef.watch(appPersonalizationPlanProvider);
+          return Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: ColoredBox(
-                  color: MindTokens.light.bg,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: Container(
-                      width: 14,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: MindTokens.light.surface,
-                        borderRadius: const BorderRadiusDirectional.horizontal(
-                          start: Radius.circular(6),
+              if (plan.recommendSimpleMode && !simple)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: MindCard(
+                    key: const ValueKey('settings-simple-mode-suggestion'),
+                    variant: MindCardVariant.tint,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            strings.simpleModeSuggestionLabel,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: sheetTokens.ink,
+                            ),
+                          ),
                         ),
-                        border: Border.all(
-                          color: MindTokens.light.line,
-                          width: 0.8,
+                        const SizedBox(width: 8),
+                        MindButton(
+                          text: strings.turnOnSimpleModeBtn,
+                          variant: MindButtonVariant.soft,
+                          onPressed: () {
+                            sheetRef
+                                .read(simpleModeProvider.notifier)
+                                .setSimpleMode(true);
+                          },
                         ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: MindTokens.light.ink,
-                        ),
-                      ),
+                      ],
                     ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: ColoredBox(
-                  color: MindTokens.dark.bg,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Container(
-                      width: 14,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: MindTokens.dark.surface,
-                        borderRadius: const BorderRadiusDirectional.horizontal(
-                          end: Radius.circular(6),
-                        ),
-                        border: Border.all(
-                          color: MindTokens.dark.line,
-                          width: 0.8,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: MindTokens.dark.ink,
-                        ),
-                      ),
-                    ),
+              MindInsetGroup(
+                children: [
+                  _buildSwitchRow(
+                    tokens: sheetTokens,
+                    switchKey: const ValueKey('settings-comfort-mode-switch'),
+                    icon: CupertinoIcons.textformat_size,
+                    title: strings.comfortModeTitle,
+                    subtitle: strings.comfortModeSub,
+                    value: comfort,
+                    onChanged: (val) => sheetRef
+                        .read(displayComfortProvider.notifier)
+                        .setComfortMode(val),
                   ),
-                ),
+                  _buildSwitchRow(
+                    tokens: sheetTokens,
+                    switchKey: const ValueKey('settings-simple-mode-switch'),
+                    icon: CupertinoIcons.rectangle_3_offgrid,
+                    title: strings.simpleModeForPatientLabel,
+                    subtitle: strings.simpleModeForPatientHint,
+                    value: simple,
+                    onChanged: (val) => sheetRef
+                        .read(simpleModeProvider.notifier)
+                        .setSimpleMode(val),
+                  ),
+                ],
               ),
             ],
-          ),
-        ),
-      ],
+          );
+        },
+      ),
     );
   }
 

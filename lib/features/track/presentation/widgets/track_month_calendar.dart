@@ -100,15 +100,7 @@ class TrackMonthCalendar extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            strings.calendarNoBreaksNote,
-            style: TextStyle(
-              fontSize: 12.5,
-              color: tokens.ink2,
-            ),
-          ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Row(
             children: [
               for (final w in weekdays)
