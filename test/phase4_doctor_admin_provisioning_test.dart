@@ -62,8 +62,12 @@ void main() {
           find.byKey(const ValueKey('admin-create-identifier-field')),
           '98111222',
         );
-        await tester.tap(find.text('65+'));
         await tester.tap(find.text('Français'));
+        await tester.tap(
+          find.byKey(const ValueKey('admin-create-optional-setup-btn')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('65+'));
         await tester.pumpAndSettle();
 
         final submitBtn = find.byKey(const ValueKey('admin-create-submit-btn'));
@@ -366,6 +370,13 @@ void main() {
           find.byKey(const ValueKey('admin-create-identifier-field')),
           '23169341',
         );
+
+        final optionalSetupBtn = find.byKey(
+          const ValueKey('admin-create-optional-setup-btn'),
+        );
+        await tester.ensureVisible(optionalSetupBtn);
+        await tester.tap(optionalSetupBtn);
+        await tester.pumpAndSettle();
 
         // Search and pick from the 300+ clinical catalog
         final conditionInput = find.byKey(

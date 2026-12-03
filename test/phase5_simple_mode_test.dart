@@ -273,6 +273,11 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
+          final optSetup = find.byKey(
+            const ValueKey('admin-create-optional-setup-btn'),
+          );
+          await tester.tap(optSetup);
+          await tester.pumpAndSettle();
           await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -450));
           await tester.pumpAndSettle();
           await _captureShot(tester, dkey, '08_doctor_care_level_sheet.png');

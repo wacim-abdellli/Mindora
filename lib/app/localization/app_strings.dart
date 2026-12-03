@@ -8410,6 +8410,24 @@ class AppStrings {
   String get takeawayShortLabel =>
       isArabic ? 'الخلاصة' : (isFrench ? 'Retenu' : 'Takeaway');
 
+  String get clinicalSetupOptionalBtn => isArabic
+      ? 'إعداد سريري (اختياري)'
+      : (isFrench
+            ? 'Configuration clinique (facultatif)'
+            : 'Clinical setup (optional)');
+
+  String get savePdfShortBtn => isArabic
+      ? 'حفظ PDF'
+      : (isFrench ? 'Enregistrer PDF' : 'Save PDF');
+
+  String get copyPinShortBtn => isArabic
+      ? 'نسخ الرمز'
+      : (isFrench ? 'Copier PIN' : 'Copy PIN');
+
+  String get testLoginShortBtn => isArabic
+      ? 'تجربة الدخول'
+      : (isFrench ? 'Tester accès' : 'Test login');
+
   // Helper factory
   static AppStrings of(BuildContext context) {
     final locale = Localizations.localeOf(context);

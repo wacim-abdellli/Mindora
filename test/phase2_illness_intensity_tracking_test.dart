@@ -461,6 +461,13 @@ void main() {
           '29445566',
         );
 
+        final optionalSetupBtn = find.byKey(
+          const ValueKey('admin-create-optional-setup-btn'),
+        );
+        await tester.ensureVisible(optionalSetupBtn);
+        await tester.tap(optionalSetupBtn);
+        await tester.pumpAndSettle();
+
         const en = AppStrings('en');
         final closerFinder = find.text(en.careTierCloserCareLabel);
         await tester.ensureVisible(closerFinder);

@@ -11,7 +11,6 @@ import '../../../../app/localization/app_strings.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/mind_tokens.dart';
 import '../../../../core/export/document_exporter.dart';
-import '../../../../core/widgets/mind_badge.dart';
 import '../../../../core/widgets/mind_button.dart';
 import '../../../../core/widgets/mind_card.dart';
 import '../../../../core/widgets/mind_pressable.dart';
@@ -29,8 +28,8 @@ import '../../../profile/presentation/widgets/clinical_condition_search_sheet.da
 import '../../controllers/clinician_providers.dart';
 import '../../data/patient_welcome_card_pdf_service.dart';
 
-/// Doctor Admin modal sheet for provisioning a clinic patient account and
-/// generating a single-use scannable invite QR + 6-digit temporary PIN.
+/// Minimalist Doctor Admin sheet for provisioning a clinic patient account
+/// in 3 essentials and handing over a single-screen QR + 6-digit PIN.
 class CreatePatientAccountSheet extends ConsumerStatefulWidget {
   const CreatePatientAccountSheet({
     super.key,
@@ -42,16 +41,12 @@ class CreatePatientAccountSheet extends ConsumerStatefulWidget {
   final bool showHeader;
 
   static Future<void> show(BuildContext context) {
-    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      title: strings.createPatientTitle,
-      subtitle: strings.createPatientSubtitle,
-      headerIcon: CupertinoIcons.person_add,
-      showCloseButton: true,
+      showCloseButton: false,
       scrollable: false,
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-      builder: (_) => const CreatePatientAccountSheet(showHeader: false),
+      builder: (_) => const CreatePatientAccountSheet(showHeader: true),
     );
   }
 
@@ -59,17 +54,14 @@ class CreatePatientAccountSheet extends ConsumerStatefulWidget {
     BuildContext context, {
     required ClinicProvisionResult result,
   }) {
-    final strings = AppStrings.of(context);
     return showMindSheet<void>(
       context: context,
-      title: strings.patientAccessReadyTitle,
-      headerIcon: CupertinoIcons.qrcode,
-      showCloseButton: true,
+      showCloseButton: false,
       scrollable: false,
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
       builder: (_) => CreatePatientAccountSheet(
         initialHandover: result,
-        showHeader: false,
+        showHeader: true,
       ),
     );
   }
@@ -86,13 +78,14 @@ class _CreatePatientAccountSheetState
   final TextEditingController _conditionCtrl = TextEditingController();
 
   String _ageRange = '25-44';
-  String _preferredLang = 'ar';
+  String _preferredLang = 'fr';
   final Set<String> _selectedTracks = <String>{
     ClinicalTrack.sleepWake.id,
     ClinicalTrack.anxietyPanic.id,
   };
   final Set<String> _selectedConditionIds = <String>{};
   final List<String> _customConditions = <String>[];
+  bool _showOptionalSetup = false;
   bool _showAllTracks = false;
   String _conditionQuery = '';
   CareIntensityTier _careTier = CareIntensityTier.steady;
@@ -111,11 +104,8 @@ class _CreatePatientAccountSheetState
     ('65+', '65+'),
   ];
 
-  static const _langOptions = <(String code, String label)>[
-    ('ar', 'العربية'),
-    ('fr', 'Français'),
-    ('en', 'English'),
-  ];
+  static const _langCodes = <String>['ar', 'fr', 'en'];
+  static const _langLabels = <String>['العربية', 'Français', 'English'];
 
   static const _quickTracks = <ClinicalTrack>[
     ClinicalTrack.sleepWake,
@@ -209,7 +199,6 @@ class _CreatePatientAccountSheetState
       return;
     }
 
-    // Preserve any unsubmitted condition text the doctor left typed in the input.
     final pendingTypedCondition = _conditionCtrl.text.trim();
     if (pendingTypedCondition.isNotEmpty) {
       _addTypedCondition();
@@ -346,6 +335,15 @@ class _CreatePatientAccountSheetState
     router?.go(AppRouter.auth);
   }
 
+  int get _optionalCustomizationCount {
+    var count = 0;
+    count += _selectedConditionIds.length + _customConditions.length;
+    if (_careTier != CareIntensityTier.steady) count++;
+    if (_trackMedicationCheck) count++;
+    if (_simpleModeEnabled) count++;
+    return count;
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -354,26 +352,16 @@ class _CreatePatientAccountSheetState
 
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight:
-            MediaQuery.sizeOf(context).height *
-            (widget.showHeader ? 0.92 : 0.74),
+        maxHeight: MediaQuery.sizeOf(context).height * 0.90,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.showHeader) ...[
+          if (widget.showHeader)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 10),
               child: Row(
                 children: [
-                  Icon(
-                    handover != null
-                        ? CupertinoIcons.qrcode
-                        : CupertinoIcons.person_add,
-                    size: 22,
-                    color: tokens.accentInk,
-                  ),
-                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,19 +371,24 @@ class _CreatePatientAccountSheetState
                               ? strings.patientAccessReadyTitle
                               : strings.createPatientTitle,
                           style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
                             color: tokens.ink,
                           ),
                         ),
-                        if (handover == null) ...[
+                        if (handover != null) ...[
                           const SizedBox(height: 2),
                           Text(
-                            strings.createPatientSubtitle,
+                            '${handover.account.displayName} · ${handover.account.loginIdentifier}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 13,
                               color: tokens.ink2,
-                              height: 1.35,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ],
@@ -414,7 +407,6 @@ class _CreatePatientAccountSheetState
                 ],
               ),
             ),
-          ],
           Divider(height: 1, color: tokens.line),
           Flexible(
             child: SingleChildScrollView(
@@ -430,6 +422,9 @@ class _CreatePatientAccountSheetState
   }
 
   Widget _buildFormView(MindTokens tokens, AppStrings strings) {
+    final langIdx = _langCodes.indexOf(_preferredLang).clamp(0, 2);
+    final customCount = _optionalCustomizationCount;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -437,22 +432,154 @@ class _CreatePatientAccountSheetState
           key: const ValueKey('admin-create-name-field'),
           controller: _nameCtrl,
           textCapitalization: TextCapitalization.words,
-          style: TextStyle(fontSize: 15, color: tokens.ink),
+          textInputAction: TextInputAction.next,
+          style: TextStyle(fontSize: 15.5, color: tokens.ink),
           decoration: _fieldDecoration(tokens, strings.patientFullNameLabel),
         ),
         const SizedBox(height: 12),
         TextField(
           key: const ValueKey('admin-create-identifier-field'),
           controller: _identifierCtrl,
-          style: TextStyle(fontSize: 15, color: tokens.ink),
+          textInputAction: TextInputAction.done,
+          style: TextStyle(fontSize: 15.5, color: tokens.ink),
           decoration: _fieldDecoration(tokens, strings.patientIdentifierLabel),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
+        Text(
+          strings.patientLanguageLabel,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: tokens.ink2,
+          ),
+        ),
+        const SizedBox(height: 8),
+        MindSegmented(
+          key: const ValueKey('admin-create-language-segmented'),
+          index: langIdx,
+          labels: _langLabels,
+          onChanged: (idx) {
+            HapticFeedback.selectionClick();
+            setState(() => _preferredLang = _langCodes[idx]);
+          },
+        ),
+        const SizedBox(height: 14),
+
+        // Single clean expandable disclosure for optional clinical tuning
+        MindCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MindPressable(
+                key: const ValueKey('admin-create-optional-setup-btn'),
+                onPressed: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _showOptionalSetup = !_showOptionalSetup);
+                },
+                borderRadius: BorderRadius.circular(tokens.cardRadius),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 50),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          CupertinoIcons.slider_horizontal_3,
+                          size: 16,
+                          color: tokens.ink2,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            strings.clinicalSetupOptionalBtn,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: tokens.ink,
+                            ),
+                          ),
+                        ),
+                        if (customCount > 0) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: tokens.primarySoft,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              '$customCount',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: tokens.ink,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        Icon(
+                          _showOptionalSetup
+                              ? CupertinoIcons.chevron_up
+                              : CupertinoIcons.chevron_down,
+                          size: 15,
+                          color: tokens.ink3,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (_showOptionalSetup) ...[
+                Divider(height: 1, color: tokens.line),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                  child: _buildOptionalSetupContent(tokens, strings),
+                ),
+              ],
+            ],
+          ),
+        ),
+
+        if (_errorMsg != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            _errorMsg!,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: tokens.safety,
+            ),
+          ),
+        ],
+        const SizedBox(height: 18),
+        MindButton(
+          key: const ValueKey('admin-create-submit-btn'),
+          text: strings.generatePatientAccessBtn,
+          leadingIcon: CupertinoIcons.qrcode,
+          isFullWidth: true,
+          isLoading: _isSubmitting,
+          onPressed: () => _submitProvision(strings),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOptionalSetupContent(MindTokens tokens, AppStrings strings) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         Text(
           strings.patientAgeGroupLabel,
           style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
             color: tokens.ink2,
           ),
         ),
@@ -461,50 +588,25 @@ class _CreatePatientAccountSheetState
           spacing: 8,
           runSpacing: 8,
           children: _ageOptions.map((item) {
-            final selected = _ageRange == item.$1;
             return _optionChip(
               tokens: tokens,
               label: item.$2,
-              selected: selected,
+              selected: _ageRange == item.$1,
               onTap: () => setState(() => _ageRange = item.$1),
             );
           }).toList(),
         ),
-        const SizedBox(height: 16),
-        Text(
-          strings.patientLanguageLabel,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: tokens.ink2,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: _langOptions.map((item) {
-            final selected = _preferredLang == item.$1;
-            return _optionChip(
-              tokens: tokens,
-              label: item.$2,
-              selected: selected,
-              onTap: () => setState(() => _preferredLang = item.$1),
-            );
-          }).toList(),
-        ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
-          runSpacing: 2,
           children: [
             Text(
               strings.patientClinicalConditionLabel,
               style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
                 color: tokens.ink2,
               ),
             ),
@@ -534,7 +636,7 @@ class _CreatePatientAccountSheetState
           ).copyWith(
             prefixIcon: Icon(
               CupertinoIcons.search,
-              size: 19,
+              size: 18,
               color: tokens.ink2,
             ),
             suffixIcon: _conditionQuery.isEmpty
@@ -548,7 +650,7 @@ class _CreatePatientAccountSheetState
                     ),
                     icon: Icon(
                       CupertinoIcons.plus_circle,
-                      size: 21,
+                      size: 20,
                       color: tokens.accentInk,
                     ),
                     onPressed: _addTypedCondition,
@@ -612,18 +714,17 @@ class _CreatePatientAccountSheetState
             ],
           ),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
-          runSpacing: 2,
           children: [
             Text(
               strings.patientCareTracksLabel,
               style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
                 color: tokens.ink2,
               ),
             ),
@@ -671,12 +772,12 @@ class _CreatePatientAccountSheetState
             );
           },
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         Text(
           strings.careLevelLabel,
           style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
             color: tokens.ink2,
           ),
         ),
@@ -694,63 +795,22 @@ class _CreatePatientAccountSheetState
             setState(() => _careTier = CareIntensityTier.values[idx]);
           },
         ),
-        const SizedBox(height: 6),
-        Text(
-          _careTier.localizedSubtitle(strings),
-          style: TextStyle(
-            fontSize: 12.5,
-            color: tokens.ink2,
-            height: 1.3,
-          ),
-        ),
         const SizedBox(height: 12),
-        Container(
-          decoration: BoxDecoration(
-            color: tokens.surface2,
-            borderRadius: BorderRadius.circular(tokens.buttonRadius),
-            border: Border.all(color: tokens.line, width: MindTokens.hairline),
-          ),
-          child: Column(
-            children: [
-              _switchSettingRow(
-                tokens: tokens,
-                switchKey: const ValueKey('admin-create-med-check-switch'),
-                title: strings.dailyMedicationCheckLabel,
-                subtitle: strings.dailyMedicationCheckHint,
-                value: _trackMedicationCheck,
-                onChanged: (v) => setState(() => _trackMedicationCheck = v),
-              ),
-              Divider(height: 1, color: tokens.line),
-              _switchSettingRow(
-                tokens: tokens,
-                switchKey: const ValueKey('admin-create-simple-mode-switch'),
-                title: strings.simpleModeForPatientLabel,
-                subtitle: strings.simpleModeForPatientHint,
-                value: _simpleModeEnabled,
-                onChanged: (v) => setState(() => _simpleModeEnabled = v),
-              ),
-            ],
-          ),
+        Divider(height: 1, color: tokens.line),
+        _switchSettingRow(
+          tokens: tokens,
+          switchKey: const ValueKey('admin-create-med-check-switch'),
+          title: strings.dailyMedicationCheckLabel,
+          value: _trackMedicationCheck,
+          onChanged: (v) => setState(() => _trackMedicationCheck = v),
         ),
-        if (_errorMsg != null) ...[
-          const SizedBox(height: 12),
-          Text(
-            _errorMsg!,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: tokens.safety,
-            ),
-          ),
-        ],
-        const SizedBox(height: 20),
-        MindButton(
-          key: const ValueKey('admin-create-submit-btn'),
-          text: strings.generatePatientAccessBtn,
-          leadingIcon: CupertinoIcons.qrcode,
-          isFullWidth: true,
-          isLoading: _isSubmitting,
-          onPressed: () => _submitProvision(strings),
+        Divider(height: 1, color: tokens.line),
+        _switchSettingRow(
+          tokens: tokens,
+          switchKey: const ValueKey('admin-create-simple-mode-switch'),
+          title: strings.simpleModeForPatientLabel,
+          value: _simpleModeEnabled,
+          onChanged: (v) => setState(() => _simpleModeEnabled = v),
         ),
       ],
     );
@@ -764,64 +824,45 @@ class _CreatePatientAccountSheetState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!widget.showHeader && widget.initialHandover == null) ...[
-          Row(
-            children: [
-              Icon(
-                CupertinoIcons.qrcode,
-                size: 18,
-                color: tokens.accentInk,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  strings.patientAccessReadyTitle,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: tokens.ink,
-                  ),
-                ),
-              ),
-            ],
+        if (!widget.showHeader) ...[
+          Text(
+            strings.patientAccessReadyTitle,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: tokens.ink,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '${result.account.displayName} · ${result.account.loginIdentifier}',
+            style: TextStyle(fontSize: 13, color: tokens.ink2),
           ),
           const SizedBox(height: 12),
         ],
-        MindBadge(
-          label:
-              '${result.account.displayName} · ${result.account.loginIdentifier}',
-          icon: CupertinoIcons.checkmark_shield,
-          backgroundColor: tokens.primarySoft,
-          textColor: tokens.ink,
+        Center(
+          child: MindQrCodeView(
+            data: result.qrPayload,
+            size: 164,
+            semanticLabel: strings.patientAccessReadyTitle,
+            overflowNotice: strings.qrCapacityExceededNote,
+          ),
         ),
-        const SizedBox(height: 16),
-        MindQrCodeView(
-          data: result.qrPayload,
-          size: 190,
-          semanticLabel: strings.patientAccessReadyTitle,
-          overflowNotice: strings.qrCapacityExceededNote,
-        ),
-        const SizedBox(height: 10),
-        Text(
-          strings.patientQrExpireNote,
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12, color: tokens.ink2, height: 1.35),
-        ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         MindCard(
           variant: MindCardVariant.tint,
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Column(
             children: [
               Text(
                 strings.patientTempPinLabel,
                 style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
                   color: tokens.ink2,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Directionality(
                 textDirection: TextDirection.ltr,
                 child: Text(
@@ -837,64 +878,74 @@ class _CreatePatientAccountSheetState
                   ),
                 ),
               ),
-              const SizedBox(height: 4),
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text(
-                  result.account.loginIdentifier,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: tokens.ink2,
-                  ),
-                ),
+              const SizedBox(height: 2),
+              Text(
+                strings.patientQrExpireNote,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: tokens.ink3),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        MindButton(
-          key: const ValueKey<String>('admin-print-welcome-card-btn'),
-          text: strings.printWelcomeCardBtn,
-          variant: MindButtonVariant.secondary,
-          leadingIcon: CupertinoIcons.doc_text,
-          isFullWidth: true,
-          onPressed: () => _exportWelcomeCardPdf(result, strings),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: MindButton(
+                key: const ValueKey<String>('admin-print-welcome-card-btn'),
+                text: strings.savePdfShortBtn,
+                variant: MindButtonVariant.secondary,
+                size: MindButtonSize.md,
+                leadingIcon: CupertinoIcons.doc_text,
+                isFullWidth: true,
+                onPressed: () => _exportWelcomeCardPdf(result, strings),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: MindButton(
+                key: const ValueKey<String>('admin-copy-pin-btn'),
+                text: strings.copyPinShortBtn,
+                variant: MindButtonVariant.soft,
+                size: MindButtonSize.md,
+                leadingIcon: CupertinoIcons.doc_on_clipboard,
+                isFullWidth: true,
+                onPressed: () => _copyCredentials(result, strings),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 10),
-        MindButton(
-          text: strings.copyPinAndIdBtn,
-          variant: MindButtonVariant.soft,
-          leadingIcon: CupertinoIcons.doc_on_clipboard,
-          isFullWidth: true,
-          onPressed: () => _copyCredentials(result, strings),
-        ),
-        const SizedBox(height: 10),
-        MindButton(
-          key: const ValueKey<String>('admin-copy-qr-code-btn'),
-          text: strings.copyQrCodeBtn,
-          variant: MindButtonVariant.soft,
-          leadingIcon: CupertinoIcons.qrcode,
-          isFullWidth: true,
-          onPressed: () => _copyQrPayload(result, strings),
-        ),
-        if (kDebugMode && AppEditionConfig.isClinicianApp) ...[
-          const SizedBox(height: 10),
-          MindButton(
-            key: const ValueKey<String>('admin-handover-test-patient-login-btn'),
-            text: strings.testPatientLoginOnDeviceBtn,
-            variant: MindButtonVariant.secondary,
-            leadingIcon: CupertinoIcons.arrow_right_circle,
-            isFullWidth: true,
-            onPressed: () => _openPatientLoginForTesting(result),
-          ),
-        ],
         const SizedBox(height: 10),
         MindButton(
           text: strings.doneBtn,
           isFullWidth: true,
           onPressed: () => Navigator.of(context).pop(),
         ),
+        if (kDebugMode && AppEditionConfig.isClinicianApp) ...[
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              MindButton(
+                key: const ValueKey<String>('admin-copy-qr-code-btn'),
+                text: strings.copyQrCodeBtn,
+                variant: MindButtonVariant.ghost,
+                size: MindButtonSize.sm,
+                onPressed: () => _copyQrPayload(result, strings),
+              ),
+              const SizedBox(width: 8),
+              MindButton(
+                key: const ValueKey<String>(
+                  'admin-handover-test-patient-login-btn',
+                ),
+                text: strings.testLoginShortBtn,
+                variant: MindButtonVariant.ghost,
+                size: MindButtonSize.sm,
+                onPressed: () => _openPatientLoginForTesting(result),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -947,38 +998,23 @@ class _CreatePatientAccountSheetState
     required MindTokens tokens,
     required Key switchKey,
     required String title,
-    required String subtitle,
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 52),
+      constraints: const BoxConstraints(minHeight: 50),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: tokens.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: tokens.ink2,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: tokens.ink,
+                ),
               ),
             ),
             const SizedBox(width: 12),
