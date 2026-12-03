@@ -261,6 +261,18 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.textContaining('Sulfa drugs'), findsWidgets);
 
+        final morePatternsBtn = find.byKey(
+          const ValueKey<String>('dossier-more-patterns-btn'),
+        );
+        await tester.scrollUntilVisible(
+          morePatternsBtn,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(morePatternsBtn);
+        await tester.tap(morePatternsBtn);
+        await tester.pumpAndSettle();
+
         // Patient Self-Reported Profile stays strictly separated
         final selfProfileCard = find.byKey(
           const ValueKey<String>('dossier-self-reported-profile-card'),

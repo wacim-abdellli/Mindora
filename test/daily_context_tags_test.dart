@@ -175,6 +175,7 @@ void main() {
           UncontrolledProviderScope(
             container: container,
             child: MaterialApp(
+              key: const ValueKey('sheet_ctx_test'),
               theme: buildMindTheme(Brightness.dark),
               home: Scaffold(
                 body: SingleChildScrollView(
@@ -205,6 +206,8 @@ void main() {
         await tester.ensureVisible(find.text(enStrings.doneBtn));
         await tester.tap(find.text(enStrings.doneBtn));
         await tester.pumpAndSettle();
+        await tester.pump(const Duration(seconds: 7));
+        await tester.pumpAndSettle();
 
         final saved = container.read(todayTraceProvider);
         expect(saved, isNotNull);
@@ -218,6 +221,7 @@ void main() {
           UncontrolledProviderScope(
             container: container,
             child: MaterialApp(
+              key: const ValueKey('insights_ctx_test'),
               theme: buildMindTheme(Brightness.dark),
               home: const InsightsScreen(),
             ),
@@ -245,11 +249,24 @@ void main() {
           UncontrolledProviderScope(
             container: container,
             child: MaterialApp(
+              key: const ValueKey('clinician_en_dossier'),
               theme: buildMindTheme(Brightness.dark),
               home: const ClinicianPatientDetailScreen(patientId: 'demo_nadia_b'),
             ),
           ),
         );
+        await tester.pumpAndSettle();
+
+        final morePatternsBtn = find.byKey(
+          const ValueKey('dossier-more-patterns-btn'),
+        );
+        await tester.scrollUntilVisible(
+          morePatternsBtn,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(morePatternsBtn);
+        await tester.tap(morePatternsBtn);
         await tester.pumpAndSettle();
 
         await tester.scrollUntilVisible(
@@ -298,6 +315,17 @@ void main() {
             ),
           ),
         );
+        await tester.pumpAndSettle();
+        final morePatternsArBtn = find.byKey(
+          const ValueKey('dossier-more-patterns-btn'),
+        );
+        await tester.scrollUntilVisible(
+          morePatternsArBtn,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(morePatternsArBtn);
+        await tester.tap(morePatternsArBtn);
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
           find.text(arStrings.dailyContextSectionTitle),

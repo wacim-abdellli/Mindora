@@ -2309,46 +2309,6 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                 ),
               ),
               Divider(height: 1, color: tokens.line),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        strings.clinicBiometricLockTitle,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: tokens.ink,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    MindSwitch(
-                      value: appLock.isEnabled,
-                      semanticLabel: strings.clinicBiometricLockTitle,
-                      onChanged: (v) async {
-                        await ref
-                            .read(appLockProvider.notifier)
-                            .toggleBiometrics(v);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 14),
-        // Governance & Data Controls (Audit Log + Honest Offline Import Count)
-        MindCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
               _practiceActionRow(
                 key: const ValueKey<String>('clinician-audit-log-btn'),
                 tokens: tokens,
@@ -2382,7 +2342,6 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                   tokens: tokens,
                   icon: CupertinoIcons.person_2_fill,
                   title: strings.seedRichTestUsersTitle,
-                  subtitle: strings.seedRichTestUsersSub,
                   onTap: () async {
                     await RichTestCohortSeeder.clearAllAndSeed();
                     if (!context.mounted) return;

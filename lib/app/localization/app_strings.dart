@@ -4366,14 +4366,14 @@ class AppStrings {
 
   String get followUpWindowLabel => isArabic
       ? 'موعد المتابعة القادم'
-      : (isFrench ? 'FENÊTRE DE SUIVI' : 'FOLLOW-UP HORIZON');
+      : (isFrench ? 'Fenêtre de suivi' : 'Follow-up horizon');
 
   String get followUpNoneLabel =>
       isArabic ? 'مفتوح' : (isFrench ? 'Flexible' : 'Open');
 
   String get focusItemsSectionLabel => isArabic
       ? 'أولويات المتابعة (اختر نقطة أو أكثر)'
-      : (isFrench ? 'AXES CONVENUS (CHOIX RAPIDE)' : 'AGREED FOCUS AREAS');
+      : (isFrench ? 'Axes convenus' : 'Agreed focus areas');
 
   String get customFocusItemHint => isArabic
       ? 'أضف نقطة خاصة من الجلسة... (اختياري)'
@@ -4384,8 +4384,8 @@ class AppStrings {
   String get observationCueLabel => isArabic
       ? 'ملاحظة للمرافقة بين المواعيد (اختياري)'
       : (isFrench
-            ? 'NOTE D’OBSERVATION (OPTIONNEL)'
-            : 'OBSERVATION CUE (OPTIONAL)');
+            ? 'Note d’observation (optionnel)'
+            : 'Observation cue (optional)');
 
   String get observationCueHint => isArabic
       ? 'مثلاً: لاحظ متى يهدأ التوتر مساءً...'
@@ -7844,10 +7844,10 @@ class AppStrings {
       : (isFrench ? 'Journal d’activité du cabinet' : 'Clinic activity & audit log');
 
   String get clinicAuditLogSub => isArabic
-      ? 'عرض سجل إنشاء الحسابات، إعادة التعيين، الإيقاف وخطط المتابعة.'
+      ? 'سجل الحسابات وخطط المتابعة.'
       : (isFrench
-            ? 'Historique des comptes créés, réinitialisations, pauses et plans envoyés.'
-            : 'View account creation, PIN resets, access pauses, and focus plan actions.');
+            ? 'Comptes, codes PIN et plans envoyés.'
+            : 'Accounts, PIN resets, pauses, and plans.');
 
   String get clinicAuditLogEmpty => isArabic
       ? 'لا توجد عمليات مسجّلة في سجل النشاط بعد.'

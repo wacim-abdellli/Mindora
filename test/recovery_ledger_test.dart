@@ -201,6 +201,18 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        final morePatternsEnBtn = find.byKey(
+          const ValueKey('dossier-more-patterns-btn'),
+        );
+        await tester.scrollUntilVisible(
+          morePatternsEnBtn,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(morePatternsEnBtn);
+        await tester.tap(morePatternsEnBtn);
+        await tester.pumpAndSettle();
+
         await tester.scrollUntilVisible(
           find.text(enStrings.observedStabilizersTitle),
           240,
@@ -243,6 +255,18 @@ void main() {
             ),
           ),
         );
+        await tester.pumpAndSettle();
+
+        final morePatternsArBtn = find.byKey(
+          const ValueKey('dossier-more-patterns-btn'),
+        );
+        await tester.scrollUntilVisible(
+          morePatternsArBtn,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(morePatternsArBtn);
+        await tester.tap(morePatternsArBtn);
         await tester.pumpAndSettle();
 
         await tester.scrollUntilVisible(

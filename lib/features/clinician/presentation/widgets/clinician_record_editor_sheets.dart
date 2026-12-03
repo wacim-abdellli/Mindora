@@ -244,11 +244,6 @@ class _ClinicianDiagnosisSheetState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MindBanner(
-            body: strings.clinicianDocumentedBadge,
-            tone: MindBannerTone.info,
-          ),
-          const SizedBox(height: 12),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,

@@ -80,6 +80,8 @@ class _ClinicianPatientDetailScreenState
     extends ConsumerState<ClinicianPatientDetailScreen> {
   int _segmentIndex = 0;
   _TimelineWindow _timelineWindow = _TimelineWindow.all;
+  bool _morePatternsExpanded = false;
+  bool? _manageAccessExpanded;
   bool _historyExpanded = false;
   bool _selfProfileExpanded = false;
   bool _consentExpanded = false;
@@ -98,6 +100,8 @@ class _ClinicianPatientDetailScreenState
     if (widget.patientId != oldWidget.patientId) {
       _segmentIndex = 0;
       _timelineWindow = _TimelineWindow.all;
+      _morePatternsExpanded = false;
+      _manageAccessExpanded = null;
       _historyExpanded = false;
       _selfProfileExpanded = false;
       _consentExpanded = false;
@@ -755,272 +759,348 @@ class _ClinicianPatientDetailScreenState
         const SizedBox(height: 14),
         _buildClinicianRecordCard(record, tokens, strings),
 
-        // 5. Patient Self-Reported Profile (strictly separated provenance!)
-        if (scope.includePsychologicalProfile &&
-            packet.profileSnapshot != null) ...[
-          const SizedBox(height: 14),
-          _buildSelfReportedProfileAccordion(
-            packet.profileSnapshot!,
-            tokens,
-            strings,
-          ),
-        ],
-
-        // 6. Condition-Specific Care Track Markers
-        if (scope.includeMoodMetrics) ...[
-          Builder(
-            builder: (context) {
-              final tracks = ClinicalConditionCatalog.resolveTracks(
-                record.latestPacket.profileSnapshot,
-              );
-              final markers = AdaptiveTrackingEngine.summarizeConditionMarkers(
-                record.latestPacket.traces,
-                tracks,
-                strings,
-              );
-              final explicitTracks = tracks
-                  .where((t) => t != ClinicalTrack.generalWellness)
-                  .toList(growable: false);
-              if (markers.isEmpty && explicitTracks.isEmpty) {
-                return const SizedBox.shrink();
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 14),
-                  MindCard(
-                    key: const ValueKey('clinician-condition-markers-card'),
-                    variant: MindCardVariant.flat,
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+        // 5. Collapsed Secondary Patterns, Background & Consent Disclosure
+        const SizedBox(height: 14),
+        MindCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MindPressable(
+                key: const ValueKey<String>('dossier-more-patterns-btn'),
+                onPressed: () => setState(
+                  () => _morePatternsExpanded = !_morePatternsExpanded,
+                ),
+                borderRadius: BorderRadius.circular(tokens.cardRadius),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 50),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Row(
                       children: [
-                        Text(
-                          strings.doctorDossierConditionMarkersTitle,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: tokens.ink,
+                        Icon(
+                          CupertinoIcons.layers,
+                          size: 16,
+                          color: tokens.ink2,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            strings.patternsBackgroundTitle,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: tokens.ink,
+                            ),
                           ),
                         ),
-                        if (explicitTracks.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: [
-                              for (final t in explicitTracks)
-                                MindBadge(
-                                  label: t.localizedTitle(strings),
-                                  backgroundColor: tokens.cardTint,
-                                  textColor: tokens.ink,
-                                ),
-                            ],
-                          ),
-                        ],
-                        if (markers.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          for (final line in markers)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
-                              child: Text(
-                                '• $line',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: tokens.ink2,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ),
-                        ],
+                        Icon(
+                          _morePatternsExpanded
+                              ? CupertinoIcons.chevron_up
+                              : CupertinoIcons.chevron_down,
+                          size: 15,
+                          color: tokens.ink3,
+                        ),
                       ],
                     ),
                   ),
-                ],
-              );
-            },
-          ),
-        ],
-
-        // 7. Affect Spectrum & Diurnal Rhythm
-        if (baseline.emotionFrequencyMap.isNotEmpty ||
-            baseline.diurnalIntensityAverages.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          MindCard(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  strings.affectSpectrumSectionTitle,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: tokens.ink,
-                  ),
                 ),
-                if (baseline.emotionFrequencyMap.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: baseline.emotionFrequencyMap.entries.take(6).map((e) {
-                      return MindBadge(
-                        label:
-                            '${AffectTaxonomy.localizedLabel(e.key, strings)} (${MindFormatters.times(e.value, strings)})',
-                      );
-                    }).toList(),
-                  ),
-                ],
-                if (baseline.diurnalIntensityAverages.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: DayTimeBucket.values
-                        .where(
-                          (b) => baseline.diurnalIntensityAverages.containsKey(b),
-                        )
-                        .map(
-                          (b) => MindBadge(
-                            label:
-                                '${_dayBucketLabel(b, strings)}: ${strings.strengthWordForIntensity(baseline.diurnalIntensityAverages[b]!.round())}',
-                          ),
-                        )
-                        .toList(),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-
-        // 8. Daily Context & Routine Links (flat hairline rows, zero nested boxes)
-        if (scope.includeSleepEnergyAnxiety &&
-            baseline.contextTagCorrelations.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          MindCard(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  strings.dailyContextSectionTitle,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: tokens.ink2,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                for (var i = 0;
-                    i < baseline.contextTagCorrelations.take(6).length;
-                    i++) ...[
-                  if (i > 0) Divider(height: 1, color: tokens.line),
-                  Builder(
-                    builder: (context) {
-                      final c = baseline.contextTagCorrelations[i];
-                      final tag = DailyContextTags.byKey(c.tagKey);
-                      final metrics = <String>[
-                        MindFormatters.times(c.occurrences, strings),
-                        if (c.avgMoodIntensity != null)
-                          strings.strengthWordForIntensity(
-                            c.avgMoodIntensity!.round(),
-                          ),
-                        if (c.avgSleepHours != null)
-                          MindFormatters.hours(c.avgSleepHours!, strings),
-                      ];
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: Icon(
-                                tag?.icon ?? CupertinoIcons.tag,
-                                size: 15,
-                                color: tokens.ink2,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    DailyContextTags.localizedLabel(
-                                      c.tagKey,
-                                      strings,
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: tokens.ink,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    metrics.join(' · '),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: tokens.ink2,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+              ),
+              if (_morePatternsExpanded) ...[
+                Divider(height: 1, color: tokens.line),
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (scope.includePsychologicalProfile &&
+                          packet.profileSnapshot != null) ...[
+                        _buildSelfReportedProfileAccordion(
+                          packet.profileSnapshot!,
+                          tokens,
+                          strings,
                         ),
-                      );
-                    },
+                        const SizedBox(height: 14),
+                      ],
+                      if (scope.includeMoodMetrics)
+                        Builder(
+                          builder: (context) {
+                            final tracks = ClinicalConditionCatalog.resolveTracks(
+                              record.latestPacket.profileSnapshot,
+                            );
+                            final markers =
+                                AdaptiveTrackingEngine.summarizeConditionMarkers(
+                                  record.latestPacket.traces,
+                                  tracks,
+                                  strings,
+                                );
+                            final explicitTracks = tracks
+                                .where((t) => t != ClinicalTrack.generalWellness)
+                                .toList(growable: false);
+                            if (markers.isEmpty && explicitTracks.isEmpty) {
+                              return const SizedBox.shrink();
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                MindCard(
+                                  key: const ValueKey(
+                                    'clinician-condition-markers-card',
+                                  ),
+                                  variant: MindCardVariant.flat,
+                                  padding: const EdgeInsets.all(14),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        strings.doctorDossierConditionMarkersTitle,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w800,
+                                          color: tokens.ink,
+                                        ),
+                                      ),
+                                      if (explicitTracks.isNotEmpty) ...[
+                                        const SizedBox(height: 8),
+                                        Wrap(
+                                          spacing: 6,
+                                          runSpacing: 6,
+                                          children: [
+                                            for (final t in explicitTracks)
+                                              MindBadge(
+                                                label: t.localizedTitle(strings),
+                                                backgroundColor: tokens.cardTint,
+                                                textColor: tokens.ink,
+                                              ),
+                                          ],
+                                        ),
+                                      ],
+                                      if (markers.isNotEmpty) ...[
+                                        const SizedBox(height: 10),
+                                        for (final line in markers)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: 4,
+                                            ),
+                                            child: Text(
+                                              '• $line',
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                color: tokens.ink2,
+                                                height: 1.4,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                              ],
+                            );
+                          },
+                        ),
+                      if (baseline.emotionFrequencyMap.isNotEmpty ||
+                          baseline.diurnalIntensityAverages.isNotEmpty) ...[
+                        MindCard(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                strings.affectSpectrumSectionTitle,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: tokens.ink,
+                                ),
+                              ),
+                              if (baseline.emotionFrequencyMap.isNotEmpty) ...[
+                                const SizedBox(height: 8),
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 6,
+                                  children: baseline.emotionFrequencyMap.entries
+                                      .take(6)
+                                      .map((e) {
+                                        return MindBadge(
+                                          label:
+                                              '${AffectTaxonomy.localizedLabel(e.key, strings)} (${MindFormatters.times(e.value, strings)})',
+                                        );
+                                      })
+                                      .toList(),
+                                ),
+                              ],
+                              if (baseline.diurnalIntensityAverages.isNotEmpty) ...[
+                                const SizedBox(height: 10),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: DayTimeBucket.values
+                                      .where(
+                                        (b) => baseline.diurnalIntensityAverages
+                                            .containsKey(b),
+                                      )
+                                      .map(
+                                        (b) => MindBadge(
+                                          label:
+                                              '${_dayBucketLabel(b, strings)}: ${strings.strengthWordForIntensity(baseline.diurnalIntensityAverages[b]!.round())}',
+                                        ),
+                                      )
+                                      .toList(),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                      ],
+                      if (scope.includeSleepEnergyAnxiety &&
+                          baseline.contextTagCorrelations.isNotEmpty) ...[
+                        MindCard(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                strings.dailyContextSectionTitle,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: tokens.ink2,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              for (var i = 0;
+                                  i <
+                                      baseline.contextTagCorrelations
+                                          .take(6)
+                                          .length;
+                                  i++) ...[
+                                if (i > 0) Divider(height: 1, color: tokens.line),
+                                Builder(
+                                  builder: (context) {
+                                    final c =
+                                        baseline.contextTagCorrelations[i];
+                                    final tag = DailyContextTags.byKey(c.tagKey);
+                                    final metrics = <String>[
+                                      MindFormatters.times(
+                                        c.occurrences,
+                                        strings,
+                                      ),
+                                      if (c.avgMoodIntensity != null)
+                                        strings.strengthWordForIntensity(
+                                          c.avgMoodIntensity!.round(),
+                                        ),
+                                      if (c.avgSleepHours != null)
+                                        MindFormatters.hours(
+                                          c.avgSleepHours!,
+                                          strings,
+                                        ),
+                                    ];
+                                    return Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 8,
+                                      ),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 2,
+                                            ),
+                                            child: Icon(
+                                              tag?.icon ?? CupertinoIcons.tag,
+                                              size: 15,
+                                              color: tokens.ink2,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  DailyContextTags.localizedLabel(
+                                                    c.tagKey,
+                                                    strings,
+                                                  ),
+                                                  style: TextStyle(
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: tokens.ink,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  metrics.join(' · '),
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: tokens.ink2,
+                                                    fontFeatures: const [
+                                                      FontFeature.tabularFigures(),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                      ],
+                      if (scope.includeMoodMetrics &&
+                          baseline.recoveryLedger.hasEvidence) ...[
+                        ObservedStabilizersCard(
+                          ledger: baseline.recoveryLedger,
+                          strings: strings,
+                        ),
+                        const SizedBox(height: 14),
+                      ],
+                      if (scope.includeMoodMetrics)
+                        Builder(
+                          builder: (context) {
+                            final loop = ForensicLoopLink.synthesize(
+                              baseline: baseline,
+                              cases: scope.includeSharedCases
+                                  ? packet.sharedCases
+                                  : const [],
+                              strings: strings,
+                              excludePrivateCases: true,
+                              includeSomatic: scope.includeSleepEnergyAnxiety,
+                            );
+                            if (!loop.hasSufficientSignal) {
+                              return const SizedBox.shrink();
+                            }
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: ForensicLoopMapCard(
+                                loop: loop,
+                                strings: strings,
+                              ),
+                            );
+                          },
+                        ),
+                      _buildConsentScopeFooter(scope, tokens, strings),
+                    ],
                   ),
-                ],
+                ),
               ],
-            ),
+            ],
           ),
-        ],
-
-        // 9. Observed Stabilizers
-        if (scope.includeMoodMetrics && baseline.recoveryLedger.hasEvidence) ...[
-          const SizedBox(height: 14),
-          ObservedStabilizersCard(
-            ledger: baseline.recoveryLedger,
-            strings: strings,
-          ),
-        ],
-
-        // 10. Observed Loop Map (non-private cases only)
-        if (scope.includeMoodMetrics)
-          Builder(
-            builder: (context) {
-              final loop = ForensicLoopLink.synthesize(
-                baseline: baseline,
-                cases: scope.includeSharedCases
-                    ? packet.sharedCases
-                    : const [],
-                strings: strings,
-                excludePrivateCases: true,
-                includeSomatic: scope.includeSleepEnergyAnxiety,
-              );
-              if (!loop.hasSufficientSignal) {
-                return const SizedBox.shrink();
-              }
-              return Column(
-                children: [
-                  const SizedBox(height: 14),
-                  ForensicLoopMapCard(loop: loop, strings: strings),
-                ],
-              );
-            },
-          ),
-
-        // 11. Compact Expandable 7/7 Consent Scope Footer
-        const SizedBox(height: 14),
-        _buildConsentScopeFooter(scope, tokens, strings),
+        ),
       ],
     );
   }
@@ -2602,55 +2682,7 @@ class _ClinicianPatientDetailScreenState
       key: PageStorageKey<String>('dossier_notes_${record.patientId}'),
       padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
       children: [
-        // Next Follow-Up Appointment Card
-        MindCard(
-          key: const ValueKey<String>('dossier-next-appointment-card'),
-          variant: MindCardVariant.flat,
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Icon(CupertinoIcons.calendar, size: 19, color: tokens.accentInk),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      strings.nextAppointmentTitle,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: tokens.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      cr.nextAppointmentAt != null
-                          ? MindFormatters.shortDate(
-                              cr.nextAppointmentAt!,
-                              strings,
-                            )
-                          : strings.noAppointmentScheduledLabel,
-                      style: TextStyle(fontSize: 12.5, color: tokens.ink2),
-                    ),
-                  ],
-                ),
-              ),
-              MindBadge(
-                key: const ValueKey<String>('dossier-schedule-appt-btn'),
-                icon: CupertinoIcons.calendar_badge_plus,
-                label: strings.scheduleFollowUpBtn,
-                onTap: () => ClinicianHistoryDemographicsSheet.show(
-                  context,
-                  patientId: record.patientId,
-                  currentRecord: cr,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-
+        // 1. Primary Action & Clinical SOAP Notes First
         MindButton(
           text: strings.addClinicianNoteBtn,
           variant: MindButtonVariant.soft,
@@ -2762,10 +2794,56 @@ class _ClinicianPatientDetailScreenState
             ),
           ),
 
-        const SizedBox(height: 16),
-        if (account != null)
-          _buildClinicAccessAdminCard(context, account, tokens, strings),
+        const SizedBox(height: 12),
+        // 2. Next Follow-Up Row
+        MindCard(
+          key: const ValueKey<String>('dossier-next-appointment-card'),
+          variant: MindCardVariant.flat,
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Icon(CupertinoIcons.calendar, size: 19, color: tokens.accentInk),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.nextAppointmentTitle,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: tokens.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      cr.nextAppointmentAt != null
+                          ? MindFormatters.shortDate(
+                              cr.nextAppointmentAt!,
+                              strings,
+                            )
+                          : strings.noAppointmentScheduledLabel,
+                      style: TextStyle(fontSize: 12.5, color: tokens.ink2),
+                    ),
+                  ],
+                ),
+              ),
+              MindBadge(
+                key: const ValueKey<String>('dossier-schedule-appt-btn'),
+                icon: CupertinoIcons.calendar_badge_plus,
+                label: strings.scheduleFollowUpBtn,
+                onTap: () => ClinicianHistoryDemographicsSheet.show(
+                  context,
+                  patientId: record.patientId,
+                  currentRecord: cr,
+                ),
+              ),
+            ],
+          ),
+        ),
 
+        const SizedBox(height: 12),
         MindButton(
           text: strings.sharePostVisitFocusBtn,
           variant: MindButtonVariant.soft,
@@ -2785,6 +2863,11 @@ class _ClinicianPatientDetailScreenState
           isFullWidth: true,
           onPressed: () => _copyEhrSummary(record, strings),
         ),
+
+        if (account != null) ...[
+          const SizedBox(height: 14),
+          _buildClinicAccessAdminCard(context, account, tokens, strings),
+        ],
 
         // Individual delete for manually imported offline records (never demo/managed)
         if (!record.isDemoCase && account == null) ...[
@@ -2882,6 +2965,9 @@ class _ClinicianPatientDetailScreenState
     AppStrings strings,
   ) {
     final isPaused = account.status == ClinicAccountStatus.paused;
+    final expanded =
+        _manageAccessExpanded ??
+        (account.status != ClinicAccountStatus.active);
     final badge = _accountStatusBadgeData(account.status, tokens, strings);
     final langLabel = strings.localizedLanguageName(account.preferredLanguage);
 
@@ -2927,85 +3013,120 @@ class _ClinicianPatientDetailScreenState
       padding: const EdgeInsets.only(bottom: 14),
       child: MindCard(
         key: const ValueKey<String>('dossier-clinic-access-card'),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+        padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    strings.clinicAccessAdminSection,
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: tokens.ink,
-                    ),
+            MindPressable(
+              key: const ValueKey<String>('dossier-manage-access-toggle'),
+              onPressed: () =>
+                  setState(() => _manageAccessExpanded = !expanded),
+              borderRadius: BorderRadius.circular(tokens.cardRadius),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 52),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          strings.managePatientAccessTitle,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: tokens.ink,
+                          ),
+                        ),
+                      ),
+                      MindBadge(
+                        label: badge.label,
+                        backgroundColor: badge.bg,
+                        textColor: badge.fg,
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        expanded
+                            ? CupertinoIcons.chevron_up
+                            : CupertinoIcons.chevron_down,
+                        size: 15,
+                        color: tokens.ink3,
+                      ),
+                    ],
                   ),
                 ),
-                MindBadge(
-                  label: badge.label,
-                  backgroundColor: badge.bg,
-                  textColor: badge.fg,
+              ),
+            ),
+            if (expanded) ...[
+              Divider(height: 1, color: tokens.line),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      '${MindFormatters.ltrIsolate(account.loginIdentifier)} · '
+                      '${strings.localizedAgeRange(account.ageRange)} · $langLabel · '
+                      '${account.assignedCareTier.localizedLabel(strings)}',
+                      style: TextStyle(fontSize: 12.5, color: tokens.ink2),
+                    ),
+                    if (account.trackMedicationCheck ||
+                        account.simpleModeEnabled) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          if (account.trackMedicationCheck)
+                            MindBadge(
+                              label: strings.dailyMedicationCheckLabel,
+                              backgroundColor: tokens.surface2,
+                              textColor: tokens.ink2,
+                            ),
+                          if (account.simpleModeEnabled)
+                            MindBadge(
+                              label: strings.simpleModeForPatientLabel,
+                              backgroundColor: tokens.surface2,
+                              textColor: tokens.ink2,
+                            ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    Divider(height: 1, color: tokens.line),
+                    adminRow(
+                      key: const ValueKey<String>('dossier-reset-pin-qr-btn'),
+                      icon: CupertinoIcons.qrcode,
+                      label: strings.resetPinAndQrBtn,
+                      onTap: () =>
+                          _resetPatientPinAndQr(context, account, strings),
+                    ),
+                    Divider(height: 1, color: tokens.line),
+                    adminRow(
+                      key: const ValueKey<String>('dossier-pause-resume-btn'),
+                      icon: isPaused
+                          ? CupertinoIcons.play_circle
+                          : CupertinoIcons.pause_circle,
+                      label: isPaused
+                          ? strings.resumePatientAccessBtn
+                          : strings.pausePatientAccessBtn,
+                      tintColor: isPaused ? tokens.accentInk : null,
+                      onTap: () => _togglePauseResume(account, strings),
+                    ),
+                    Divider(height: 1, color: tokens.line),
+                    adminRow(
+                      key: const ValueKey<String>('dossier-edit-tracks-btn'),
+                      icon: CupertinoIcons.slider_horizontal_3,
+                      label: strings.editCareTracksBtn,
+                      onTap: () =>
+                          _editAssignedTracks(context, account, tokens, strings),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 3),
-            Text(
-              '${MindFormatters.ltrIsolate(account.loginIdentifier)} · '
-              '${strings.localizedAgeRange(account.ageRange)} · $langLabel · '
-              '${account.assignedCareTier.localizedLabel(strings)}',
-              style: TextStyle(fontSize: 12.5, color: tokens.ink2),
-            ),
-            if (account.trackMedicationCheck || account.simpleModeEnabled) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  if (account.trackMedicationCheck)
-                    MindBadge(
-                      label: strings.dailyMedicationCheckLabel,
-                      backgroundColor: tokens.surface2,
-                      textColor: tokens.ink2,
-                    ),
-                  if (account.simpleModeEnabled)
-                    MindBadge(
-                      label: strings.simpleModeForPatientLabel,
-                      backgroundColor: tokens.surface2,
-                      textColor: tokens.ink2,
-                    ),
-                ],
               ),
             ],
-            const SizedBox(height: 8),
-            Divider(height: 1, color: tokens.line),
-            adminRow(
-              key: const ValueKey<String>('dossier-reset-pin-qr-btn'),
-              icon: CupertinoIcons.qrcode,
-              label: strings.resetPinAndQrBtn,
-              onTap: () => _resetPatientPinAndQr(context, account, strings),
-            ),
-            Divider(height: 1, color: tokens.line),
-            adminRow(
-              key: const ValueKey<String>('dossier-pause-resume-btn'),
-              icon: isPaused
-                  ? CupertinoIcons.play_circle
-                  : CupertinoIcons.pause_circle,
-              label: isPaused
-                  ? strings.resumePatientAccessBtn
-                  : strings.pausePatientAccessBtn,
-              tintColor: isPaused ? tokens.accentInk : null,
-              onTap: () => _togglePauseResume(account, strings),
-            ),
-            Divider(height: 1, color: tokens.line),
-            adminRow(
-              key: const ValueKey<String>('dossier-edit-tracks-btn'),
-              icon: CupertinoIcons.slider_horizontal_3,
-              label: strings.editCareTracksBtn,
-              onTap: () =>
-                  _editAssignedTracks(context, account, tokens, strings),
-            ),
           ],
         ),
       ),
@@ -3042,6 +3163,7 @@ class _ClinicianPatientDetailScreenState
     ClinicPatientAccount account,
     AppStrings strings,
   ) async {
+    _manageAccessExpanded = true;
     final nextStatus = account.status == ClinicAccountStatus.paused
         ? ClinicAccountStatus.active
         : ClinicAccountStatus.paused;

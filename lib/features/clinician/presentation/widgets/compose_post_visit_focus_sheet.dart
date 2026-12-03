@@ -41,7 +41,6 @@ class ComposePostVisitFocusSheet extends ConsumerStatefulWidget {
     return showMindSheet<void>(
       context: context,
       title: '${strings.composeFocusTitle} · $patientDisplayName',
-      subtitle: strings.composeFocusSubtitle,
       headerIcon: CupertinoIcons.paperplane,
       showCloseButton: true,
       scrollable: false,
@@ -261,29 +260,15 @@ class _ComposePostVisitFocusSheetState
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${strings.composeFocusTitle} · ${widget.patientDisplayName}',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 16.5,
-                            fontWeight: FontWeight.w700,
-                            color: tokens.ink,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          strings.composeFocusSubtitle,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: tokens.ink2,
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      '${strings.composeFocusTitle} · ${widget.patientDisplayName}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w700,
+                        color: tokens.ink,
+                      ),
                     ),
                   ),
                   IconButton(
