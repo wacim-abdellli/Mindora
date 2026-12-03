@@ -30,7 +30,7 @@ class ClinicianSleepBarChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    const double maxBarHeight = 52.0;
+    const double maxBarHeight = 36.0;
     const double maxHours = 10.0;
 
     return Directionality(

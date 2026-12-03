@@ -21,7 +21,6 @@ import '../../../core/widgets/mind_sheet.dart';
 import '../../../core/widgets/mind_skeleton.dart';
 import '../../../core/widgets/mind_switch.dart';
 import '../../../core/widgets/mind_toast.dart';
-import '../../../core/widgets/smooth_spline_chart.dart';
 import '../../clinic_sync/controllers/clinic_sync_providers.dart';
 import '../../clinic_sync/domain/clinic_account_models.dart';
 import '../../insights/domain/forensic_loop_model.dart';
@@ -43,6 +42,7 @@ import '../domain/post_visit_focus_model.dart';
 import '../domain/visit_diff_model.dart';
 import 'widgets/clinical_brief_preview_sheet.dart';
 import 'widgets/clinician_record_editor_sheets.dart';
+import 'widgets/clinician_sleep_bar_chart.dart';
 import 'widgets/compose_post_visit_focus_sheet.dart';
 import 'widgets/create_patient_account_sheet.dart';
 
@@ -51,8 +51,6 @@ final _dossierClinicAccountProvider =
       (ref, patientId) =>
           ref.watch(clinicAuthRepositoryProvider).getPatientAccount(patientId),
     );
-
-enum _ChartMetric { mood, sleep, energy, anxiety }
 
 enum _TimelineWindow { all, days7, days30 }
 
@@ -81,9 +79,7 @@ class ClinicianPatientDetailScreen extends ConsumerStatefulWidget {
 class _ClinicianPatientDetailScreenState
     extends ConsumerState<ClinicianPatientDetailScreen> {
   int _segmentIndex = 0;
-  _ChartMetric _chartMetric = _ChartMetric.mood;
   _TimelineWindow _timelineWindow = _TimelineWindow.all;
-  int? _activeSplineIndex;
   bool _historyExpanded = false;
   bool _selfProfileExpanded = false;
   bool _consentExpanded = false;
@@ -101,9 +97,7 @@ class _ClinicianPatientDetailScreenState
     super.didUpdateWidget(oldWidget);
     if (widget.patientId != oldWidget.patientId) {
       _segmentIndex = 0;
-      _chartMetric = _ChartMetric.mood;
       _timelineWindow = _TimelineWindow.all;
-      _activeSplineIndex = null;
       _historyExpanded = false;
       _selfProfileExpanded = false;
       _consentExpanded = false;
@@ -578,56 +572,12 @@ class _ClinicianPatientDetailScreenState
     final packet = record.latestPacket;
     final scope = packet.consentScope;
     final baseline = record.baseline;
-    final divergences = record.divergences(strings);
+    final signals = record.clinicianShiftSignals(strings);
     final agenda = packet.preVisitAgenda;
-
-    final effectiveMetric = !scope.includeSleepEnergyAnxiety
-        ? _ChartMetric.mood
-        : _chartMetric;
-
-    final chronological = List<MindTraceModel>.from(packet.traces)
-      ..sort((a, b) => a.effectiveTimestamp.compareTo(b.effectiveTimestamp));
-
-    final chartValues = <double>[];
-    final chartPointColors = <Color>[];
-    final chartLabels = <String>[];
-    for (final t in chronological) {
-      double? norm;
-      String lbl = '';
-      switch (effectiveMetric) {
-        case _ChartMetric.mood:
-          norm = (t.moodIntensity / 10.0).clamp(0.0, 1.0);
-          lbl = strings.strengthWordForIntensity(t.moodIntensity);
-        case _ChartMetric.sleep:
-          if (t.sleepHours != null) {
-            norm = (t.sleepHours! / 12.0).clamp(0.0, 1.0);
-            lbl = MindFormatters.hours(t.sleepHours!, strings);
-          }
-        case _ChartMetric.energy:
-          if (t.energyLevel != null) {
-            norm = (t.energyLevel! / 10.0).clamp(0.0, 1.0);
-            lbl = strings.energyWordForLevel(t.energyLevel!);
-          }
-        case _ChartMetric.anxiety:
-          if (t.anxietyLevel != null) {
-            norm = (t.anxietyLevel! / 10.0).clamp(0.0, 1.0);
-            lbl = strings.strengthWordForIntensity(t.anxietyLevel!);
-          }
-      }
-      if (norm != null) {
-        chartValues.add(norm);
-        chartPointColors.add(
-          tokens.readableAccent(trackMoodOptionFor(t.overallMood).color),
-        );
-        chartLabels.add('${_formatDate(t.date)} · $lbl');
-      }
-    }
-
-    final safeActiveIdx = (_activeSplineIndex != null &&
-            _activeSplineIndex! >= 0 &&
-            _activeSplineIndex! < chartValues.length)
-        ? _activeSplineIndex
-        : null;
+    final days7 = record.last7DaysTelemetry();
+    final hasAnySleep7d =
+        scope.includeSleepEnergyAnxiety &&
+        days7.any((d) => d.sleepHours != null);
 
     return ListView(
       key: PageStorageKey<String>('dossier_overview_${record.patientId}'),
@@ -644,7 +594,7 @@ class _ClinicianPatientDetailScreenState
           const SizedBox(height: 14),
         ],
 
-        // 1. 7-Day Telemetry vs Personal Baseline (First for 2-second scan)
+        // 1. Visual 7-Day Sleep + Telemetry Table + Terse Signals (Scannable in 2 seconds)
         Text(
           strings.recentVsBaselineTitle,
           style: TextStyle(
@@ -655,13 +605,55 @@ class _ClinicianPatientDetailScreenState
         ),
         const SizedBox(height: 8),
         MindCard(
-          padding: const EdgeInsets.all(14),
-          child: _buildBaselineDeltaTable(
-            tokens: tokens,
-            strings: strings,
-            recent: record.recentBaseline,
-            baseline: baseline,
-            includeSomatic: scope.includeSleepEnergyAnxiety,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (hasAnySleep7d) ...[
+                ClinicianSleepBarChart(days: days7, strings: strings),
+                Divider(height: 16, color: tokens.line),
+              ],
+              _buildBaselineDeltaTable(
+                tokens: tokens,
+                strings: strings,
+                recent: record.recentBaseline,
+                baseline: baseline,
+                includeSomatic: scope.includeSleepEnergyAnxiety,
+              ),
+              if (signals.isNotEmpty) ...[
+                Divider(height: 14, color: tokens.line),
+                for (var i = 0; i < signals.length; i++)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      bottom: i < signals.length - 1 ? 6 : 0,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          CupertinoIcons.arrow_up_right,
+                          size: 14,
+                          color: tokens.safety,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            '${signals[i].title} · ${signals[i].detail}',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: tokens.ink,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ],
           ),
         ),
 
@@ -670,7 +662,7 @@ class _ClinicianPatientDetailScreenState
           const SizedBox(height: 14),
           MindCard(
             variant: MindCardVariant.tint,
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -695,43 +687,25 @@ class _ClinicianPatientDetailScreenState
                         )
                         .toList(),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                 ],
                 if (agenda.patientQuestion.trim().isNotEmpty) ...[
-                  Text(
-                    strings.preVisitQuestionSubLabel,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: tokens.ink2,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
                   Text(
                     agenda.patientQuestion.trim(),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: tokens.ink,
-                      height: 1.4,
+                      height: 1.35,
                     ),
                   ),
                 ],
                 if (agenda.whatHelpedRecently.trim().isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
-                    strings.preVisitHelpedSubLabel,
+                    '${strings.preVisitHelpedSubLabel}: ${agenda.whatHelpedRecently.trim()}',
                     style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: tokens.ink2,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    agenda.whatHelpedRecently.trim(),
-                    style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 12.5,
                       color: tokens.ink2,
                       height: 1.35,
                     ),
@@ -753,7 +727,16 @@ class _ClinicianPatientDetailScreenState
 
         if (record.visitDiff != null) ...[
           const SizedBox(height: 14),
-          _buildVisitDiffCard(tokens, strings, record.visitDiff!, scope),
+          _buildVisitDiffCard(
+            tokens,
+            strings,
+            record.visitDiff!,
+            scope,
+            hideFocusFeedback:
+                scope.includePreVisitAgenda &&
+                agenda != null &&
+                agenda.focusPlanFeedback.trim().isNotEmpty,
+          ),
         ],
 
         // 3. Active Between-Session Focus Plan (if sent by Doctor)
@@ -772,147 +755,10 @@ class _ClinicianPatientDetailScreenState
         const SizedBox(height: 14),
         _buildClinicianRecordCard(record, tokens, strings),
 
-        // 5. Longitudinal Chart
-        if (chartValues.length >= 2) ...[
-          const SizedBox(height: 16),
-          MindCard(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    MindPill(
-                      label: strings.metricMoodLabel,
-                      isSelected: effectiveMetric == _ChartMetric.mood,
-                      onTap: () => setState(() {
-                        _chartMetric = _ChartMetric.mood;
-                        _activeSplineIndex = null;
-                      }),
-                    ),
-                    if (scope.includeSleepEnergyAnxiety) ...[
-                      MindPill(
-                        label: strings.metricSleepLabel,
-                        isSelected: effectiveMetric == _ChartMetric.sleep,
-                        onTap: () => setState(() {
-                          _chartMetric = _ChartMetric.sleep;
-                          _activeSplineIndex = null;
-                        }),
-                      ),
-                      MindPill(
-                        label: strings.metricEnergyLabel,
-                        isSelected: effectiveMetric == _ChartMetric.energy,
-                        onTap: () => setState(() {
-                          _chartMetric = _ChartMetric.energy;
-                          _activeSplineIndex = null;
-                        }),
-                      ),
-                      MindPill(
-                        label: strings.metricAnxietyLabel,
-                        isSelected: effectiveMetric == _ChartMetric.anxiety,
-                        onTap: () => setState(() {
-                          _chartMetric = _ChartMetric.anxiety;
-                          _activeSplineIndex = null;
-                        }),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 14),
-                SmoothSplineChart(
-                  values: chartValues,
-                  pointColors: chartPointColors,
-                  activePointIndex: safeActiveIdx,
-                  activePointLabel:
-                      safeActiveIdx != null ? chartLabels[safeActiveIdx] : null,
-                  onPointSelected: (idx) =>
-                      setState(() => _activeSplineIndex = idx),
-                ),
-              ],
-            ),
-          ),
-        ],
-
-        // 6. Single-Patient Observed Baseline Shifts (fixed single-patient copy!)
-        const SizedBox(height: 16),
-        Text(
-          strings.singlePatientShiftsTitle,
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-            color: tokens.ink2,
-          ),
-        ),
-        const SizedBox(height: 8),
-        if (divergences.isEmpty)
-          MindCard(
-            padding: const EdgeInsets.all(14),
-            child: Text(
-              packet.traces.isEmpty
-                  ? strings.noCheckInsLoggedYetLabel
-                  : strings.noShiftsDetectedLabel,
-              style: TextStyle(fontSize: 13, color: tokens.ink2),
-            ),
-          )
-        else
-          ...divergences.map(
-            (d) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: MindCard(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          CupertinoIcons.chart_bar,
-                          size: 16,
-                          color: tokens.safety,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            d.title,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: tokens.ink,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      d.baselineComparison,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        color: tokens.ink2,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      d.uncertaintyStatement,
-                      style: TextStyle(
-                        fontSize: 12.0,
-                        color: tokens.ink3,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-        // 7. Patient Self-Reported Profile (strictly separated provenance!)
+        // 5. Patient Self-Reported Profile (strictly separated provenance!)
         if (scope.includePsychologicalProfile &&
             packet.profileSnapshot != null) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           _buildSelfReportedProfileAccordion(
             packet.profileSnapshot!,
             tokens,
@@ -920,7 +766,7 @@ class _ClinicianPatientDetailScreenState
           ),
         ],
 
-        // 8. Condition-Specific Care Track Markers
+        // 6. Condition-Specific Care Track Markers
         if (scope.includeMoodMetrics) ...[
           Builder(
             builder: (context) {
@@ -941,7 +787,7 @@ class _ClinicianPatientDetailScreenState
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   MindCard(
                     key: const ValueKey('clinician-condition-markers-card'),
                     variant: MindCardVariant.flat,
@@ -996,12 +842,12 @@ class _ClinicianPatientDetailScreenState
           ),
         ],
 
-        // 9. Affect Spectrum & Diurnal Rhythm
+        // 7. Affect Spectrum & Diurnal Rhythm
         if (baseline.emotionFrequencyMap.isNotEmpty ||
             baseline.diurnalIntensityAverages.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           MindCard(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1014,7 +860,7 @@ class _ClinicianPatientDetailScreenState
                   ),
                 ),
                 if (baseline.emotionFrequencyMap.isNotEmpty) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
@@ -1027,7 +873,7 @@ class _ClinicianPatientDetailScreenState
                   ),
                 ],
                 if (baseline.diurnalIntensityAverages.isNotEmpty) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -1049,12 +895,12 @@ class _ClinicianPatientDetailScreenState
           ),
         ],
 
-        // 10. Daily Context & Routine Links
+        // 8. Daily Context & Routine Links (flat hairline rows, zero nested boxes)
         if (scope.includeSleepEnergyAnxiety &&
             baseline.contextTagCorrelations.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           MindCard(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1066,91 +912,88 @@ class _ClinicianPatientDetailScreenState
                     color: tokens.ink2,
                   ),
                 ),
-                const SizedBox(height: 10),
-                ...baseline.contextTagCorrelations.take(6).map((c) {
-                  final tag = DailyContextTags.byKey(c.tagKey);
-                  final metrics = <String>[
-                    MindFormatters.times(c.occurrences, strings),
-                    if (c.avgMoodIntensity != null)
-                      strings.strengthWordForIntensity(
-                        c.avgMoodIntensity!.round(),
-                      ),
-                    if (c.avgSleepHours != null)
-                      MindFormatters.hours(c.avgSleepHours!, strings),
-                  ];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tokens.surface2,
-                        borderRadius: BorderRadius.circular(tokens.tileRadius),
-                        border: Border.all(color: tokens.line),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
+                const SizedBox(height: 8),
+                for (var i = 0;
+                    i < baseline.contextTagCorrelations.take(6).length;
+                    i++) ...[
+                  if (i > 0) Divider(height: 1, color: tokens.line),
+                  Builder(
+                    builder: (context) {
+                      final c = baseline.contextTagCorrelations[i];
+                      final tag = DailyContextTags.byKey(c.tagKey);
+                      final metrics = <String>[
+                        MindFormatters.times(c.occurrences, strings),
+                        if (c.avgMoodIntensity != null)
+                          strings.strengthWordForIntensity(
+                            c.avgMoodIntensity!.round(),
+                          ),
+                        if (c.avgSleepHours != null)
+                          MindFormatters.hours(c.avgSleepHours!, strings),
+                      ];
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Icon(
                                 tag?.icon ?? CupertinoIcons.tag,
                                 size: 15,
-                                color: tokens.ink,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  DailyContextTags.localizedLabel(
-                                    c.tagKey,
-                                    strings,
-                                  ),
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: tokens.ink,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Padding(
-                            padding:
-                                const EdgeInsetsDirectional.only(start: 23),
-                            child: Text(
-                              metrics.join(' · '),
-                              style: TextStyle(
-                                fontSize: 12,
                                 color: tokens.ink2,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    DailyContextTags.localizedLabel(
+                                      c.tagKey,
+                                      strings,
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: tokens.ink,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    metrics.join(' · '),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: tokens.ink2,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ],
             ),
           ),
         ],
 
-        // 11. Observed Stabilizers
+        // 9. Observed Stabilizers
         if (scope.includeMoodMetrics && baseline.recoveryLedger.hasEvidence) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           ObservedStabilizersCard(
             ledger: baseline.recoveryLedger,
             strings: strings,
           ),
         ],
 
-        // 12. Observed Loop Map (non-private cases only)
+        // 10. Observed Loop Map (non-private cases only)
         if (scope.includeMoodMetrics)
           Builder(
             builder: (context) {
@@ -1168,15 +1011,15 @@ class _ClinicianPatientDetailScreenState
               }
               return Column(
                 children: [
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   ForensicLoopMapCard(loop: loop, strings: strings),
                 ],
               );
             },
           ),
 
-        // 13. Compact Expandable 7/7 Consent Scope Footer
-        const SizedBox(height: 16),
+        // 11. Compact Expandable 7/7 Consent Scope Footer
+        const SizedBox(height: 14),
         _buildConsentScopeFooter(scope, tokens, strings),
       ],
     );
@@ -1981,8 +1824,9 @@ class _ClinicianPatientDetailScreenState
     MindTokens tokens,
     AppStrings strings,
     VisitComparisonDiff diff,
-    ClinicalConsentScope scope,
-  ) {
+    ClinicalConsentScope scope, {
+    bool hideFocusFeedback = false,
+  }) {
     String signedHours(double v) =>
         MindFormatters.signedDelta(v, strings, unit: 'h');
     String qualDelta(double v) {
@@ -2077,7 +1921,8 @@ class _ClinicianPatientDetailScreenState
               ),
             ),
           ],
-          if (scope.includePreVisitAgenda &&
+          if (!hideFocusFeedback &&
+              scope.includePreVisitAgenda &&
               diff.focusPlanFeedback.isNotEmpty) ...[
             const SizedBox(height: 10),
             MindBadge(
@@ -2173,16 +2018,52 @@ class _ClinicianPatientDetailScreenState
           )
         else ...[
           for (final dayGroup in _groupTracesByDay(traces)) ...[
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(2, 4, 2, 6),
-              child: Text(
-                strings.formatHumanDate(dayGroup.first.date),
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: tokens.ink2,
-                ),
-              ),
+            Builder(
+              builder: (context) {
+                double? daySleep;
+                for (final item in dayGroup) {
+                  if (item.sleepHours != null) {
+                    daySleep = item.sleepHours;
+                    break;
+                  }
+                }
+                final isShortSleep = daySleep != null && daySleep < 6.0;
+                return Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(2, 4, 2, 6),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          strings.formatHumanDate(dayGroup.first.date),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: tokens.ink2,
+                          ),
+                        ),
+                      ),
+                      if (scope.includeSleepEnergyAnxiety &&
+                          daySleep != null) ...[
+                        Icon(
+                          CupertinoIcons.moon,
+                          size: 13,
+                          color: isShortSleep ? tokens.safety : tokens.ink2,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          MindFormatters.hours(daySleep, strings),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: isShortSleep ? tokens.safety : tokens.ink2,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              },
             ),
             MindCard(
               padding: EdgeInsets.zero,
@@ -2226,10 +2107,8 @@ class _ClinicianPatientDetailScreenState
         .take(3)
         .map((k) => AffectTaxonomy.localizedLabel(k, strings))
         .toList(growable: false);
-    final sleepWord = strings.metricSleepLabel.split('(').first.trim();
+    final sleepWord = strings.metricSleepLabel;
     final somaticParts = <String>[
-      if (t.sleepHours != null)
-        '$sleepWord ${MindFormatters.hours(t.sleepHours!, strings)}',
       if (t.sleepQuality != null) '$sleepWord ${t.sleepQuality}/5',
       if (t.energyLevel != null)
         '${strings.metricEnergyLabel}: ${strings.energyWordForLevel(t.energyLevel!)}',
