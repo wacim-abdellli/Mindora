@@ -8379,6 +8379,37 @@ class AppStrings {
             ? 'Comptes réinitialisés : 6 patients multi-états créés.'
             : 'Cleared existing users and seeded 6 multi-state test patients.');
 
+  String get last7NightsSleepTitle => isArabic
+      ? 'النوم · آخر 7 أيام'
+      : (isFrench ? 'Sommeil · 7 derniers jours' : 'Sleep · last 7 days');
+
+  String get patternsBackgroundTitle => isArabic
+      ? 'الأنماط والخلفية'
+      : (isFrench ? 'Tendances et contexte' : 'Patterns & background');
+
+  String get managePatientAccessTitle => isArabic
+      ? 'إدارة وصول المريض'
+      : (isFrench ? 'Gérer l’accès du patient' : 'Manage patient access');
+
+  String usualComparisonFormat(String recent, String usual) => isArabic
+      ? '$recent مقابل $usual معتاد'
+      : (isFrench ? '$recent vs $usual habituel' : '$recent vs $usual usual');
+
+  String shortNightsCountLabel(int n) {
+    if (isArabic) return '$n ليالٍ < 6 س';
+    if (isFrench) return '$n ${n > 1 ? 'nuits' : 'nuit'} < 6 h';
+    return '$n ${n > 1 ? 'nights' : 'night'} < 6h';
+  }
+
+  String get triggerShortLabel =>
+      isArabic ? 'المحفّز' : (isFrench ? 'Déclencheur' : 'Trigger');
+
+  String get thoughtShortLabel =>
+      isArabic ? 'الفكرة' : (isFrench ? 'Pensée' : 'Thought');
+
+  String get takeawayShortLabel =>
+      isArabic ? 'الخلاصة' : (isFrench ? 'Retenu' : 'Takeaway');
+
   // Helper factory
   static AppStrings of(BuildContext context) {
     final locale = Localizations.localeOf(context);

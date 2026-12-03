@@ -214,13 +214,37 @@ class PersonalBaseline {
 
     if (windowTraces.isEmpty) return PersonalBaseline.empty;
 
-    // Deduplicate to latest entry per calendar day so multiple check-ins
-    // on a single day do not inflate distinct-day counts or skew means/medians.
+    // Deduplicate per calendar day while preserving the latest non-null value
+    // for each independent metric (so a later 2-tap mood check-in without sleep
+    // never erases sleep/energy/anxiety logged earlier that same day).
+    final sortedWindowTraces = List<MindTraceModel>.from(windowTraces)
+      ..sort((a, b) => a.effectiveTimestamp.compareTo(b.effectiveTimestamp));
     final Map<String, MindTraceModel> dailyMap = {};
-    for (final t in windowTraces) {
+    final Map<String, double> dailySleep = {};
+    final Map<String, int> dailyEnergy = {};
+    final Map<String, int> dailyMood = {};
+    final Map<String, int> dailyAnxiety = {};
+    final Map<String, int> dailyTension = {};
+
+    for (final t in sortedWindowTraces) {
       final key = t.dateKey;
-      if (!dailyMap.containsKey(key) || t.updatedAt.isAfter(dailyMap[key]!.updatedAt)) {
-        dailyMap[key] = t;
+      dailyMap[key] = t;
+      if (t.sleepHours != null && t.sleepHours! >= 0.0 && t.sleepHours! <= 24.0) {
+        dailySleep[key] = t.sleepHours!;
+      }
+      if (t.energyLevel != null && t.energyLevel! >= 1 && t.energyLevel! <= 10) {
+        dailyEnergy[key] = t.energyLevel!;
+      }
+      if (t.moodIntensity >= 1 && t.moodIntensity <= 10) {
+        dailyMood[key] = t.moodIntensity;
+      }
+      if (t.anxietyLevel != null && t.anxietyLevel! >= 0 && t.anxietyLevel! <= 10) {
+        dailyAnxiety[key] = t.anxietyLevel!;
+      }
+      if (t.physicalTension != null &&
+          t.physicalTension! >= 0 &&
+          t.physicalTension! <= 10) {
+        dailyTension[key] = t.physicalTension!;
       }
     }
     final dailyTraces = dailyMap.values.toList();
@@ -228,49 +252,30 @@ class PersonalBaseline {
     final hasEnough = uniqueDays >= 3; // Technical pattern-detection heuristic (min 3 distinct days)
 
     // 1. Independent Sleep Calculation (strictly includes 0.0h sleeplessness)
-    final sleepValues = dailyTraces
-        .map((t) => t.sleepHours)
-        .whereType<double>()
-        .where((h) => h >= 0.0 && h <= 24.0)
-        .toList();
+    final sleepValues = dailySleep.values.toList();
     final avgSleep = _calculateMean(sleepValues);
     final medSleep = _calculateMedian(sleepValues);
     final varSleep = _calculateStandardDeviation(sleepValues);
 
     // 2. Independent Energy Calculation (valid scale: 1–10; null represents unrecorded)
-    final energyValues = dailyTraces
-        .map((t) => t.energyLevel)
-        .whereType<int>()
-        .where((e) => e >= 1 && e <= 10)
-        .toList();
+    final energyValues = dailyEnergy.values.toList();
     final avgEnergy = _calculateMean(energyValues);
     final medEnergy = _calculateMedian(energyValues);
     final varEnergy = _calculateStandardDeviation(energyValues);
 
     // 3. Independent Mood Intensity Calculation (valid scale: 1–10)
-    final moodValues = dailyTraces
-        .map((t) => t.moodIntensity)
-        .where((m) => m >= 1 && m <= 10)
-        .toList();
+    final moodValues = dailyMood.values.toList();
     final avgMood = _calculateMean(moodValues);
     final medMood = _calculateMedian(moodValues);
     final varMood = _calculateStandardDeviation(moodValues);
 
     // 4. Independent Anxiety Level Calculation (strictly includes 0 anxiety / calm)
-    final anxietyValues = dailyTraces
-        .map((t) => t.anxietyLevel)
-        .whereType<int>()
-        .where((a) => a >= 0 && a <= 10)
-        .toList();
+    final anxietyValues = dailyAnxiety.values.toList();
     final avgAnxiety = _calculateMean(anxietyValues);
     final medAnxiety = _calculateMedian(anxietyValues);
 
     // 5. Independent Tension Level Calculation (strictly includes 0 tension / relaxed)
-    final tensionValues = dailyTraces
-        .map((t) => t.physicalTension)
-        .whereType<int>()
-        .where((t) => t >= 0 && t <= 10)
-        .toList();
+    final tensionValues = dailyTension.values.toList();
     final avgTension = _calculateMean(tensionValues);
     final medTension = _calculateMedian(tensionValues);
 

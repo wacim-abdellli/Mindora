@@ -1,4 +1,5 @@
 import '../../../app/localization/app_strings.dart';
+import '../../../app/localization/mind_formatters.dart';
 import '../../insights/data/pattern_awareness_service.dart';
 import '../../insights/domain/pattern_divergence_model.dart';
 import '../../insights/domain/personal_baseline_model.dart';
@@ -672,7 +673,177 @@ class ClinicianPatientRecord {
           return !d.isBefore(cutoff);
         })
         .toList(growable: false);
-    return PersonalBaseline.fromTraces(recentTraces);
+    return PersonalBaseline.fromTraces(
+      recentTraces,
+      baselineDays: 7,
+      referenceDate: anchor,
+    );
+  }
+
+  /// Last 7 calendar days ending today (or latest trace day if later), keeping
+  /// the latest non-null sleep hours & mood per day so a later mood-only check-in
+  /// never erases morning sleep logs.
+  List<
+    ({
+      DateTime day,
+      double? sleepHours,
+      String? moodKey,
+      int? moodIntensity,
+      int? energyLevel,
+    })
+  >
+  last7DaysTelemetry({DateTime? referenceNow}) {
+    final now = referenceNow ?? DateTime.now();
+    var endDay = DateTime(now.year, now.month, now.day);
+    if (latestPacket.traces.isNotEmpty) {
+      final sorted = List<MindTraceModel>.from(latestPacket.traces)
+        ..sort((a, b) => a.effectiveTimestamp.compareTo(b.effectiveTimestamp));
+      final latestDate = DateTime(
+        sorted.last.date.year,
+        sorted.last.date.month,
+        sorted.last.date.day,
+      );
+      if (latestDate.isAfter(endDay)) {
+        endDay = latestDate;
+      }
+      final byDay =
+          <
+            String,
+            ({
+              double? sleepHours,
+              String? moodKey,
+              int? moodIntensity,
+              int? energyLevel,
+            })
+          >{};
+      for (final t in sorted) {
+        final prev = byDay[t.dateKey];
+        byDay[t.dateKey] = (
+          sleepHours: t.sleepHours ?? prev?.sleepHours,
+          moodKey: t.hasExplicitMood ? t.overallMood : prev?.moodKey,
+          moodIntensity: t.hasExplicitMood
+              ? t.moodIntensity
+              : prev?.moodIntensity,
+          energyLevel: t.energyLevel ?? prev?.energyLevel,
+        );
+      }
+      return List.generate(7, (idx) {
+        final day = endDay.subtract(Duration(days: 6 - idx));
+        final key =
+            '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+        final entry = byDay[key];
+        return (
+          day: day,
+          sleepHours: entry?.sleepHours,
+          moodKey: entry?.moodKey,
+          moodIntensity: entry?.moodIntensity,
+          energyLevel: entry?.energyLevel,
+        );
+      });
+    }
+    return List.generate(7, (idx) {
+      final day = endDay.subtract(Duration(days: 6 - idx));
+      return (
+        day: day,
+        sleepHours: null,
+        moodKey: null,
+        moodIntensity: null,
+        energyLevel: null,
+      );
+    });
+  }
+
+  /// Terse, clinician-native 1-line shift signals with zero patient-facing prose
+  /// or fabricated `/10` scores.
+  List<({String title, String detail})> clinicianShiftSignals(
+    AppStrings strings, {
+    DateTime? referenceNow,
+  }) {
+    if (latestPacket.traces.isEmpty) return const [];
+    final recent = recentBaseline;
+    final base = baseline;
+    final signals = <({String title, String detail})>[];
+
+    final days7 = last7DaysTelemetry(referenceNow: referenceNow);
+    final shortNights = days7
+        .where((d) => d.sleepHours != null && d.sleepHours! < 6.0)
+        .length;
+
+    if (recent.averageSleepHours != null && base.averageSleepHours != null) {
+      final diff = recent.averageSleepHours! - base.averageSleepHours!;
+      if (diff <= -0.9 || shortNights >= 2) {
+        final recStr = MindFormatters.hours(recent.averageSleepHours!, strings);
+        final baseStr = MindFormatters.hours(base.averageSleepHours!, strings);
+        final deltaStr = MindFormatters.signedDelta(diff, strings, unit: 'h');
+        final suffix = shortNights >= 2
+            ? ' · ${strings.shortNightsCountLabel(shortNights)}'
+            : '';
+        signals.add((
+          title: '${strings.metricSleepLabel} ↓',
+          detail:
+              '${strings.usualComparisonFormat(recStr, baseStr)} ($deltaStr)$suffix',
+        ));
+      }
+    } else if (shortNights >= 2) {
+      signals.add((
+        title: '${strings.metricSleepLabel} ↓',
+        detail: strings.shortNightsCountLabel(shortNights),
+      ));
+    }
+
+    if (recent.averageMoodIntensity != null &&
+        base.averageMoodIntensity != null) {
+      final diff = recent.averageMoodIntensity! - base.averageMoodIntensity!;
+      if (diff.abs() >= 1.5) {
+        final arrow = diff > 0 ? '↑' : '↓';
+        final recW = strings.strengthWordForIntensity(
+          recent.averageMoodIntensity!.round(),
+        );
+        final baseW = strings.strengthWordForIntensity(
+          base.averageMoodIntensity!.round(),
+        );
+        signals.add((
+          title: '${strings.metricMoodLabel} $arrow',
+          detail: strings.usualComparisonFormat(recW, baseW),
+        ));
+      }
+    }
+
+    if (recent.averageEnergyLevel != null && base.averageEnergyLevel != null) {
+      final diff = recent.averageEnergyLevel! - base.averageEnergyLevel!;
+      if (diff.abs() >= 1.5) {
+        final arrow = diff > 0 ? '↑' : '↓';
+        final recW = strings.energyWordForLevel(
+          recent.averageEnergyLevel!.round(),
+        );
+        final baseW = strings.energyWordForLevel(
+          base.averageEnergyLevel!.round(),
+        );
+        signals.add((
+          title: '${strings.metricEnergyLabel} $arrow',
+          detail: strings.usualComparisonFormat(recW, baseW),
+        ));
+      }
+    }
+
+    if (recent.averageAnxietyLevel != null &&
+        base.averageAnxietyLevel != null) {
+      final diff = recent.averageAnxietyLevel! - base.averageAnxietyLevel!;
+      if (diff >= 1.5) {
+        final recW = strings.strengthWordForIntensity(
+          recent.averageAnxietyLevel!.round(),
+        );
+        final baseW = strings.strengthWordForIntensity(
+          base.averageAnxietyLevel!.round(),
+        );
+        signals.add((
+          title: '${strings.metricAnxietyLabel} ↑',
+          detail: strings.usualComparisonFormat(recW, baseW),
+        ));
+      }
+    }
+
+    return signals;
   }
 
   List<PatternDivergence> divergences(AppStrings strings) =>
