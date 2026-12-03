@@ -1271,52 +1271,6 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
     );
   }
 
-  Widget _kpiCard({
-    required MindTokens tokens,
-    required String value,
-    required String label,
-    bool highlight = false,
-    bool selected = false,
-    VoidCallback? onTap,
-  }) {
-    return MindCard(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-      variant: (highlight || selected)
-          ? MindCardVariant.tint
-          : MindCardVariant.plain,
-      borderColor: selected ? tokens.ink : (highlight ? tokens.safety : null),
-      semanticLabel: '$label: $value',
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: highlight ? tokens.safety : tokens.ink,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12.0,
-              color: tokens.ink2,
-              height: 1.2,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildPatientTriageCard(
     BuildContext context,
     ClinicianPatientRecord record,
@@ -1330,7 +1284,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
     final hasLogs = record.latestPacket.traces.isNotEmpty;
     final recordedDays = record.baseline.totalRecordedDays;
     final recent = record.recentBaseline;
-    final shifts = record.divergences(strings);
+    final shifts = record.clinicianShiftSignals(strings);
     final isPending = account?.status == ClinicAccountStatus.pendingFirstLogin;
     final isPaused = account?.status == ClinicAccountStatus.paused;
     final hasMood = !isPending && latest != null && latest.hasExplicitMood;
@@ -1350,8 +1304,19 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                 '${hasMood ? strings.strengthWordForIntensity(latest.moodIntensity) : '--'} · '
                 '${_relativeSyncLabel(record.lastSyncedAt, strings)}');
 
+    final hasUrgentFlags =
+        record.hasSafetyPauseAlert ||
+        isPaused ||
+        isPending ||
+        !hasLogs ||
+        shifts.isNotEmpty ||
+        (!isPending &&
+            hasLogs &&
+            recent.averageSleepHours != null &&
+            recent.averageSleepHours! < 5.5);
+
     return MindCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       variant: isSelected ? MindCardVariant.tint : MindCardVariant.plain,
       borderColor: isSelected
           ? tokens.accentInk
@@ -1425,7 +1390,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
             ],
           ),
           if (activeDx.isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             Text(
               activeDx
                   .take(2)
@@ -1443,7 +1408,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               ),
             ),
           ],
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             statusLine,
             style: TextStyle(
@@ -1453,7 +1418,7 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
             ),
           ),
           if (!isPending && hasLogs) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             _SevenDaySleepMoodStrip(
               record: record,
               sleepStr: sleepStr,
@@ -1461,68 +1426,63 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
               tokens: tokens,
             ),
           ],
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              if (record.hasSafetyPauseAlert)
-                MindBadge(
-                  icon: CupertinoIcons.exclamationmark_triangle,
-                  label: strings.safetyPauseAlertBadge,
-                  backgroundColor: tokens.safetySoft,
-                  borderColor: tokens.safety,
-                  textColor: tokens.safety,
-                ),
-              if (isPaused)
-                MindBadge(
-                  icon: CupertinoIcons.pause_circle,
-                  label: strings.accountPausedBadge,
-                  backgroundColor: tokens.safetySoft,
-                  textColor: tokens.safety,
-                )
-              else if (isPending || !hasLogs)
-                MindBadge(
-                  icon: CupertinoIcons.clock,
-                  label: isPending
-                      ? strings.awaitingFirstLoginBadge
-                      : strings.connectedNoCheckInsLabel,
-                  borderColor: tokens.line,
-                  textColor: tokens.ink2,
-                )
-              else if (shifts.isNotEmpty)
-                MindBadge(
-                  icon: CupertinoIcons.arrow_up_right,
-                  label: strings.shiftsCountBadge(shifts.length),
-                  borderColor: tokens.safety,
-                  textColor: tokens.safety,
-                )
-              else if (recordedDays < 7)
-                MindBadge(
-                  icon: CupertinoIcons.hourglass,
-                  label: strings.buildingBaselineBadge(recordedDays),
-                  borderColor: tokens.line,
-                  textColor: tokens.ink2,
-                )
-              else
-                MindBadge(
-                  icon: CupertinoIcons.check_mark_circled,
-                  label: strings.baselineSteadyBadge,
-                  borderColor: tokens.line,
-                  textColor: tokens.ink2,
-                ),
-              if (!isPending &&
-                  hasLogs &&
-                  recent.averageSleepHours != null &&
-                  recent.averageSleepHours! < 5.5)
-                MindBadge(
-                  icon: CupertinoIcons.moon,
-                  label: strings.lowSleepFlagBadge,
-                  borderColor: tokens.safety,
-                  textColor: tokens.safety,
-                ),
-            ],
-          ),
+          if (hasUrgentFlags) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (record.hasSafetyPauseAlert)
+                  MindBadge(
+                    icon: CupertinoIcons.exclamationmark_triangle,
+                    label: strings.safetyPauseAlertBadge,
+                    backgroundColor: tokens.safetySoft,
+                    borderColor: tokens.safety,
+                    textColor: tokens.safety,
+                  ),
+                if (isPaused)
+                  MindBadge(
+                    icon: CupertinoIcons.pause_circle,
+                    label: strings.accountPausedBadge,
+                    backgroundColor: tokens.safetySoft,
+                    textColor: tokens.safety,
+                  )
+                else if (isPending || !hasLogs)
+                  MindBadge(
+                    icon: CupertinoIcons.clock,
+                    label: isPending
+                        ? strings.awaitingFirstLoginBadge
+                        : strings.connectedNoCheckInsLabel,
+                    borderColor: tokens.line,
+                    textColor: tokens.ink2,
+                  )
+                else if (shifts.isNotEmpty)
+                  MindBadge(
+                    icon: CupertinoIcons.arrow_up_right,
+                    label: strings.shiftsCountBadge(shifts.length),
+                    borderColor: tokens.safety,
+                    textColor: tokens.safety,
+                  )
+                else if (recordedDays < 7 && recordedDays == 0)
+                  MindBadge(
+                    icon: CupertinoIcons.hourglass,
+                    label: strings.buildingBaselineBadge(recordedDays),
+                    borderColor: tokens.line,
+                    textColor: tokens.ink2,
+                  ),
+                if (!isPending &&
+                    hasLogs &&
+                    recent.averageSleepHours != null &&
+                    recent.averageSleepHours! < 5.5)
+                  MindBadge(
+                    icon: CupertinoIcons.moon,
+                    label: strings.lowSleepFlagBadge,
+                    borderColor: tokens.safety,
+                    textColor: tokens.safety,
+                  ),
+              ],
+            ),
+          ],
           if (agenda != null &&
               !agenda.isEmpty &&
               record.latestPacket.consentScope.includePreVisitAgenda) ...[
@@ -1586,8 +1546,8 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
         .toList(growable: false);
     final shiftPairs = <(ClinicianPatientRecord, String, String)>[];
     for (final record in queueSource) {
-      for (final div in record.divergences(strings)) {
-        shiftPairs.add((record, div.title, div.baselineComparison));
+      for (final sig in record.clinicianShiftSignals(strings)) {
+        shiftPairs.add((record, sig.title, sig.detail));
       }
     }
     final unreviewedQueue = queueSource
@@ -1624,6 +1584,42 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
       }
     }
 
+    Widget summaryTile({
+      required String value,
+      required String label,
+      bool highlight = false,
+    }) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              value,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: highlight ? tokens.safety : tokens.ink,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.0,
+                fontWeight: FontWeight.w500,
+                color: highlight ? tokens.safety : tokens.ink2,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return ListView(
       key: const ValueKey<String>('clinician-queue-dashboard'),
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
@@ -1636,10 +1632,6 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
             color: tokens.ink,
           ),
         ),
-        if (showingDemoOnly) ...[
-          const SizedBox(height: 8),
-          MindBanner(body: strings.demoBannerNotice, tone: MindBannerTone.info),
-        ],
         if (isLoading) ...[
           const SizedBox(height: 14),
           const MindSkeleton.card(height: 88),
@@ -1654,66 +1646,71 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
             onAction: () => ref.invalidate(clinicianRosterProvider),
           ),
         ],
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
 
-        // 4 Actionable Clinical Queue Counters (2x2 on narrow widths, 4-across on wide)
-        LayoutBuilder(
-          builder: (ctx, box) {
-            final kpiSafety = _kpiCard(
-              tokens: tokens,
-              value: '${safetyQueue.length}',
-              label: strings.kpiSafetyAlerts,
-              highlight: safetyQueue.isNotEmpty,
-            );
-            final kpiShifts = _kpiCard(
-              tokens: tokens,
-              value: '${shiftPairs.length}',
-              label: strings.kpiBaselineShifts,
-              highlight: shiftPairs.isNotEmpty,
-            );
-            final kpiShared = _kpiCard(
-              tokens: tokens,
-              value: '${unreviewedQueue.length}',
-              label: strings.kpiSharedUpdates,
-            );
-            final kpiFollowUps = _kpiCard(
-              tokens: tokens,
-              value: '${pendingAccounts.length + followUpQueue.length}',
-              label: strings.kpiPendingFollowUps,
-            );
-            if (box.maxWidth < 460) {
-              return Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: kpiSafety),
-                      const SizedBox(width: 8),
-                      Expanded(child: kpiShifts),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(child: kpiShared),
-                      const SizedBox(width: 8),
-                      Expanded(child: kpiFollowUps),
-                    ],
-                  ),
-                ],
+        // Compact unified summary strip inside one hairline-divided card
+        MindCard(
+          padding: EdgeInsets.zero,
+          child: LayoutBuilder(
+            builder: (ctx, box) {
+              final tileSafety = summaryTile(
+                value: '${safetyQueue.length}',
+                label: strings.kpiSafetyAlerts,
+                highlight: safetyQueue.isNotEmpty,
               );
-            }
-            return Row(
-              children: [
-                Expanded(child: kpiSafety),
-                const SizedBox(width: 8),
-                Expanded(child: kpiShifts),
-                const SizedBox(width: 8),
-                Expanded(child: kpiShared),
-                const SizedBox(width: 8),
-                Expanded(child: kpiFollowUps),
-              ],
-            );
-          },
+              final tileShifts = summaryTile(
+                value: '${shiftPairs.length}',
+                label: strings.kpiBaselineShifts,
+                highlight: shiftPairs.isNotEmpty,
+              );
+              final tileShared = summaryTile(
+                value: '${unreviewedQueue.length}',
+                label: strings.kpiSharedUpdates,
+              );
+              final tileFollowUps = summaryTile(
+                value: '${pendingAccounts.length + followUpQueue.length}',
+                label: strings.kpiPendingFollowUps,
+              );
+              if (box.maxWidth < 460) {
+                return Column(
+                  children: [
+                    IntrinsicHeight(
+                      child: Row(
+                        children: [
+                          Expanded(child: tileSafety),
+                          VerticalDivider(width: 1, color: tokens.line),
+                          Expanded(child: tileShifts),
+                        ],
+                      ),
+                    ),
+                    Divider(height: 1, color: tokens.line),
+                    IntrinsicHeight(
+                      child: Row(
+                        children: [
+                          Expanded(child: tileShared),
+                          VerticalDivider(width: 1, color: tokens.line),
+                          Expanded(child: tileFollowUps),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              }
+              return IntrinsicHeight(
+                child: Row(
+                  children: [
+                    Expanded(child: tileSafety),
+                    VerticalDivider(width: 1, color: tokens.line),
+                    Expanded(child: tileShifts),
+                    VerticalDivider(width: 1, color: tokens.line),
+                    Expanded(child: tileShared),
+                    VerticalDivider(width: 1, color: tokens.line),
+                    Expanded(child: tileFollowUps),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
 
         // Section 1: Safety Pauses (Highest Priority)
@@ -1728,59 +1725,72 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          ...safetyQueue.map(
-            (record) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: MindCard(
-                borderColor: tokens.safety,
-                padding: const EdgeInsets.all(14),
-                onTap: () =>
-                    _openPatientDossier(context, record, isWide: isWide),
-                child: Row(
-                  children: [
-                    Icon(
-                      CupertinoIcons.exclamationmark_triangle,
-                      size: 20,
-                      color: tokens.safety,
+          MindCard(
+            padding: EdgeInsets.zero,
+            borderColor: tokens.safety,
+            child: Column(
+              children: [
+                for (var i = 0; i < safetyQueue.length; i++) ...[
+                  if (i > 0) Divider(height: 1, color: tokens.line),
+                  MindPressable(
+                    onPressed: () => _openPatientDossier(
+                      context,
+                      safetyQueue[i],
+                      isWide: isWide,
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      child: Row(
                         children: [
-                          Text(
-                            record.displayName,
-                            style: TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
-                              color: tokens.ink,
+                          Icon(
+                            CupertinoIcons.exclamationmark_triangle,
+                            size: 18,
+                            color: tokens.safety,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _formatDisplayName(safetyQueue[i].displayName),
+                                  style: TextStyle(
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: tokens.ink,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  strings.safetyPauseAlertBadge,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: tokens.safety,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            strings.safetyPauseAlertBadge,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: tokens.safety,
-                            ),
+                          Icon(
+                            CupertinoIcons.forward,
+                            size: 15,
+                            color: tokens.ink3,
                           ),
                         ],
                       ),
                     ),
-                    Icon(
-                      CupertinoIcons.forward,
-                      size: 15,
-                      color: tokens.ink3,
-                    ),
-                  ],
-                ),
-              ),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
 
-        // Section 2: Notable Baseline Shifts
+        // Section 2: Notable Baseline Shifts (grouped inside one hairline card)
         const SizedBox(height: 18),
         Text(
           strings.cohortObservationsTitle,
@@ -1800,52 +1810,67 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
             ),
           )
         else
-          ...shiftPairs.map((item) {
-            final record = item.$1;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: MindCard(
-                padding: const EdgeInsets.all(14),
-                onTap: () =>
-                    _openPatientDossier(context, record, isWide: isWide),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${record.displayName} · ${item.$2}',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: tokens.ink,
+          MindCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (var i = 0; i < shiftPairs.length; i++) ...[
+                  if (i > 0) Divider(height: 1, color: tokens.line),
+                  MindPressable(
+                    onPressed: () => _openPatientDossier(
+                      context,
+                      shiftPairs[i].$1,
+                      isWide: isWide,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${_formatDisplayName(shiftPairs[i].$1.displayName)} · ${shiftPairs[i].$2}',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: tokens.ink,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  shiftPairs[i].$3,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: tokens.ink2,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                        Icon(
-                          CupertinoIcons.forward,
-                          size: 15,
-                          color: tokens.ink3,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      item.$3,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        color: tokens.ink2,
-                        height: 1.35,
+                          const SizedBox(width: 8),
+                          Icon(
+                            CupertinoIcons.forward,
+                            size: 15,
+                            color: tokens.ink3,
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-              ),
-            );
-          }),
+                  ),
+                ],
+              ],
+            ),
+          ),
 
-        // Section 3: Upcoming Follow-Ups
+        // Section 3: Upcoming Follow-Ups (grouped inside one hairline card)
         if (followUpQueue.isNotEmpty) ...[
           const SizedBox(height: 18),
           Text(
@@ -1857,45 +1882,69 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          ...followUpQueue.map((record) {
-            final appt = record.clinicalRecord.nextAppointmentAt!;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: MindCard(
-                padding: const EdgeInsets.all(14),
-                onTap: () =>
-                    _openPatientDossier(context, record, isWide: isWide),
-                child: Row(
-                  children: [
-                    Icon(
-                      CupertinoIcons.calendar,
-                      size: 18,
-                      color: tokens.accentInk,
+          MindCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (var i = 0; i < followUpQueue.length; i++) ...[
+                  if (i > 0) Divider(height: 1, color: tokens.line),
+                  MindPressable(
+                    onPressed: () => _openPatientDossier(
+                      context,
+                      followUpQueue[i],
+                      isWide: isWide,
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        record.displayName,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: tokens.ink,
-                        ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            CupertinoIcons.calendar,
+                            size: 17,
+                            color: tokens.accentInk,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _formatDisplayName(followUpQueue[i].displayName),
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: tokens.ink,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            MindFormatters.shortDate(
+                              followUpQueue[i].clinicalRecord.nextAppointmentAt!,
+                              strings,
+                            ),
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: tokens.ink2,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            CupertinoIcons.forward,
+                            size: 15,
+                            color: tokens.ink3,
+                          ),
+                        ],
                       ),
                     ),
-                    MindBadge(
-                      label: MindFormatters.shortDate(appt, strings),
-                      backgroundColor: tokens.primarySoft,
-                      textColor: tokens.ink,
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ],
 
-        // Section 4: Onboarding & Engagement Watch
+        // Section 4: Onboarding & Engagement Watch (grouped inside one card)
         if (pendingAccounts.isNotEmpty || inactiveQueue.isNotEmpty) ...[
           const SizedBox(height: 18),
           Text(
@@ -1907,75 +1956,108 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          ...pendingAccounts.map(
-            (record) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: MindCard(
-                padding: const EdgeInsets.all(14),
-                onTap: () =>
-                    _openPatientDossier(context, record, isWide: isWide),
-                child: Row(
-                  children: [
-                    Icon(CupertinoIcons.qrcode, size: 18, color: tokens.ink2),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+          MindCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (var i = 0; i < pendingAccounts.length; i++) ...[
+                  if (i > 0) Divider(height: 1, color: tokens.line),
+                  MindPressable(
+                    onPressed: () => _openPatientDossier(
+                      context,
+                      pendingAccounts[i],
+                      isWide: isWide,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      child: Row(
                         children: [
-                          Text(
-                            record.displayName,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: tokens.ink,
+                          Icon(
+                            CupertinoIcons.qrcode,
+                            size: 17,
+                            color: tokens.ink2,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _formatDisplayName(
+                                pendingAccounts[i].displayName,
+                              ),
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: tokens.ink,
+                              ),
                             ),
                           ),
                           Text(
                             strings.awaitingFirstLoginBadge,
                             style: TextStyle(fontSize: 12, color: tokens.ink2),
                           ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            CupertinoIcons.forward,
+                            size: 15,
+                            color: tokens.ink3,
+                          ),
                         ],
                       ),
                     ),
-                    Icon(
-                      CupertinoIcons.forward,
-                      size: 15,
-                      color: tokens.ink3,
+                  ),
+                ],
+                for (var i = 0; i < inactiveQueue.length; i++) ...[
+                  if (pendingAccounts.isNotEmpty || i > 0)
+                    Divider(height: 1, color: tokens.line),
+                  MindPressable(
+                    onPressed: () => _openPatientDossier(
+                      context,
+                      inactiveQueue[i].$1,
+                      isWide: isWide,
                     ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          ...inactiveQueue.map(
-            (pair) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: MindCard(
-                padding: const EdgeInsets.all(14),
-                onTap: () =>
-                    _openPatientDossier(context, pair.$1, isWide: isWide),
-                child: Row(
-                  children: [
-                    Icon(
-                      CupertinoIcons.hourglass,
-                      size: 18,
-                      color: tokens.ink2,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        pair.$1.displayName,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: tokens.ink,
-                        ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            CupertinoIcons.hourglass,
+                            size: 17,
+                            color: tokens.ink2,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _formatDisplayName(
+                                inactiveQueue[i].$1.displayName,
+                              ),
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: tokens.ink,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            strings.inactiveDaysBadge(inactiveQueue[i].$2),
+                            style: TextStyle(fontSize: 12, color: tokens.ink2),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            CupertinoIcons.forward,
+                            size: 15,
+                            color: tokens.ink3,
+                          ),
+                        ],
                       ),
                     ),
-                    MindBadge(label: strings.inactiveDaysBadge(pair.$2)),
-                  ],
-                ),
-              ),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
@@ -2161,26 +2243,13 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              strings.comfortModeTitle,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: tokens.ink,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              strings.comfortModeSub,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: tokens.ink2,
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          strings.comfortModeTitle,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: tokens.ink,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -2213,23 +2282,13 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            strings.demoCohortToggleTitle,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: tokens.ink,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            strings.demoCohortToggleSub,
-                            style: TextStyle(fontSize: 12.5, color: tokens.ink2),
-                          ),
-                        ],
+                      child: Text(
+                        strings.demoCohortToggleTitle,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: tokens.ink,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -2258,23 +2317,13 @@ class _ClinicianShellScreenState extends ConsumerState<ClinicianShellScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            strings.clinicBiometricLockTitle,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: tokens.ink,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            strings.biometricLockSub,
-                            style: TextStyle(fontSize: 12.5, color: tokens.ink2),
-                          ),
-                        ],
+                      child: Text(
+                        strings.clinicBiometricLockTitle,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: tokens.ink,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -2668,12 +2717,7 @@ class _SevenDaySleepMoodStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final byDay = <String, ({String mood, double? sleep})>{};
-    for (final t in record.latestPacket.traces) {
-      byDay[t.dateKey] = (mood: t.overallMood, sleep: t.sleepHours);
-    }
+    final days = record.last7DaysTelemetry();
 
     return Padding(
       padding: const EdgeInsets.only(top: 2),
@@ -2685,52 +2729,50 @@ class _SevenDaySleepMoodStrip extends StatelessWidget {
               textDirection: TextDirection.ltr,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
-                children: List.generate(7, (idx) {
-                  final day = today.subtract(Duration(days: 6 - idx));
-                  final key =
-                      '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
-                  final item = byDay[key];
-                  final barColor = item != null
-                      ? MindTokens.moodColorByKey(item.mood)
-                      : tokens.lineStrong;
-                  final barHeight = item == null
-                      ? 4.0
-                      : (item.sleep != null
-                            ? (item.sleep! * 2.1).clamp(7.0, 20.0)
-                            : 10.0);
-                  return Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          height: 22,
-                          child: Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Container(
-                              width: 6,
-                              height: barHeight,
-                              decoration: BoxDecoration(
-                                color: item != null
-                                    ? barColor
-                                    : tokens.line.withValues(alpha: 0.7),
-                                borderRadius: BorderRadius.circular(3),
+                children: [
+                  for (final item in days)
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            height: 20,
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Container(
+                                width: 8,
+                                height: item.sleepHours != null
+                                    ? (item.sleepHours! * 2.1).clamp(6.0, 20.0)
+                                    : (item.moodKey != null ? 8.0 : 4.0),
+                                decoration: BoxDecoration(
+                                  color: item.sleepHours != null &&
+                                          item.sleepHours! < 6.0
+                                      ? tokens.safety
+                                      : (item.moodKey != null
+                                            ? MindTokens.moodColorByKey(
+                                                item.moodKey!,
+                                              )
+                                            : tokens.line.withValues(
+                                                alpha: 0.7,
+                                              )),
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          strings.weekdayInitial(day.weekday),
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontSize: 12.0,
-                            color: tokens.ink3,
+                          const SizedBox(height: 3),
+                          Text(
+                            strings.weekdayInitial(item.day.weekday),
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 12.0,
+                              color: tokens.ink3,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  );
-                }),
+                ],
               ),
             ),
           ),
