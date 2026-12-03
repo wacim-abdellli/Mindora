@@ -47,7 +47,7 @@ All screenshots below are rendered directly by automated headless Flutter tests 
 Built around a strict **Options-First, Zero-Yapping** UX standard, Mindora pairs a calm **Patient Sanctuary** ([`lib/main.dart`](lib/main.dart)) with a dedicated **Psychiatrist Workspace** ([`lib/main_clinician.dart`](lib/main_clinician.dart)) connected via encrypted offline QR codes, printable 1-page A4 consultation briefs, and bidirectional care plans:
 
 - **Patient Sanctuary (`Today`, `My days`, `Talk`, `Patterns`, `Me`):** Condition- and care-tier-adaptive daily check-ins, nuanced 2-tier affect taxonomy, optional daily context tags, CBT-inspired cognitive deconstruction (`Fact` / `Assumption` / `Interpretation`), empirical self-stabilizer tracking, and personalized longitudinal baselines.
-- **Psychiatrist Workspace (`Patients`, `Overview`, `Practice`):** Adaptive phone and tablet/desktop split-pane cohort console (`ClinicianShellScreen`) with a streamlined 4-tab dossier (`Overview`, `Timeline`, `Cases`, `Notes` — day-grouped timeline, flattened AI synthesis cards, iOS InsetGrouped clinical & access controls), longitudinal **Since Last Visit** clinical diffs, **Observed Forensic Loop** synthesis, clinician record editors (diagnoses, medications, allergies + NKA, demographics, SOAP session notes), hardware camera QR import (`MF-CLINIC-V1:`), clinic account provisioning & PIN management (`MF-INVITE-V1:`), audit logging, and printable A4 consultation briefs (`MF-CAREPLAN-V1:`).
+- **Psychiatrist Workspace (`Patients`, `Overview`, `Practice`):** Adaptive phone and tablet/desktop split-pane cohort console (`ClinicianShellScreen`) with compact 3-line triage cards, per-night deduplicated sleep bar charts (`< 6h` alert highlighting), truthful human-bucket intensity/energy telemetry (zero fabricated `/10` scores), streamlined 4-tab dossier (`Overview`, `Timeline`, `Cases`, `Notes`), longitudinal **Since Last Visit** clinical diffs, **Observed Forensic Loop** synthesis, clinician record editors (diagnoses, medications, allergies + NKA, demographics, SOAP session notes), hardware camera QR import (`MF-CLINIC-V1:`), clinic account provisioning & PIN management (`MF-INVITE-V1:`), audit logging, and printable A4 consultation briefs (`MF-CAREPLAN-V1:`).
 - **Dual-Density & Cross-Generational Accessibility:** Supports **Simple Mode** (3-tab simplified dock, `64dp` selection tiles, direct crisis action), **Comfort & Clarity Mode**, 3-tier **Text size** (`Normal`, `Larger text`, `Biggest`), reduced-motion safety, WCAG AA/AAA verified contrast in Light & Dark modes, keyboard `Tab`/`Enter`/`Space` dual-ring focus halos, persistent patient & clinician login sessions across restarts (until explicit sign-out or workspace lock), and native **Modern Standard Arabic (العربية الفصحى)** RTL mirroring (with Tunisian + Fos7a crisis keyword detection).
 
 ---
@@ -199,7 +199,7 @@ flutter pub get
 # 2. Static analysis (0 issues required)
 flutter analyze --no-pub
 
-# 3. Run full test suite (683 passing tests)
+# 3. Run full test suite (685 passing tests)
 flutter test
 
 # 4. Run Patient or Psychiatrist Edition locally

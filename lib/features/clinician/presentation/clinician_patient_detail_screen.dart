@@ -2347,13 +2347,24 @@ class _ClinicianPatientDetailScreenState
                     if (c.chain != null) ...[
                       const SizedBox(height: 8),
                       Text(
-                        '${c.chain!.trigger} ${MindFormatters.rangeArrow(strings)} '
-                        '${c.chain!.thought} (${strings.localizedLabelName(c.chain!.thoughtLabel)}) '
-                        '${MindFormatters.rangeArrow(strings)} ${c.chain!.behavior}',
+                        '${strings.triggerShortLabel}: ${c.chain!.trigger}',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12.5,
                           color: tokens.ink2,
-                          height: 1.4,
+                          height: 1.35,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${strings.thoughtShortLabel}: ${c.chain!.thought} (${strings.localizedLabelName(c.chain!.thoughtLabel)})',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: tokens.ink2,
+                          height: 1.35,
                         ),
                       ),
                     ],
@@ -2647,31 +2658,11 @@ class _ClinicianPatientDetailScreenState
           isFullWidth: true,
           onPressed: () => _openNoteSheet(context, record),
         ),
-        const SizedBox(height: 8),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(
-            children: [
-              Icon(CupertinoIcons.shield, size: 13.5, color: tokens.ink3),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  strings.clinicianNotesPrivateNotice,
-                  style: TextStyle(
-                    fontSize: 12.0,
-                    color: tokens.ink3,
-                    height: 1.3,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
 
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         if (record.clinicianNotes.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
             child: Center(
               child: Text(
                 strings.noClinicianNotesYet,
@@ -2681,75 +2672,93 @@ class _ClinicianPatientDetailScreenState
             ),
           )
         else
-          ...record.clinicianNotes.map(
-            (note) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: MindCard(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        MindBadge(label: note.category.localizedLabel(strings)),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            strings.formatHumanDate(note.createdAt),
-                            style: TextStyle(
-                              fontSize: 12.0,
-                              color: tokens.ink3,
+          MindCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (var i = 0; i < record.clinicianNotes.length; i++) ...[
+                  if (i > 0) Divider(height: 1, color: tokens.line),
+                  Builder(
+                    builder: (context) {
+                      final note = record.clinicianNotes[i];
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 10, 8, 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                MindBadge(
+                                  label: note.category.localizedLabel(strings),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    strings.formatHumanDate(note.createdAt),
+                                    style: TextStyle(
+                                      fontSize: 12.0,
+                                      color: tokens.ink3,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  key: ValueKey<String>('edit-note-${note.id}'),
+                                  tooltip: strings.editNoteTitle,
+                                  constraints: const BoxConstraints(
+                                    minWidth: 48,
+                                    minHeight: 48,
+                                  ),
+                                  icon: Icon(
+                                    CupertinoIcons.pencil,
+                                    size: 18,
+                                    color: tokens.ink2,
+                                  ),
+                                  onPressed: () => _openNoteSheet(
+                                    context,
+                                    record,
+                                    existing: note,
+                                  ),
+                                ),
+                                IconButton(
+                                  key: ValueKey<String>('delete-note-${note.id}'),
+                                  tooltip: strings.deleteEntryBtn,
+                                  constraints: const BoxConstraints(
+                                    minWidth: 48,
+                                    minHeight: 48,
+                                  ),
+                                  icon: Icon(
+                                    CupertinoIcons.trash,
+                                    size: 18,
+                                    color: tokens.ink2,
+                                  ),
+                                  onPressed: () => _confirmDeleteNote(
+                                    context,
+                                    record.patientId,
+                                    note,
+                                    strings,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
+                            const SizedBox(height: 4),
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 6),
+                              child: Text(
+                                note.content,
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  color: tokens.ink,
+                                  height: 1.45,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        IconButton(
-                          key: ValueKey<String>('edit-note-${note.id}'),
-                          tooltip: strings.editNoteTitle,
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
-                          ),
-                          icon: Icon(
-                            CupertinoIcons.pencil,
-                            size: 18,
-                            color: tokens.ink2,
-                          ),
-                          onPressed: () =>
-                              _openNoteSheet(context, record, existing: note),
-                        ),
-                        IconButton(
-                          key: ValueKey<String>('delete-note-${note.id}'),
-                          tooltip: strings.deleteEntryBtn,
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
-                          ),
-                          icon: Icon(
-                            CupertinoIcons.trash,
-                            size: 18,
-                            color: tokens.ink2,
-                          ),
-                          onPressed: () => _confirmDeleteNote(
-                            context,
-                            record.patientId,
-                            note,
-                            strings,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      note.content,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        color: tokens.ink,
-                        height: 1.45,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                      );
+                    },
+                  ),
+                ],
+              ],
             ),
           ),
 

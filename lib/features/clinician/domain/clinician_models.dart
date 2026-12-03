@@ -794,14 +794,14 @@ class ClinicianPatientRecord {
     if (recent.averageMoodIntensity != null &&
         base.averageMoodIntensity != null) {
       final diff = recent.averageMoodIntensity! - base.averageMoodIntensity!;
-      if (diff.abs() >= 1.5) {
+      final recW = strings.strengthWordForIntensity(
+        recent.averageMoodIntensity!.round(),
+      );
+      final baseW = strings.strengthWordForIntensity(
+        base.averageMoodIntensity!.round(),
+      );
+      if (diff.abs() >= 1.5 && recW != baseW) {
         final arrow = diff > 0 ? '↑' : '↓';
-        final recW = strings.strengthWordForIntensity(
-          recent.averageMoodIntensity!.round(),
-        );
-        final baseW = strings.strengthWordForIntensity(
-          base.averageMoodIntensity!.round(),
-        );
         signals.add((
           title: '${strings.metricMoodLabel} $arrow',
           detail: strings.usualComparisonFormat(recW, baseW),
@@ -811,14 +811,14 @@ class ClinicianPatientRecord {
 
     if (recent.averageEnergyLevel != null && base.averageEnergyLevel != null) {
       final diff = recent.averageEnergyLevel! - base.averageEnergyLevel!;
-      if (diff.abs() >= 1.5) {
+      final recW = strings.energyWordForLevel(
+        recent.averageEnergyLevel!.round(),
+      );
+      final baseW = strings.energyWordForLevel(
+        base.averageEnergyLevel!.round(),
+      );
+      if (diff.abs() >= 1.5 && recW != baseW) {
         final arrow = diff > 0 ? '↑' : '↓';
-        final recW = strings.energyWordForLevel(
-          recent.averageEnergyLevel!.round(),
-        );
-        final baseW = strings.energyWordForLevel(
-          base.averageEnergyLevel!.round(),
-        );
         signals.add((
           title: '${strings.metricEnergyLabel} $arrow',
           detail: strings.usualComparisonFormat(recW, baseW),
@@ -829,13 +829,13 @@ class ClinicianPatientRecord {
     if (recent.averageAnxietyLevel != null &&
         base.averageAnxietyLevel != null) {
       final diff = recent.averageAnxietyLevel! - base.averageAnxietyLevel!;
-      if (diff >= 1.5) {
-        final recW = strings.strengthWordForIntensity(
-          recent.averageAnxietyLevel!.round(),
-        );
-        final baseW = strings.strengthWordForIntensity(
-          base.averageAnxietyLevel!.round(),
-        );
+      final recW = strings.strengthWordForIntensity(
+        recent.averageAnxietyLevel!.round(),
+      );
+      final baseW = strings.strengthWordForIntensity(
+        base.averageAnxietyLevel!.round(),
+      );
+      if (diff >= 1.5 && recW != baseW) {
         signals.add((
           title: '${strings.metricAnxietyLabel} ↑',
           detail: strings.usualComparisonFormat(recW, baseW),
