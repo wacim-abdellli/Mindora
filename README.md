@@ -2,207 +2,247 @@
 
 # Mindora
 
-**Dual-Workspace Mental Health Tracker & Zero-Cloud Psychiatric Care Loop**
+**Dual-Edition Mental Health Companion & Zero-Cloud Psychiatric Care Platform**
 
-*Log a real daily state (mood, sleep, and optional reflection) in 10 seconds at home; scan an accurate clinical picture in 5 seconds before or during a visit — built on an Elevated Minimalist, Options-First architecture with zero mandatory cloud dependency.*
+*Patients log a real daily state (mood, sleep, and optional reflection) in under 10 seconds.<br/>Psychiatrists scan an accurate 7-day clinical picture in 5 seconds before or during a visit — offline-first, trilingual (EN / FR / AR RTL), and privacy-isolated by design.*
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.38+-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
-[![Dart](https://img.shields.io/badge/Dart-3.10+-0175C2?style=flat-square&logo=dart&logoColor=white)](https://dart.dev)
-[![Tests](https://img.shields.io/badge/Tests-683%20Passing%20(100%20Suites)-34D399?style=flat-square)](test/)
-[![Analysis](https://img.shields.io/badge/Analysis-0%20Issues-111114?style=flat-square)](lib/)
-[![Theme](https://img.shields.io/badge/Theme-Warm%20Alabaster%20%7C%20Vercel%20Obsidian-111114?style=flat-square)]()
-[![Languages](https://img.shields.io/badge/Languages-EN%20%7C%20FR%20%7C%20AR%20(RTL)-0F766E?style=flat-square)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-34D399.svg?style=flat-square)]()
+<p>
+  <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.38.7-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.38.7" /></a>
+  <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.10+-0175C2?style=flat-square&logo=dart&logoColor=white" alt="Dart 3.10+" /></a>
+  <a href="test/"><img src="https://img.shields.io/badge/Tests-683%20Passing%20(100%20Suites)-34D399?style=flat-square" alt="Tests Passing" /></a>
+  <a href="lib/"><img src="https://img.shields.io/badge/Analyzer-0%20Issues-111114?style=flat-square" alt="Zero Analyzer Issues" /></a>
+  <a href="lib/app/theme/mind_tokens.dart"><img src="https://img.shields.io/badge/Design-Warm%20Alabaster%20%7C%20Vercel%20Obsidian-111114?style=flat-square" alt="Design System" /></a>
+  <a href="lib/app/localization/app_strings.dart"><img src="https://img.shields.io/badge/i18n-EN%20%7C%20FR%20%7C%20AR%20(RTL)-0F766E?style=flat-square" alt="Trilingual Support" /></a>
+  <a href="#license"><img src="https://img.shields.io/badge/License-MIT-34D399?style=flat-square" alt="MIT License" /></a>
+</p>
+
+<p>
+  <a href="#interface-showcase">Showcase</a> ·
+  <a href="#product-editions">Product Editions</a> ·
+  <a href="#zero-cloud-architecture--encryption">Architecture</a> ·
+  <a href="#design-system">Design System</a> ·
+  <a href="#qa--seeded-test-cohort">Test Cohort</a> ·
+  <a href="#getting-started">Getting Started</a> ·
+  <a href="#pre-launch-gate--guardrails">Launch Gate</a>
+</p>
 
 </div>
 
 ---
 
-## Interface Showcase (`Warm Alabaster` Daylight & `Vercel Obsidian` Dark)
+## Why Mindora Exists
 
-All screenshots below are rendered directly from the live widgets by [`test/full_app_visual_audit_capture_test.dart`](test/full_app_visual_audit_capture_test.dart) using bundled **Inter**, **Noto Sans Arabic**, **MaterialIcons**, and **CupertinoIcons** font assets across mobile (`412x915`), tablet/desktop split-pane (`>= 840dp`), and narrow accessibility stress viewports (`320px` Arabic RTL).
+Most mental health tools either overwhelm distressed users with questionnaires and gamified clutter, or scatter unverified chat transcripts into cloud servers that clinicians cannot safely review in a consultation room.
 
-### Entry, Clinic Handoff & Welcome
+Mindora splits responsibilities cleanly into **two dedicated Flutter editions** backed by an **offline-first encrypted care loop**:
 
-| **Single-Screen Welcome (Warm Alabaster)** | **Welcome Arabic RTL (Vercel Obsidian)** | **Clinic QR & PIN Sign-In (Vercel Obsidian)** | **Clinic Provisioned Welcome (Warm Alabaster)** |
+- **For Patients ([`lib/main.dart`](lib/main.dart)):** **Options-first, zero-compulsory-typing** check-ins built around human words (`A little / Medium / A lot`, `Low / Okay / Full`), real sleep hours, optional structured cognitive reflection (`Talk`), and unblockable crisis hotlines (`80 10 50 50`, `190`, `198`).
+- **For Psychiatrists ([`lib/main_clinician.dart`](lib/main_clinician.dart)):** **10-second** patient provisioning (3 fields + single-screen QR/PIN handover), 7-night sleep & visit-to-visit diff charts, SOAP clinical notes, `isPrivate` structural vault isolation, and 1-page printable A4 consultation briefs.
+
+---
+
+## Interface Showcase
+
+All visuals below are rendered automatically from live application widgets by [`test/full_app_visual_audit_capture_test.dart`](test/full_app_visual_audit_capture_test.dart) using bundled **Inter** and **Noto Sans Arabic** font assets across mobile (`412x915`), tablet/desktop split-pane (`>= 840dp`), and narrow `320px` Arabic RTL stress viewports.
+
+### Onboarding, Clinic Auth & Provisioned Welcome
+
+| Welcome (`Warm Alabaster`) | Welcome (`AR RTL` · `Obsidian`) | Clinic QR & PIN Sign-In | Provisioned Clinic Welcome |
 |:---:|:---:|:---:|:---:|
-| <img src="screenshots/vqa_ios/01_onboarding_light.png" width="200" /> | <img src="screenshots/vqa_ios/01b_onboarding_ar_dark.png" width="200" /> | <img src="screenshots/vqa_ios/02_auth_dark.png" width="200" /> | <img src="screenshots/vqa_ios/22_clinic_welcome_light.png" width="200" /> |
+| <img src="screenshots/vqa_ios/01_onboarding_light.png" width="195" alt="Onboarding Welcome Light" /> | <img src="screenshots/vqa_ios/01b_onboarding_ar_dark.png" width="195" alt="Onboarding Welcome Arabic RTL Dark" /> | <img src="screenshots/vqa_ios/02_auth_dark.png" width="195" alt="Clinic Auth Dark" /> | <img src="screenshots/vqa_ios/22_clinic_welcome_light.png" width="195" alt="Clinic Welcome Light" /> |
 
 ### Patient Sanctuary (`Today`, `My days`, `Talk`, `Patterns`, `Me`)
 
-| **Today (Warm Alabaster)** | **Today (Vercel Obsidian)** | **My days (Warm Alabaster)** | **Talk Sanctuary (Warm Alabaster)** |
+| `Today` (`Warm Alabaster`) | `Today` (`Vercel Obsidian`) | `My days` Calendar & Logs | `Talk` Reflection Canvas |
 |:---:|:---:|:---:|:---:|
-| <img src="screenshots/vqa_ios/03_today_home_light.png" width="200" /> | <img src="screenshots/vqa_ios/04_today_home_dark.png" width="200" /> | <img src="screenshots/vqa_ios/05_my_days_track_light.png" width="200" /> | <img src="screenshots/vqa_ios/06_talk_light.png" width="200" /> |
+| <img src="screenshots/vqa_ios/03_today_home_light.png" width="195" alt="Today Home Light" /> | <img src="screenshots/vqa_ios/04_today_home_dark.png" width="195" alt="Today Home Dark" /> | <img src="screenshots/vqa_ios/05_my_days_track_light.png" width="195" alt="My days Light" /> | <img src="screenshots/vqa_ios/06_talk_light.png" width="195" alt="Talk Light" /> |
 
-| **Patterns & 7-Day Sleep (Warm Alabaster)** | **Me & Settings (Warm Alabaster)** | **Simple Mode 3-Tab Dock (Vercel Obsidian)** | **Today 320px Arabic RTL Stress** |
+| `Patterns` & 7-Day Sleep | `Me` Settings | `Simple Mode` (3-Tab Dock) | `Today` 320px Arabic RTL |
 |:---:|:---:|:---:|:---:|
-| <img src="screenshots/vqa_ios/07_patterns_insights_light.png" width="200" /> | <img src="screenshots/vqa_ios/09_me_settings_light.png" width="200" /> | <img src="screenshots/vqa_ios/19_patient_simple_mode_shell_dark.png" width="200" /> | <img src="screenshots/vqa_ios/15_today_amel_ar_rtl_320.png" width="200" /> |
+| <img src="screenshots/vqa_ios/07_patterns_insights_light.png" width="195" alt="Patterns Insights Light" /> | <img src="screenshots/vqa_ios/09_me_settings_light.png" width="195" alt="Me Settings Light" /> | <img src="screenshots/vqa_ios/19_patient_simple_mode_shell_dark.png" width="195" alt="Simple Mode 3-Tab Shell Dark" /> | <img src="screenshots/vqa_ios/15_today_amel_ar_rtl_320.png" width="195" alt="320px Arabic RTL Stress Render" /> |
 
 ### Psychiatrist Workspace ([`lib/main_clinician.dart`](lib/main_clinician.dart) & `/clinician`)
 
-| **Clinician Auth Gate (Warm Alabaster)** | **Patients Triage Roster (Warm Alabaster)** | **Patient Dossier (Vercel Obsidian)** | **Desktop Split-Pane >= 840dp (Vercel Obsidian)** |
+| Clinician Access Gate | `Patients` Triage Roster | Patient Dossier (`Obsidian`) | Adaptive Desktop Split (`>= 840dp`) |
 |:---:|:---:|:---:|:---:|
-| <img src="screenshots/vqa_ios/20_doctor_auth_light.png" width="190" /> | <img src="screenshots/vqa_ios/11_doctor_roster_light.png" width="190" /> | <img src="screenshots/vqa_ios/13_doctor_dossier_dark.png" width="190" /> | <img src="screenshots/vqa_ios/14_doctor_desktop_split_dark.png" width="340" /> |
+| <img src="screenshots/vqa_ios/20_doctor_auth_light.png" width="185" alt="Doctor Auth Light" /> | <img src="screenshots/vqa_ios/11_doctor_roster_light.png" width="185" alt="Doctor Roster Light" /> | <img src="screenshots/vqa_ios/13_doctor_dossier_dark.png" width="185" alt="Doctor Dossier Dark" /> | <img src="screenshots/vqa_ios/14_doctor_desktop_split_dark.png" width="340" alt="Doctor Desktop Split Dark" /> |
 
 ---
 
-## Executive Overview & Strict Minimalist Standard
+## Product Editions
 
-**Mindora** bridges daily self-tracking at home and collaborative psychiatric consultations in-clinic — without forcing patients or doctors onto a centralized server.
+Both editions adhere strictly to the **Elevated Minimalist Standard**: flat `0.5dp` hairline dividers inside top-level `MindCard` surfaces (zero nested box clutter), human-word scales instead of synthetic `/10` estimates, zero filler copy, and progressive disclosure for secondary analytics and configuration.
 
-Following a 4-phase strict minimalist overhaul across both editions, every flow follows four engineering rules:
+### 1. Patient Edition (`lib/main.dart`)
 
-1. **Options-First, Zero-Compulsory-Typing:** Primary interactions start with crisp choices (mood, energy/intensity words, situation tags, reflection paths) instead of blank text essays.
-2. **Real Clinical Signals — Zero Fabricated Precision:** Displays human-bucket mood/anxiety/tension scales (`A little / Medium / A lot`), energy labels (`Low / Okay / Full`), and actual logged sleep hours (`< 6h` safety highlighting) — never synthetic `/10` estimates.
-3. **Flat Elevated Hairlines — Zero Nested Box Clutter:** Uses elevated `Warm Alabaster` (`#FAF9F6` / `#FFFFFF`) and `Vercel Obsidian` (`#09090B` / `#111114`) cards with `0.5dp` `tokens.line` dividers instead of boxes-inside-boxes or filler copy.
-4. **Progressive Disclosure:** Surface essentials first, tuck advanced setup or secondary trends behind deliberate sheets and disclosures.
+| Tab / Surface | Key Capabilities |
+|:---|:---|
+| **Welcome & Auth** | Single-screen `OnboardingScreen` with instant `English \| Français \| العربية` switch, `Start` (`/`), and `Sign in` (`/auth`) with clinic QR/PIN verification & forced first-login PIN rotation. |
+| **`Today` (`/home`)** | Period-synchronized home (`5–11` Morning, `12–17` Afternoon, `18–4` Evening) aligning greetings, `DailyRoutineCard`, and `HomeClinicalPulseCard`, plus a compact bottom utility row (`1-min breather` and `Crisis helplines`). |
+| **`My days` (`/track`)** | Single `+ Log` primary action, month heatmap, hairline-divided intraday check-in timeline, sleep hour tracking, and human-bucket intensity/energy pickers (`A little / Medium / A lot`, `Low / Okay / Full`). |
+| **`Talk` (`/companion`)** | Options-first reflection companion inspired by CBT (`Fact` / `Assumption` / `Interpretation`), zero sticky banner clutter, accessible clock history button, and full local privacy toggle (`CaseModel.isPrivate`). |
+| **`Patterns` (`/insights`)** | 7-day real sleep bar strip (`< 6h` alert highlighting), flattened `ObservedStabilizersCard` relief deltas, and expandable deeper longitudinal trends (`PersonalBaseline`). |
+| **`Me` (`/profile`)** | Compact 1-row header, `Daylight \| Dark \| Auto` switcher, 3-tier text scale (`Normal`, `Larger`, `Biggest`), language selector, biometric app lock, and `Accessibility` bottom sheet (**Comfort & Clarity** + **Simple Mode** 3-tab dock). |
 
-### Dual-Edition Feature Summary
+### 2. Psychiatrist Edition (`lib/main_clinician.dart` & `--dart-define=MINDORA_EDITION=clinician`)
 
-#### Patient Edition ([`lib/main.dart`](lib/main.dart))
-- **Single-Screen Welcome (`OnboardingScreen`):** Brand emblem, 1-line summary, instant `English | Français | العربية` switcher, privacy lock note, and direct `Start` (`/`) or `Sign in` (`/auth`) actions.
-- **Period-Aligned `Today` Home:** Synchronizes time-of-day periods (`5–11` Morning, `12–17` Afternoon, `18–4` Evening) across greetings, `DailyRoutineCard`, and `HomeClinicalPulseCard`, paired with a compact bottom utility row (`1-min breather` and `Crisis helplines`).
-- **Streamlined `My days`, `Talk` & `Patterns`:** Single `+ Log` primary trigger and hairline-divided timeline rows in `My days`; clean canvas with accessible clock history action in `Talk`; 7-day real sleep bar strip, flattened `ObservedStabilizersCard`, and progressive detail disclosure in `Patterns`.
-- **Focused `Me` Settings & Cross-Generational Accessibility:** Compact header, `Daylight | Dark | Auto` theme control, 3-tier `Text size`, `Language` switcher, and an `Accessibility` sheet housing **Comfort & Clarity Mode** and **Simple Mode** (reducing navigation to 3 tabs: `Today`, `My days`, `Me` with `60dp` dock targets).
-
-#### Psychiatrist Edition ([`lib/main_clinician.dart`](lib/main_clinician.dart) & `/clinician`)
-- **10-Second Patient Account Creation & Zero-Scroll QR Handover:** Requires only 3 visible inputs (`Patient Name`, `Phone / Login ID`, `AR | FR | EN`) with optional condition/track settings collapsed inside `Clinical setup (optional)`, followed by a single-screen QR + 6-digit PIN + `Save PDF` / `Copy PIN` / `Done` handover (`CreatePatientAccountSheet`).
-- **3-Tab Adaptive Workspace (`Patients`, `Overview`, `Practice`):** Phone dock switches automatically to a master-detail split-pane workspace at `>= 840dp` (`ClinicianShellScreen.splitBreakpoint`).
-- **Fast-Scan 4-Tab Patient Dossier (`Overview`, `Timeline`, `Cases`, `Notes`):**
-  - `Overview`: 7-night deduplicated sleep bar chart (`< 6h` safety warning), delta table + terse clinical signals, **Since Last Visit** diff + **Pre-Visit Brief** (when present), compact clinical chart (`Diagnoses`, `Medications`, `Allergies / NKA`, `Active Focus Plan`), and collapsed `More patterns & details`.
-  - `Timeline` & `Cases`: Nightly sleep surfaced once per day header; strictly non-private shared cognitive sessions (`Trigger -> Thought -> Takeaway`) with privacy lock assurance (`CaseModel.isPrivate == true` stays hidden).
-  - `Notes`: `+ Add clinical note` and SOAP notes rendered first, followed by inline `Next appointment`, `Send Focus Plan`, and collapsed account management controls.
-- **Deterministic Multi-State Test Cohort (`RichTestCohortSeeder`):** Clears stale test accounts and seeds 6 clinical & onboarding test profiles (`yasmine.k`, `mehdi.t`, `salma.r`, `amine.b`, `ines.m`, `karim.d`) spanning escalating shifts, improving NKA, Arabic safety alerts, paused access, pending first login, and minimal consent.
+| Surface | Key Capabilities |
+|:---|:---|
+| **10-Second Account Provisioning** | `CreatePatientAccountSheet` asks for 3 fields (`Name`, `Phone / Login ID`, `AR \| FR \| EN`), collapses age/condition/track presets into `Clinical setup (optional)`, and outputs a zero-scroll 1-screen QR + 6-digit PIN + PDF card handover (`MF-INVITE-V1:`). |
+| **`Patients`, `Overview`, `Practice`** | Compact triage roster with sleep sparkstrips and unread indicators; daily clinical queue; practice profile, multi-tenant doctor isolation, audit log, and deterministic QA cohort seeder. Adapts automatically to master-detail split view at `>= 840dp` (`ClinicianShellScreen.splitBreakpoint`). |
+| **Fast-Scan 4-Tab Patient Dossier** | **`Overview`**: 7-night deduplicated sleep bar chart (`< 6h` highlights), baseline diff table + terse signals, **Since Last Visit** delta & **Pre-Visit Brief** (when shared), diagnoses/medications/allergies (`NKA`) chart, and collapsed `More patterns & details`. **`Timeline` / `Cases`**: day-grouped sleep headers & privacy-screened cognitive reflections. **`Notes`**: `+ Add clinical note` + SOAP history rendered first, inline `Next appointment`, `Send Focus Plan`, and collapsed account management controls. |
+| **1-Page Printable A4 Brief** | Pure-Dart PDF 1.4 (`595x842 pt`) supporting RTL Arabic and Latin layouts, optional clinician-notes exclusion for handouts, Android `MediaStore.Downloads` export, iOS Files exposure, Desktop Save As, and OS print/share. |
 
 ---
 
-## Dual-Workspace & Zero-Cloud Architecture
+## Zero-Cloud Architecture & Encryption
 
 ```text
 +-----------------------------------+         In-Room QR / Copy         +---------------------------------------+
-|         PATIENT EDITION           |    MF-CLINIC-V1 (Gzip + AES-GCM)   |        PSYCHIATRIST EDITION           |
-|           (main.dart)             |  ===============================> |         (main_clinician.dart)         |
+|          PATIENT EDITION          |    MF-CLINIC-V1 (Gzip + AES-GCM)   |         PSYCHIATRIST EDITION          |
+|         (lib/main.dart)           |  ===============================> |      (lib/main_clinician.dart)        |
 |                                   |                                   |                                       |
-|  * Period-Aligned Daily Check-In  |      Provisioning & Care Plan     |  * Triage Roster + >=840dp Split Pane  |
-|  * Options-First Cognitive Talk   |  <=============================== |  * 7-Night Sleep & Visit Diff         |
-|  * Real Sleep + Observed Relief   |   MF-CAREPLAN-V1 / MF-INVITE-V1   |  * SOAP Notes, Dx/Meds & NKA Chart    |
+|  * Period-Aligned Daily Check-In  |    Account Invite & Focus Plan    |  * Triage Roster + >=840dp Split Pane  |
+|  * Options-First Cognitive Talk   |  <=============================== |  * 7-Night Sleep & Visit Diff Chart   |
+|  * Real Sleep & Stabilizer Deltas |   MF-CAREPLAN-V1 / MF-INVITE-V1   |  * SOAP Notes, Dx / Meds / NKA Chart  |
 |  * Pre-Visit Clinical Brief       |     (Gzip + PBKDF2 + AES-GCM)     |  * 1-Page Printable A4 Brief PDF      |
 +-----------------------------------+        Camera Scan / Paste        +---------------------------------------+
 ```
 
-- **Zero-Cloud Encrypted Exchange (`MF-CLINIC-V1:` / `MF-CAREPLAN-V1:` / `MF-INVITE-V1:`):** Compresses (`gzip`), digests (`SHA-256`), and encrypts (`PBKDF2-SHA256` + `AES-256-GCM`) locally on-device; renders ISO/IEC 18004 QR codes (`MindQrCodeEncoder`, Byte-mode Versions 1–40 EC-L).
-- **Structural Privacy Isolation:** Exploration records marked `CaseModel.isPrivate == true` are stripped from serializers, EHR clipboard summaries, clinic packets, and printable PDFs.
-- **Cross-Platform A4 PDF Export:** Pure-Dart PDF 1.4 generator (`595x842 pt`) supporting Latin and RTL Arabic layouts, optional clinician-notes exclusion for patient handouts, Android `MediaStore.Downloads` export, iOS Files exposure, Desktop Save As, and OS print/share.
+- **Local Cryptographic Packets:** Packets prefixed `MF-CLINIC-V1:`, `MF-CAREPLAN-V1:`, and `MF-INVITE-V1:` compress payloads via `gzip`, verify integrity with `SHA-256`, derive keys via `PBKDF2-SHA256`, encrypt with `AES-256-GCM`, and encode ISO/IEC 18004 Byte-mode QR matrices (`MindQrCodeEncoder`).
+- **Hard Privacy Firewall (`isPrivate == true`):** Exploration entries marked private are stripped structurally across sync packet builders, `ClinicSimulator`, EHR clipboard notes, `ForensicLoopLink` synthesis, and A4 PDF generation.
+- **Firebase & App Check Gateway Ready (`firebase/` & `proxy/`):** Ships with local simulator defaults (`ClinicBackendMode.offlineSimulator`) alongside deployment-ready `firestore.rules`, `firestore.indexes.json`, Node 20 `mindora-clinic-functions` (`firebase/functions/`), and a TypeScript App Check AI proxy (`proxy/`, built with `npm --prefix proxy run build`).
 
 ---
 
-## Design System: `Warm Alabaster` & `Vercel Obsidian`
+## Design System
 
-Tokens live in [`lib/app/theme/mind_tokens.dart`](lib/app/theme/mind_tokens.dart) with zero purple anywhere, zero `#000000` surfaces, zero emojis in UI chrome, sentence case everywhere, `>= 56dp` primary buttons (`>= 48dp` interactive targets), and a `12.0sp` hard font floor:
+All colors, radii, elevations, and spacing derive strictly from [`MindTokens`](lib/app/theme/mind_tokens.dart) — enforcing **zero purple**, **zero `#000000` surfaces**, **zero UI emojis**, sentence-case copy, `>= 56dp` primary CTAs (`>= 48dp` interactive targets), and a `12.0sp` hard typography floor.
 
-| Token | Light (`Warm Alabaster`) | Dark (`Vercel Obsidian`) | Role |
+| Token | `Warm Alabaster` (Light Default) | `Vercel Obsidian` (Dark) | Semantic Role |
 |:---|:---|:---|:---|
 | `bg` | `#FAF9F6` | `#09090B` | Ground canvas |
 | `surface` | `#FFFFFF` | `#111114` | Elevated cards & sheets |
 | `surface2` | `#F3F1EC` | `#18181C` | Wells, fields & tracks |
 | `surface3` | `#EBE8E1` | `#222228` | Active segmented thumbs & deep wells |
-| `line` | `rgba(17, 17, 20, 0.09)` | `rgba(255, 255, 255, 0.09)` | `0.5dp` structural hairlines |
+| `line` | `rgba(17, 17, 20, 0.09)` | `rgba(255, 255, 255, 0.09)` | `0.5dp` hairline structural borders |
 | `ink` | `#111114` | `#FAFAFA` | Primary typography |
 | `ink2` | `#52525B` | `#A1A1AA` | Secondary descriptive copy |
-| `safety` | `#BE123C` | `#FB7185` | Crisis shield & low-sleep alerts |
+| `safety` | `#BE123C` | `#FB7185` | Crisis shield, safety alerts & `< 6h` sleep bars |
 
-**Mood Accents:** `Good #FFC93C`, `Calm #2DD4BF`, `Worried #38BDF8`, `Annoyed #FF7A59`, `Low #94A3B8`, `Restless #FBBF24` — paired with drawn `MoodFace` vectors and accessible contrast mappings.
+**Six Accessible Mood Accents:** `Good #FFC93C` · `Calm #2DD4BF` · `Worried #38BDF8` · `Annoyed #FF7A59` · `Low #94A3B8` · `Restless #FBBF24` (paired with drawn vector `MoodFace` geometry and readable foreground mappings).
 
 ---
 
-## Architecture & Repository Layout
+## QA & Seeded Test Cohort
+
+[`RichTestCohortSeeder`](lib/features/clinician/data/rich_test_cohort_seeder.dart) provides a deterministic 1-tap reset in the Clinician `Practice` tab (and on first debug launch) seeding 6 distinct patient states across lifecycle and consent boundaries:
+
+| Login Identifier | Patient | Clinical & Access Scenario Covered |
+|:---|:---|:---|
+| `yasmine.k` | Yasmine K. | Active access · Escalating mood/sleep shifts · Visit-to-visit diff · Full chart & SOAP notes |
+| `mehdi.t` | Mehdi T. | Active access · Improving trajectory · Documented `NKA` · Reviewed status |
+| `salma.r` | Salma R. | Active access · Arabic RTL logs · Unreviewed status · Safety keyword alert |
+| `amine.b` | Amine B. | Paused clinic access · Historical chart + preserved clinical notes |
+| `ines.m` | Ines M. | Pending first login · Ready for provisional 6-digit PIN / QR onboarding verification |
+| `karim.d` | Karim D. | Active access · Minimal consent scope (`notes` & `cases` hidden from clinic packet) |
+
+---
+
+## Repository Map & Tech Stack
 
 ```text
-docs/
-├── IOS_UI_UX_TRANSFORMATION_AUDIT.md        # Screen-by-screen iOS audit findings
-├── MINDORA_APPLE_IOS_MASTER_HANDOFF_PLAN.md # Execution roadmap for patient & clinician craft
-├── MINDORA_IOS_DESIGN_SYSTEM.md             # Formal token, component & motion contracts
-├── PRODUCTION_LAUNCH_CHECKLIST.md           # Pre-user billing/privacy gate & clinic demo script
-├── production_roadmap/                      # Production audit & phased roadmap notes
-└── ux_overhaul/                             # UX overhaul, OpenSpec specs & minimalism prompts
-lib/
-├── main.dart                                # Patient Edition entrypoint
-├── main_clinician.dart                      # Standalone Psychiatrist / Clinician Edition entrypoint
-├── app/
-│   ├── config/                              # Edition config (`app_edition.dart`)
-│   ├── localization/                        # Trilingual EN/FR/Arabic dictionaries & RTL helpers
-│   ├── router/                              # GoRouter navigation & adaptive mobile/rail shell
-│   └── theme/                               # MindTokens, lab_theme, motion & comfort controllers
-├── core/
-│   ├── diagnostics/                         # Zero-PHI reliability & storage quarantine telemetry
-│   ├── export/                              # Cross-platform PDF & PNG exporter abstraction
-│   ├── notifications/                       # Local gentle check-in reminders
-│   ├── safety/                              # Offline crisis regex detector & Tunisian hotlines
-│   ├── security/                            # Biometric lock, PBKDF2-SHA256 & AES-GCM encryption
-│   └── widgets/                             # MindCard, MindButton, MindPressable, MindSheet, QR view
-└── features/
-    ├── auth/                                # Clinic QR/PIN login, first-login PIN update & lock
-    ├── backup/                              # Password-encrypted offline backup export/restore
-    ├── case_file/                           # Cognitive reflection archive & sanitized exports
-    ├── clinic_sync/                         # Offline clinic accounts, invite tokens & sync inbox
-    ├── clinician/                           # Psychiatrist Workspace, QR bridge, A4 PDF & test seeder
-    ├── home/                                # Period-synced Today check-in, focus plan & weekly rhythm
-    ├── insights/                            # 7-day sleep bars, observed stabilizers & pattern trends
-    ├── investigation/                       # Options-first cognitive companion & repository
-    ├── journal/                             # Local compressed journal memory vault
-    ├── journey/                             # Reflective progression & preferences
-    ├── mind_trace/                          # Multi-moment check-in, affect taxonomy & context tags
-    ├── observatory/                         # Non-diagnostic symptom log & 300+ catalog explorer
-    ├── onboarding/                          # Single-screen welcome (EN/FR/AR, Start & Sign in)
-    ├── profile/                             # Psychological profile overview & consent preferences
-    ├── progress/                            # Longitudinal observation analytics helpers
-    ├── settings/                            # Compact header, Theme/Text/Language & Accessibility sheet
-    ├── support/                             # Grounding exercises, breather timer & relief micro-checks
-    ├── tools/                               # Quick calm breathing sheet & cognitive reframe drills
-    └── track/                               # Month calendar, human-word mood/energy logs & timeline
-test/                                        # 100 test suites (683 unit, widget, accessibility & VQA tests)
+mind_forensics/                      # 242 lib/*.dart files · 100 test/*_test.dart suites
+├── docs/
+│   ├── IOS_UI_UX_TRANSFORMATION_AUDIT.md
+│   ├── MINDORA_APPLE_IOS_MASTER_HANDOFF_PLAN.md
+│   ├── MINDORA_IOS_DESIGN_SYSTEM.md
+│   ├── PRODUCTION_LAUNCH_CHECKLIST.md
+│   ├── production_roadmap/
+│   └── ux_overhaul/                 # Research rules, overhaul specs & master prompts
+├── openspec/specs/                  # 7 OpenSpec specs (clinical-sharing, cognitive-deconstruction,
+│                                    # cost-and-data, crisis-safety, navigation-and-tabs,
+│                                    # somatosensory-radar, ui-system)
+├── firebase/                        # Firestore rules, indexes & Node 20 clinic functions
+├── proxy/                           # App Check Paid-tier AI gateway (companionTurn)
+├── integration_test/                # Emulator end-to-end onboarding & navigation suite
+├── screenshots/vqa_ios/             # Canonical VQA captures across phones, split-pane & 320px RTL
+├── lib/
+│   ├── main.dart                    # Patient Edition entrypoint
+│   ├── main_clinician.dart          # Psychiatrist / Clinician Edition entrypoint
+│   ├── app/                         # app_edition, localization (EN/FR/AR), GoRouter, MindTokens
+│   ├── core/                        # diagnostics, export, notifications, safety, security, widgets
+│   └── features/                    # auth, backup, case_file, clinic_sync, clinician, home,
+│                                    # insights, investigation, journal, journey, mind_trace,
+│                                    # observatory, onboarding, profile, progress, settings,
+│                                    # support, tools, track
+└── test/                            # 683 passing automated tests
 ```
 
-- **SDK & State:** Flutter (`Dart >= 3.10.0 < 4.0.0`), `flutter_riverpod`, `go_router`
+- **Core Framework:** Flutter `3.38.7` (`Dart >= 3.10.0 < 4.0.0`), `flutter_riverpod`, `go_router`
 - **Hardware & Document I/O:** `mobile_scanner`, `share_plus`, `pdf`, `printing`, `file_selector`, `path_provider`
-- **Storage, Lock & Crypto:** `shared_preferences`, `flutter_secure_storage`, `cryptography`, `crypto`, `local_auth`, `flutter_local_notifications`
+- **Security & Local Storage:** `shared_preferences`, `flutter_secure_storage`, `cryptography`, `crypto`, `local_auth`, `flutter_local_notifications`
 
 ---
 
-## Getting Started & Verification
+## Getting Started
+
+### Prerequisites & Setup
 
 ```powershell
-# 1. Install dependencies
+# 1. Install Flutter dependencies
 flutter pub get
 
-# 2. Run static analysis (0 issues required)
+# 2. Verify static analysis (0 issues required)
 flutter analyze --no-pub
 
-# 3. Run full unit, widget, accessibility & integration test suite (683 tests across 100 files)
+# 3. Run the full automated test suite (683 tests across 100 suites)
 flutter test
+```
 
-# 4. Regenerate canonical iOS & clinician VQA renders (screenshots/vqa_ios/)
-flutter test test/full_app_visual_audit_capture_test.dart --dart-define=VQA_OUT_DIR=screenshots/vqa_ios
+### Run & Build Commands
 
-# 5. Launch Patient or Psychiatrist Edition locally
+```powershell
+# Launch Patient Edition (offline mock AI by default)
 flutter run
+
+# Launch Psychiatrist / Clinician Edition
 flutter run -t lib/main_clinician.dart
 
-# 6. Build Android debug APK & install over ADB
+# Alternative single-binary target via compile-time edition flag
+flutter run --dart-define=MINDORA_EDITION=clinician
+
+# Regenerate VQA showcase captures into screenshots/vqa_ios/
+flutter test test/full_app_visual_audit_capture_test.dart --dart-define=VQA_OUT_DIR=screenshots/vqa_ios
+
+# Build Android Debug APK & install over USB/ADB
 flutter build apk --debug
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 ```
 
+<details>
+<summary><strong>Compile-Time Environment Flags (<code>--dart-define</code>)</strong></summary>
+
+| Flag | Default | Purpose |
+|:---|:---|:---|
+| `MINDORA_EDITION` | `patient` | Switches boot target (`patient` vs `clinician`). |
+| `CLINIC_BACKEND_MODE` | `offline_simulator` | Selects offline clinic simulator vs Firebase production tenant mode. |
+| `PAID_AI_BILLING_VERIFIED` | `false` | Launch gate assertion required before enabling non-simulator backend mode. |
+| `AI_PROXY_URL` | `""` | HTTPS Cloud Function URL ([`proxy/README.md`](proxy/README.md)) so release binaries never embed API secrets. |
+| `GEMINI_API_KEY` | `DEV_MOCK_GEMINI_KEY` | Synthetic dev-only test key (never for real patient text on free tier). |
+| `GROQ_API_KEY` | `""` | Optional dev fallback key; keep disabled in favor of ZDR-enabled proxy for real users. |
+
+</details>
+
 ---
 
-## Pre-Launch Gate & Ethical Guardrails
+## Pre-Launch Gate & Guardrails
 
-Before onboarding **any** real user or clinic account, teams MUST complete [`docs/PRODUCTION_LAUNCH_CHECKLIST.md`](docs/PRODUCTION_LAUNCH_CHECKLIST.md):
+Before onboarding **any** real patient or clinic cohort, deployers must complete [`docs/PRODUCTION_LAUNCH_CHECKLIST.md`](docs/PRODUCTION_LAUNCH_CHECKLIST.md) and [`AGENTS.md`](AGENTS.md):
 
-- **AI Billing & Data Protection:** Development runs on the free Firebase Spark tier using local offline mock responses (`MockInvestigatorService`) by default. Free-tier AI endpoints must NEVER receive real personal data; production launch requires moving to a paid tier with Cloud Billing spend caps and a server-side proxy.
-- **Clinical & Ethical Scope:** Mindora is a self-observation and clinical communication tool **inspired by CBT** principles. It is not a medical device, never diagnoses, never predicts relapse, and never offers diet, calorie, or weight advice.
-- **Crisis Safety Net:** Offline keyword detection in [`crisis_keywords.dart`](lib/core/safety/crisis_keywords.dart) and [`safety_interceptor.dart`](lib/core/safety/safety_interceptor.dart) surfaces immediate callable Tunisian emergency hotlines (`80 10 50 50`, `190`, `198`).
-- **Clinically Dignified UI:** Strict zero-emoji policy across all application widgets, bottom sheets, clinical PDFs, and EHR clipboard summaries.
+1. **AI Billing & Data Terms:** Stay on Firebase Spark + `MockInvestigatorService` during offline development. Free-tier AI APIs must **never** receive real personal data. Production launch requires Firebase Blaze, Linked Cloud Billing + spend caps (`50% / 80% / 100%` alerts), Paid zero-training AI terms, and App Check proxy routing via `AI_PROXY_URL`.
+2. **Non-Diagnostic Scope:** Mindora is a self-observation and consultation-prep companion **inspired by CBT**. It never provides diagnoses, relapse predictions, or diet/calorie/weight advice.
+3. **Offline Crisis Protection:** Keyword interception in [`crisis_keywords.dart`](lib/core/safety/crisis_keywords.dart) and [`safety_interceptor.dart`](lib/core/safety/safety_interceptor.dart) surfaces immediate callable Tunisian helplines (`80 10 50 50` Ligne Verte, `190` SAMU, `198` Protection Civile).
 
 ---
 
