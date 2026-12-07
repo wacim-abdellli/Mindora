@@ -153,6 +153,8 @@ All colors, radii, elevations, and spacing derive strictly from [`MindTokens`](l
 
 ```text
 mind_forensics/                      # 242 lib/*.dart files · 100 test/*_test.dart suites
+├── AGENTS.md                        # Operational directives, clinical safety & cost gates
+├── android/ ios/ linux/ macos/ windows/  # Native multi-platform Flutter build targets
 ├── docs/
 │   ├── IOS_UI_UX_TRANSFORMATION_AUDIT.md
 │   ├── MINDORA_APPLE_IOS_MASTER_HANDOFF_PLAN.md
@@ -180,6 +182,7 @@ mind_forensics/                      # 242 lib/*.dart files · 100 test/*_test.d
 ```
 
 - **Core Framework:** Flutter `3.38.7` (`Dart >= 3.10.0 < 4.0.0`), `flutter_riverpod`, `go_router`
+- **Targets & Typography:** Android, iOS, Windows, macOS, Linux · Bundled `Inter` & `Noto Sans Arabic` fonts
 - **Hardware & Document I/O:** `mobile_scanner`, `share_plus`, `pdf`, `printing`, `file_selector`, `path_provider`
 - **Security & Local Storage:** `shared_preferences`, `flutter_secure_storage`, `cryptography`, `crypto`, `local_auth`, `flutter_local_notifications`
 
@@ -218,6 +221,9 @@ flutter test test/full_app_visual_audit_capture_test.dart --dart-define=VQA_OUT_
 # Build Android Debug APK & install over USB/ADB
 flutter build apk --debug
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
+
+# Build the Firebase App Check AI proxy (production launch gateway)
+npm --prefix proxy run build
 ```
 
 <details>
