@@ -51,6 +51,9 @@ app.*.map.json
 /android/app/build/
 /android/.gradle/
 /android/local.properties
+/android/key.properties
+*.jks
+*.keystore
 
 # Widget Preview related
 .widget_preview/

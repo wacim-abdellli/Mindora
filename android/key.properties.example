@@ -1,0 +1,5 @@
+# Copy this file to android/key.properties (never commit real passwords or keystores)
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=mindora-release
+storeFile=../keystore/mindora-release.jks

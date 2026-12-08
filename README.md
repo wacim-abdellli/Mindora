@@ -207,20 +207,19 @@ flutter test
 
 ```powershell
 # Launch Patient Edition (offline mock AI by default)
-flutter run
+flutter run --flavor patient -t lib/main.dart
 
 # Launch Psychiatrist / Clinician Edition
-flutter run -t lib/main_clinician.dart
-
-# Alternative single-binary target via compile-time edition flag
-flutter run --dart-define=MINDORA_EDITION=clinician
+flutter run --flavor clinician -t lib/main_clinician.dart
 
 # Regenerate VQA showcase captures into screenshots/vqa_ios/
 flutter test test/full_app_visual_audit_capture_test.dart --dart-define=VQA_OUT_DIR=screenshots/vqa_ios
 
-# Build Android Debug APK & install over USB/ADB
-flutter build apk --debug
-adb install -r build/app/outputs/flutter-apk/app-debug.apk
+# Build side-by-side Android Debug APKs (com.mindforensics.mindora & .doctor) & install over USB/ADB
+flutter build apk --debug --flavor patient -t lib/main.dart
+flutter build apk --debug --flavor clinician -t lib/main_clinician.dart
+adb install -r build/app/outputs/flutter-apk/app-patient-debug.apk
+adb install -r build/app/outputs/flutter-apk/app-clinician-debug.apk
 
 # Build the Firebase App Check AI proxy (production launch gateway)
 npm --prefix proxy run build
