@@ -327,9 +327,8 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
         const SizedBox(height: 10),
       ],
       if (dayEntries.isEmpty)
-        MindCard(
-          variant: MindCardVariant.flat,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           child: Text(
             strings.thoughtTraceQuote,
             textAlign: TextAlign.center,

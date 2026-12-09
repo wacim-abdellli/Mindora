@@ -628,13 +628,29 @@ class _DailyRoutineCardState extends State<DailyRoutineCard> {
               key: const ValueKey<String>('routine-jump-to-questions-btn'),
               onPressed: () => setState(() => _stepIndex = 1),
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-              child: Text(
-                strings.routineReviewStepsBtn,
-                style: LabTheme.textStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  color: tokens.ink2,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      strings.routineReviewStepsBtn,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: LabTheme.textStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: tokens.ink2,
+                        isArabic: strings.isArabic,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    CupertinoIcons.forward,
+                    size: 13,
+                    color: tokens.ink2,
+                  ),
+                ],
               ),
             ),
           ),

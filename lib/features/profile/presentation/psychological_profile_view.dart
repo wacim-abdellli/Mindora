@@ -6,7 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/localization/app_strings.dart';
 import '../../../app/theme/lab_theme.dart';
 import '../../../app/theme/mind_tokens.dart';
-import '../../../core/widgets/fingerprint_thread_signature.dart';
+import '../../../core/widgets/mind_badge.dart';
+import '../../../core/widgets/mind_card.dart';
 import '../../../core/widgets/mind_empty_state.dart';
 import '../../../core/widgets/mind_page_container.dart';
 import '../../../core/widgets/mind_pressable.dart';
@@ -79,15 +80,11 @@ class PsychologicalProfileView extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Poetic Intro Banner
-              _buildIntroBanner(
+              // Minimal Privacy Header Row (Zero Giant Intro Box)
+              _buildIntroHeader(
                 context,
-                isDark,
+                tokens,
                 strings,
-                surfaceColor,
-                borderColor,
-                textPrimary,
-                textSecondary,
                 isClinicAccount: isClinicAccount,
               ),
 
@@ -103,162 +100,146 @@ class PsychologicalProfileView extends ConsumerWidget {
                 ),
               ],
 
-              const SizedBox(height: 18),
-
-              // Section 1: About Me
-              _buildSectionCard(
-                context: context,
-                title: strings.sectionAboutMe,
-                subtitle: strings.sectionAboutMeDesc,
-                icon: CupertinoIcons.person,
-                isCompleted: profile.hasAboutMe,
-                strings: strings,
-                isDark: isDark,
-                surfaceColor: surfaceColor,
-                borderColor: borderColor,
-                textPrimary: textPrimary,
-                textSecondary: textSecondary,
-                onEdit: () => EditAboutMeSheet.show(context, profile),
-                content: _buildAboutMeSummary(
-                  context,
-                  profile,
-                  isDark,
-                  textPrimary,
-                  textSecondary,
-                  strings,
-                ),
-              ),
-
               const SizedBox(height: 14),
 
-              // Section 2: Psychological Experiences (Conditions & Experiences)
-              _buildSectionCard(
-                context: context,
-                title: strings.conditionsSectionTitle,
-                subtitle: strings.conditionsSectionSubtitle,
-                icon: CupertinoIcons.lightbulb,
-                isCompleted: profile.hasExperiences,
-                strings: strings,
-                isDark: isDark,
-                surfaceColor: surfaceColor,
-                borderColor: borderColor,
-                textPrimary: textPrimary,
-                textSecondary: textSecondary,
-                onEdit: () => EditExperiencesSheet.show(context, profile),
-                content: _buildExperiencesSummary(
-                  context,
-                  profile,
-                  isDark,
-                  borderColor,
-                  textPrimary,
-                  textSecondary,
-                  strings,
-                ),
-              ),
-
-              const SizedBox(height: 14),
-
-              // Section 3: Symptoms and Difficulties
-              _buildSectionCard(
-                context: context,
-                title: strings.sectionSymptoms,
-                subtitle: strings.sectionSymptomsDesc,
-                icon: CupertinoIcons.square_grid_2x2,
-                isCompleted: profile.hasSymptoms,
-                strings: strings,
-                isDark: isDark,
-                surfaceColor: surfaceColor,
-                borderColor: borderColor,
-                textPrimary: textPrimary,
-                textSecondary: textSecondary,
-                onEdit: () => EditSymptomsSheet.show(context, profile),
-                content: _buildSymptomsSummary(
-                  context,
-                  profile,
-                  isDark,
-                  borderColor,
-                  textPrimary,
-                  textSecondary,
-                  strings,
-                ),
-              ),
-
-              const SizedBox(height: 14),
-
-              // Section 4: Personal Goals
-              _buildSectionCard(
-                context: context,
-                title: strings.sectionGoals,
-                subtitle: strings.sectionGoalsDesc,
-                icon: CupertinoIcons.compass,
-                isCompleted: profile.hasGoals,
-                strings: strings,
-                isDark: isDark,
-                surfaceColor: surfaceColor,
-                borderColor: borderColor,
-                textPrimary: textPrimary,
-                textSecondary: textSecondary,
-                onEdit: () => EditGoalsSheet.show(context, profile),
-                content: _buildGoalsSummary(
-                  context,
-                  profile,
-                  isDark,
-                  borderColor,
-                  textPrimary,
-                  textSecondary,
-                  strings,
-                ),
-              ),
-
-              const SizedBox(height: 14),
-
-              // Section 5: Personal Context (Optional Context & Details)
-              _buildSectionCard(
-                context: context,
-                title: strings.optionalDetailsTitle,
-                subtitle: strings.sectionContextDesc,
-                icon: CupertinoIcons.doc_text,
-                isCompleted: profile.hasContext,
-                strings: strings,
-                isDark: isDark,
-                surfaceColor: surfaceColor,
-                borderColor: borderColor,
-                textPrimary: textPrimary,
-                textSecondary: textSecondary,
-                onEdit: () => EditPersonalContextSheet.show(context, profile),
-                content: _buildContextSummary(
-                  profile,
-                  isDark,
-                  textPrimary,
-                  textSecondary,
-                  strings,
-                ),
-              ),
-
-              const SizedBox(height: 14),
-
-              // Section 6: Communication Preferences
-              _buildSectionCard(
-                context: context,
-                title: strings.sectionCommunication,
-                subtitle: strings.sectionCommunicationDesc,
-                icon: CupertinoIcons.slider_horizontal_3,
-                isCompleted: profile.hasCommunicationPrefs,
-                strings: strings,
-                isDark: isDark,
-                surfaceColor: surfaceColor,
-                borderColor: borderColor,
-                textPrimary: textPrimary,
-                textSecondary: textSecondary,
-                onEdit: () => EditCommunicationSheet.show(context, profile),
-                content: _buildCommunicationSummary(
-                  context,
-                  profile,
-                  strings,
-                  isDark,
-                  borderColor,
-                  textPrimary,
-                  textSecondary,
+              // Unified Hairline-Divided Story & Preferences Group
+              MindCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildProfileRow(
+                      context: context,
+                      tokens: tokens,
+                      strings: strings,
+                      title: strings.sectionAboutMe,
+                      icon: CupertinoIcons.person,
+                      onTap: () => EditAboutMeSheet.show(context, profile),
+                      summary: _buildAboutMeSummary(
+                        context,
+                        profile,
+                        isDark,
+                        textPrimary,
+                        textSecondary,
+                        strings,
+                      ),
+                    ),
+                    Divider(
+                      height: 1,
+                      thickness: MindTokens.hairline,
+                      indent: 62,
+                      color: tokens.line,
+                    ),
+                    _buildProfileRow(
+                      context: context,
+                      tokens: tokens,
+                      strings: strings,
+                      title: strings.conditionsSectionTitle,
+                      icon: CupertinoIcons.lightbulb,
+                      onTap: () => EditExperiencesSheet.show(context, profile),
+                      summary: _buildExperiencesSummary(
+                        context,
+                        profile,
+                        isDark,
+                        borderColor,
+                        textPrimary,
+                        textSecondary,
+                        strings,
+                      ),
+                    ),
+                    Divider(
+                      height: 1,
+                      thickness: MindTokens.hairline,
+                      indent: 62,
+                      color: tokens.line,
+                    ),
+                    _buildProfileRow(
+                      context: context,
+                      tokens: tokens,
+                      strings: strings,
+                      title: strings.sectionSymptoms,
+                      icon: CupertinoIcons.square_grid_2x2,
+                      onTap: () => EditSymptomsSheet.show(context, profile),
+                      summary: _buildSymptomsSummary(
+                        context,
+                        profile,
+                        isDark,
+                        borderColor,
+                        textPrimary,
+                        textSecondary,
+                        strings,
+                      ),
+                    ),
+                    Divider(
+                      height: 1,
+                      thickness: MindTokens.hairline,
+                      indent: 62,
+                      color: tokens.line,
+                    ),
+                    _buildProfileRow(
+                      context: context,
+                      tokens: tokens,
+                      strings: strings,
+                      title: strings.sectionGoals,
+                      icon: CupertinoIcons.compass,
+                      onTap: () => EditGoalsSheet.show(context, profile),
+                      summary: _buildGoalsSummary(
+                        context,
+                        profile,
+                        isDark,
+                        borderColor,
+                        textPrimary,
+                        textSecondary,
+                        strings,
+                      ),
+                    ),
+                    Divider(
+                      height: 1,
+                      thickness: MindTokens.hairline,
+                      indent: 62,
+                      color: tokens.line,
+                    ),
+                    _buildProfileRow(
+                      context: context,
+                      tokens: tokens,
+                      strings: strings,
+                      title: strings.optionalDetailsTitle,
+                      icon: CupertinoIcons.doc_text,
+                      onTap: () =>
+                          EditPersonalContextSheet.show(context, profile),
+                      summary: _buildContextSummary(
+                        profile,
+                        isDark,
+                        textPrimary,
+                        textSecondary,
+                        strings,
+                      ),
+                    ),
+                    Divider(
+                      height: 1,
+                      thickness: MindTokens.hairline,
+                      indent: 62,
+                      color: tokens.line,
+                    ),
+                    _buildProfileRow(
+                      context: context,
+                      tokens: tokens,
+                      strings: strings,
+                      title: strings.sectionCommunication,
+                      icon: CupertinoIcons.slider_horizontal_3,
+                      onTap: () =>
+                          EditCommunicationSheet.show(context, profile),
+                      summary: _buildCommunicationSummary(
+                        context,
+                        profile,
+                        strings,
+                        isDark,
+                        borderColor,
+                        textPrimary,
+                        textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
@@ -277,7 +258,7 @@ class PsychologicalProfileView extends ConsumerWidget {
                 textSecondary,
               ),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 28),
             ],
           ),
           ),
@@ -420,211 +401,99 @@ class PsychologicalProfileView extends ConsumerWidget {
   }
 
   // ===========================================================================
-  // INTRO BANNER
+  // MINIMAL PRIVACY HEADER
   // ===========================================================================
-  Widget _buildIntroBanner(
+  Widget _buildIntroHeader(
     BuildContext context,
-    bool isDark,
-    AppStrings strings,
-    Color surfaceColor,
-    Color borderColor,
-    Color textPrimary,
-    Color textSecondary, {
+    MindTokens tokens,
+    AppStrings strings, {
     bool isClinicAccount = false,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: context.tokens.surface,
-        borderRadius: BorderRadius.circular(context.tokens.cardRadius),
-        border: Border.all(color: context.tokens.line, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const FingerprintThreadSignature(size: 20, animated: false),
-                  const SizedBox(width: 8),
-                  Text(
-                    strings.profileOverviewTitle,
-                    style: TextStyle(
-                      fontSize: 13.0,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: strings.isArabic ? 0 : 0.2,
-                      color: context.tokens.ink,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: context.tokens.cardTint,
-                  borderRadius: BorderRadius.circular(
-                    context.tokens.chipRadius,
-                  ),
-                  border: Border.all(color: context.tokens.line),
-                ),
-                child: Text(
-                  isClinicAccount
-                      ? strings.connectedToClinicBadge
-                      : strings.privacyBadgeTitle,
-                  style: TextStyle(
-                    fontSize: 12.0,
-                    fontWeight: FontWeight.w700,
-                    color: context.tokens.ink,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            strings.profileIntroQuote,
+    return Row(
+      children: [
+        Icon(CupertinoIcons.lock_shield, size: 15, color: tokens.ink2),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            strings.onboardingPrivacyPromise,
             style: LabTheme.textStyle(
-              fontSize: 14.0,
-              height: 1.45,
-              color: textPrimary,
+              fontSize: 13.0,
+              fontWeight: FontWeight.w500,
+              color: tokens.ink2,
+              isArabic: strings.isArabic,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            strings.profileSecondaryQuote,
-            style: TextStyle(fontSize: 12.5, height: 1.4, color: textSecondary),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(width: 8),
+        MindBadge(
+          label: isClinicAccount
+              ? strings.connectedToClinicBadge
+              : strings.privacyBadgeTitle,
+          backgroundColor: tokens.cardTint,
+          borderColor: tokens.line,
+          textColor: tokens.ink,
+        ),
+      ],
     );
   }
 
   // ===========================================================================
-  // SECTION CARD WRAPPER
+  // HAIRLINE SECTION ROW
   // ===========================================================================
-  Widget _buildSectionCard({
+  Widget _buildProfileRow({
     required BuildContext context,
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required bool isCompleted,
+    required MindTokens tokens,
     required AppStrings strings,
-    required bool isDark,
-    required Color surfaceColor,
-    required Color borderColor,
-    required Color textPrimary,
-    required Color textSecondary,
-    required VoidCallback onEdit,
-    required Widget content,
+    required String title,
+    required IconData icon,
+    required VoidCallback onTap,
+    required Widget summary,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: BorderRadius.circular(context.tokens.cardRadius),
-        border: Border.all(color: borderColor, width: 1),
-      ),
-      child: MindPressable(
-        onPressed: onEdit,
-        borderRadius: BorderRadius.circular(context.tokens.cardRadius),
+    return MindPressable(
+      onPressed: onTap,
+      semanticLabel: title,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 60),
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Top Header Row
-              Row(
-                children: [
-                  Icon(icon, size: 16, color: context.tokens.ink),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: strings.isArabic ? 0 : 0.4,
-                        color: textPrimary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isCompleted
-                          ? context.tokens.cardTint
-                          : context.tokens.surface2,
-                      borderRadius: BorderRadius.circular(
-                        context.tokens.chipRadius,
-                      ),
-                      border: Border.all(
-                        color: isCompleted
-                            ? context.tokens.ink.withValues(alpha: 0.35)
-                            : borderColor,
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (isCompleted) ...[
-                          Icon(
-                            CupertinoIcons.checkmark,
-                            size: 10,
-                            color: context.tokens.ink,
-                          ),
-                          const SizedBox(width: 4),
-                        ],
-                        Text(
-                          isCompleted
-                              ? strings.profileCompletedBadge
-                              : strings.profileNotCompletedBadge,
-                          style: TextStyle(
-                            fontSize: 12.0,
-                            fontWeight: FontWeight.w700,
-                            color: isCompleted
-                                ? context.tokens.ink
-                                : textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Icon(
-                    CupertinoIcons.pencil,
-                    size: 14,
-                    color: context.tokens.ink,
-                  ),
-                ],
-              ),
-                const SizedBox(height: 6),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: textSecondary,
-                    height: 1.3,
-                  ),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: tokens.surface2,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                const SizedBox(height: 12),
-                Divider(color: borderColor, height: 1),
-                const SizedBox(height: 10),
-
-              // Section Specific Content Summary
-              content,
+                alignment: Alignment.center,
+                child: Icon(icon, size: 18, color: tokens.ink),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: LabTheme.textStyle(
+                        fontSize: 15.0,
+                        fontWeight: FontWeight.w600,
+                        color: tokens.ink,
+                        isArabic: strings.isArabic,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    summary,
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                CupertinoIcons.forward,
+                size: 15,
+                color: tokens.ink3,
+              ),
             ],
           ),
         ),
@@ -1087,80 +956,109 @@ class PsychologicalProfileView extends ConsumerWidget {
     Color textPrimary,
     Color textSecondary,
   ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: BorderRadius.circular(context.tokens.cardRadius),
-        border: Border.all(color: borderColor),
-      ),
+    final tokens = context.tokens;
+    return MindCard(
+      padding: EdgeInsets.zero,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Icon(CupertinoIcons.shield, size: 16, color: context.tokens.ink),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  strings.sectionPrivacy,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: strings.isArabic ? 0 : 0.4,
-                    color: textPrimary,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: tokens.surface2,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    CupertinoIcons.sparkles,
+                    size: 18,
+                    color: tokens.ink,
                   ),
                 ),
-              ),
-              IconButton(
-                icon: Icon(
-                  CupertinoIcons.slider_horizontal_3,
-                  size: 16,
-                  color: context.tokens.ink,
-                ),
-                tooltip: strings.sectionPrivacy,
-                onPressed: () => PrivacyManagementSheet.show(context, profile),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            strings.sectionPrivacyDesc,
-            style: TextStyle(fontSize: 12.5, color: textSecondary),
-          ),
-          const SizedBox(height: 12),
-          Divider(color: borderColor, height: 1),
-          const SizedBox(height: 12),
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  strings.shareWithAiToggle,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: textPrimary,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    strings.shareWithAiToggle,
+                    style: LabTheme.textStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: tokens.ink,
+                      isArabic: strings.isArabic,
+                    ),
                   ),
                 ),
-              ),
-              MindSwitch(
-                value: profile.shareWithAiCompanion,
-                semanticLabel: strings.shareWithAiToggle,
-                onChanged: (val) {
-                  HapticFeedback.lightImpact();
-                  ref
-                      .read(profileControllerProvider.notifier)
-                      .setAiPersonalization(val);
-                },
-              ),
-            ],
+                const SizedBox(width: 8),
+                MindSwitch(
+                  value: profile.shareWithAiCompanion,
+                  semanticLabel: strings.shareWithAiToggle,
+                  onChanged: (val) {
+                    HapticFeedback.lightImpact();
+                    ref
+                        .read(profileControllerProvider.notifier)
+                        .setAiPersonalization(val);
+                  },
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            strings.shareWithAiDesc,
-            style: TextStyle(fontSize: 12.5, height: 1.4, color: textSecondary),
+          Divider(
+            height: 1,
+            thickness: MindTokens.hairline,
+            indent: 62,
+            color: tokens.line,
+          ),
+          MindPressable(
+            onPressed: () => PrivacyManagementSheet.show(context, profile),
+            semanticLabel: strings.sectionPrivacy,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: tokens.surface2,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        CupertinoIcons.shield,
+                        size: 18,
+                        color: tokens.ink,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        strings.sectionPrivacy,
+                        style: LabTheme.textStyle(
+                          fontSize: 15.0,
+                          fontWeight: FontWeight.w600,
+                          color: tokens.ink,
+                          isArabic: strings.isArabic,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      CupertinoIcons.forward,
+                      size: 15,
+                      color: tokens.ink3,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
       ),

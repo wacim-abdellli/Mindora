@@ -355,98 +355,112 @@ class _SelectedDayBanner extends StatelessWidget {
         ? '${strings.filteredByDateLabel(dateKey)} · ${trackMoodLabel(trace!.overallMood, strings)} (${strings.strengthWordForIntensity(trace!.moodIntensity)})${dayCount > 1 ? ' · ${strings.momentsCountLabel(dayCount)}' : ''}'
         : strings.filteredByDateLabel(dateKey);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: tokens.surface2,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: tokens.line),
-      ),
-      child: Row(
-        children: [
-          if (hasTrace) ...[
-            MoodEmblem(
-              moodKey: trace!.overallMood,
-              size: 18,
-              color: tokens.readableAccent(moodColor),
-            ),
-            const SizedBox(width: 8),
-          ] else ...[
-            Icon(
-              CupertinoIcons.calendar,
-              size: 16,
-              color: tokens.ink2,
-            ),
-            const SizedBox(width: 8),
-          ],
-          Expanded(
-            child: hasTrace && onInspectTrace != null
-                ? MindPressable(
-                    semanticLabel: bannerText,
-                    excludeChildSemantics: true,
-                    borderRadius: BorderRadius.circular(10),
-                    onPressed: () => onInspectTrace!(trace!),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          bannerText,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: tokens.ink,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Divider(
+          height: 1,
+          thickness: MindTokens.hairline,
+          color: tokens.line,
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Row(
+            children: [
+              if (hasTrace) ...[
+                MoodEmblem(
+                  moodKey: trace!.overallMood,
+                  size: 18,
+                  color: tokens.readableAccent(moodColor),
+                ),
+                const SizedBox(width: 8),
+              ] else ...[
+                Icon(
+                  CupertinoIcons.calendar,
+                  size: 16,
+                  color: tokens.ink2,
+                ),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: hasTrace && onInspectTrace != null
+                    ? MindPressable(
+                        semanticLabel: bannerText,
+                        excludeChildSemantics: true,
+                        borderRadius: BorderRadius.circular(10),
+                        onPressed: () => onInspectTrace!(trace!),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              bannerText,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13.0,
+                                fontWeight: FontWeight.w600,
+                                color: tokens.ink,
+                              ),
+                            ),
                           ),
                         ),
+                      )
+                    : Text(
+                        bannerText,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13.0,
+                          fontWeight: FontWeight.w600,
+                          color: tokens.ink,
+                        ),
+                      ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                flex: 0,
+                child: MindPressable(
+                  onPressed: onClear,
+                  semanticLabel: strings.showAllEntriesBtn,
+                  excludeChildSemantics: true,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      minHeight: 48,
+                      maxWidth: 120,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: tokens.surface2,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: tokens.line,
+                        width: MindTokens.hairline,
                       ),
                     ),
-                  )
-                : Text(
-                    bannerText,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: tokens.ink,
+                    alignment: Alignment.center,
+                    child: Text(
+                      strings.showAllEntriesBtn,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: tokens.ink,
+                      ),
                     ),
-                  ),
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            flex: 0,
-            child: MindPressable(
-              onPressed: onClear,
-              semanticLabel: strings.showAllEntriesBtn,
-              excludeChildSemantics: true,
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 48, maxWidth: 120),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: tokens.surface,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: tokens.line),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  strings.showAllEntriesBtn,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.0,
-                    fontWeight: FontWeight.w700,
-                    color: tokens.ink,
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -721,7 +721,9 @@ class _ClinicianPatientDetailScreenState
                     icon: CupertinoIcons.calendar,
                     label:
                         '${strings.focusFeedbackClinicianLabel}: ${agenda.focusPlanFeedback.trim()}',
-                    isSelected: true,
+                    backgroundColor: tokens.surface2,
+                    borderColor: tokens.lineStrong,
+                    textColor: tokens.ink,
                   ),
                 ],
               ],
@@ -2009,7 +2011,9 @@ class _ClinicianPatientDetailScreenState
               icon: CupertinoIcons.calendar,
               label:
                   '${strings.focusFeedbackClinicianLabel}: ${diff.focusPlanFeedback}',
-              isSelected: true,
+              backgroundColor: tokens.surface2,
+              borderColor: tokens.lineStrong,
+              textColor: tokens.ink,
             ),
           ],
         ],
