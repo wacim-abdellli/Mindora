@@ -152,7 +152,7 @@ All colors, radii, elevations, and spacing derive strictly from [`MindTokens`](l
 ## Repository Map & Tech Stack
 
 ```text
-mind_forensics/                      # 242 lib/*.dart files · 100 test/*_test.dart suites
+mind_forensics/                      # 240 lib/*.dart files · 100 test/*_test.dart suites
 ├── AGENTS.md                        # Operational directives, clinical safety & cost gates
 ├── android/ ios/ linux/ macos/ windows/  # Native multi-platform Flutter build targets
 ├── docs/
@@ -167,7 +167,7 @@ mind_forensics/                      # 242 lib/*.dart files · 100 test/*_test.d
 │                                    # somatosensory-radar, ui-system)
 ├── firebase/                        # Firestore rules, indexes & Node 20 clinic functions
 ├── proxy/                           # App Check Paid-tier AI gateway (companionTurn)
-├── integration_test/                # Emulator end-to-end onboarding & navigation suite
+├── integration_test/                # 4 emulator E2E scenarios (Welcome, Today, Tabs, Clinician)
 ├── screenshots/vqa_ios/             # Canonical VQA captures across phones, split-pane & 320px RTL
 ├── lib/
 │   ├── main.dart                    # Patient Edition entrypoint
